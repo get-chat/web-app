@@ -38,6 +38,7 @@ import useIsTenantReadOnly from '@src/hooks/useIsTenantReadOnly';
 import { AxiosError } from 'axios';
 import { updateResolved } from '@src/api/chatsApi';
 import DoneIcon from '@src/components/icons/Check';
+import SmartToyIcon from '@src/components/icons/SmartToy';
 import { AppConfigContext } from '@src/contexts/AppConfigContext';
 import { useIsUserActionsRestricted } from '@src/hooks/useIsUserActionsRestricted';
 import CustomAvatar from '@src/components/CustomAvatar';
@@ -75,6 +76,15 @@ interface Props {
 	closeChat: () => void;
 	waId: string;
 	onBlockedChange: (waId: string, isBlocked: boolean) => void;
+	// Whether Meta Business Agent is live on this number: its controls show
+	// only then
+	isMBALive?: boolean;
+	// Hands the chat back to Meta Business Agent; not passed when the inbox
+	// can't act on chats
+	onHandBackToAgent?: () => void;
+	// While messages to the chat are still being sent: the agent must not
+	// take the chat back before the customer has the team's last reply
+	isHandBackDisabled?: boolean;
 }
 
 const ChatHeader: React.FC<Props> = ({
@@ -86,6 +96,9 @@ const ChatHeader: React.FC<Props> = ({
 	closeChat,
 	waId,
 	onBlockedChange,
+	isMBALive = false,
+	onHandBackToAgent,
+	isHandBackDisabled = false,
 }) => {
 	const config = useContext(AppConfigContext);
 
@@ -261,6 +274,18 @@ const ChatHeader: React.FC<Props> = ({
 										</span>
 									)}
 
+								{isMBALive && chat?.thread_controller === 'mba' && (
+									// First, as what matters before sending; icon only on
+									// phones, where the row is narrow
+									<span
+										className="inline-flex items-center gap-0.5 rounded-[10px] bg-warning-soft px-[5px] text-warning"
+										title={t('AI agent')}
+									>
+										<SmartToyIcon className="size-3.5! text-warning!" />
+										<span className="max-sm:hidden">{t('AI agent')}</span>
+									</span>
+								)}
+
 								{isPersonExpired(person) && (
 									<span className="rounded-[10px] bg-chat-icon px-[5px] text-white">
 										{t('Expired')}
@@ -381,6 +406,28 @@ const ChatHeader: React.FC<Props> = ({
 									<SellIcon />
 									{t('Change tags')}
 								</DropdownMenuItem>
+								{isMBALive &&
+									chat?.thread_controller === 'inbox' &&
+									onHandBackToAgent && (
+										<>
+											<DropdownMenuSeparator />
+											<DropdownMenuItem
+												onSelect={onHandBackToAgent}
+												disabled={isHandBackDisabled}
+												title={
+													isHandBackDisabled
+														? t(
+																'Wait until your messages are sent, then hand the chat back.'
+														  )
+														: undefined
+												}
+												data-testid="hand-back-menu-item"
+											>
+												<SmartToyIcon />
+												{t('Hand back to AI agent')}
+											</DropdownMenuItem>
+										</>
+									)}
 							</>
 						)}
 						{canBlock && (

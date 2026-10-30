@@ -25,6 +25,7 @@ export const EVENT_TOPIC_SENT_TEMPLATE_MESSAGE = 'sent_template_message';
 export const EVENT_TOPIC_UPDATE_PERSON_NAME = 'update_person_name';
 export const EVENT_TOPIC_CHAT_ASSIGNMENT = 'chat_assignment';
 export const EVENT_TOPIC_CHAT_TAGGING = 'chat_tagging';
+export const EVENT_TOPIC_CHAT_HANDOVER = 'chat_handover';
 export const EVENT_TOPIC_UNSUPPORTED_FILE = 'unsupported_file';
 export const EVENT_TOPIC_CLEAR_TEXT_MESSAGE_INPUT = 'clear_text_message_input';
 export const EVENT_TOPIC_FORCE_REFRESH_CHAT = 'force_refresh_chat';

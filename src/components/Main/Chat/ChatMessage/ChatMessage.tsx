@@ -15,6 +15,8 @@ import ChatMessageVoice from './ChatMessageVoice';
 import ChatMessageTemplate from './ChatMessageTemplate';
 import ChatAssignmentEventView from '../../../ChatAssignmentEventView';
 import ChatTaggingEvent from '../../../ChatTaggingEvent';
+import ChatHandoverEventView from '../../../ChatHandoverEventView';
+import SmartToyIcon from '@src/components/icons/SmartToy';
 import ChatMessageLocation from './ChatMessageLocation';
 import { useTranslation } from 'react-i18next';
 import InteractiveMessage from './InteractiveMessage';
@@ -92,6 +94,9 @@ interface Props {
 	setMessageWithStatuses?: (message?: Message) => void;
 	isActionsEnabled?: boolean;
 	isInfoClickable?: boolean;
+	// The customer's last message before Meta Business Agent handed the chat
+	// to the team: what the team has to answer
+	isLastBeforeHandover?: boolean;
 }
 
 const iconStyles = {
@@ -115,8 +120,13 @@ const ChatMessage: React.FC<Props> = ({
 	setMessageWithStatuses,
 	isActionsEnabled = false,
 	isInfoClickable = true,
+	isLastBeforeHandover = false,
 }) => {
 	const { t } = useTranslation();
+	// Events render on their own, without a message bubble
+	const isChatEvent = Boolean(
+		data.assignment_event || data.tagging_event || data.handover_event
+	);
 
 	const dispatch = useAppDispatch();
 
@@ -170,7 +180,11 @@ const ChatMessage: React.FC<Props> = ({
 
 			{data.tagging_event && <ChatTaggingEvent data={data.tagging_event} />}
 
-			{!data.assignment_event && !data.tagging_event && (
+			{data.handover_event && (
+				<ChatHandoverEventView data={data.handover_event} />
+			)}
+
+			{!isChatEvent && (
 				<div>
 					{(displaySender || displayDate) && (
 						<div
@@ -197,6 +211,12 @@ const ChatMessage: React.FC<Props> = ({
 											</span>
 										)}
 								</>
+							) : data.from_us && data.sent_by_mba ? (
+								// Sent by Meta Business Agent, not by a person in the inbox
+								<span className="inline-flex items-center gap-0.5 text-warning">
+									<SmartToyIcon className="size-3! text-warning!" />
+									{t('AI agent')}
+								</span>
 							) : data.from_us ? (
 								echoOriginLabel ? (
 									t(echoOriginLabel)
@@ -207,6 +227,15 @@ const ChatMessage: React.FC<Props> = ({
 								contactProvidersData?.[data.waba_payload?.wa_id ?? '']?.[0]
 									?.name ?? getSenderName(data)
 							)}
+						</div>
+					)}
+
+					{isLastBeforeHandover && (
+						<div
+							className="mx-2.5 mb-0.5 text-[length:x-small] font-semibold text-warning"
+							data-testid="last-before-handover"
+						>
+							{t('Last message before the AI agent handed over')}
 						</div>
 					)}
 
@@ -233,7 +262,8 @@ const ChatMessage: React.FC<Props> = ({
 								isBusinessInitiated: isDirectSend,
 							}),
 							// Dimmed while ChatView points at it (data-blink on the row)
-							'group-data-blink/message:opacity-30'
+							'group-data-blink/message:opacity-30',
+							isLastBeforeHandover && 'ring-2 ring-warning-strong'
 						)}
 					>
 						{isActionsEnabled && (

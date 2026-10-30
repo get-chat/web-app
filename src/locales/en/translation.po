@@ -2220,4 +2220,44 @@ msgid "The contact could not be unblocked."
 msgstr ""
 
 msgid "You blocked this contact, so messages cannot be sent."
+
+msgid "<0>%s</0> handed the chat over to the AI agent."
+msgstr ""
+
+msgid "The AI agent took over the chat."
+msgstr ""
+
+msgid "<0>%s</0> took over the chat from the AI agent."
+msgstr ""
+
+msgid "The AI agent handed the chat over to the team."
+msgstr ""
+
+
+
+msgid "AI agent"
+msgstr ""
+
+msgid "Hand back to AI agent"
+msgstr ""
+
+msgid "Wait until your messages are sent, then hand the chat back."
+msgstr ""
+
+msgid "The chat could not be handed back to the AI agent."
+msgstr ""
+
+msgid "Messages to this chat are still being sent. Hand it over to the AI agent once they are sent."
+msgstr ""
+
+msgid "Take over from the AI agent?"
+msgstr ""
+
+msgid "The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?"
+msgstr ""
+
+msgid "Last message before the AI agent handed over"
+msgstr ""
+
+msgid "Summary"
 msgstr ""

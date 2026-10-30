@@ -1936,3 +1936,44 @@ msgstr "Não foi possível desbloquear o contato."
 
 msgid "You blocked this contact, so messages cannot be sent."
 msgstr "Você bloqueou este contato, então não é possível enviar mensagens."
+
+msgid "<0>%s</0> handed the chat over to the AI agent."
+msgstr "<0>%s</0> passou o chat para o agente de IA."
+
+msgid "The AI agent took over the chat."
+msgstr "O agente de IA assumiu o chat."
+
+msgid "<0>%s</0> took over the chat from the AI agent."
+msgstr "<0>%s</0> assumiu o chat do agente de IA."
+
+msgid "The AI agent handed the chat over to the team."
+msgstr "O agente de IA passou o chat para a equipe."
+
+
+
+msgid "AI agent"
+msgstr "Agente de IA"
+
+msgid "Hand back to AI agent"
+msgstr "Devolver ao agente de IA"
+
+msgid "Wait until your messages are sent, then hand the chat back."
+msgstr "Aguarde até que suas mensagens sejam enviadas e depois devolva o chat."
+
+msgid "The chat could not be handed back to the AI agent."
+msgstr "Não foi possível devolver o chat ao agente de IA."
+
+msgid "Messages to this chat are still being sent. Hand it over to the AI agent once they are sent."
+msgstr "Mensagens para este chat ainda estão sendo enviadas. Passe-o para o agente de IA quando forem enviadas."
+
+msgid "Take over from the AI agent?"
+msgstr "Assumir o chat do agente de IA?"
+
+msgid "The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?"
+msgstr "O agente de IA está respondendo este chat. Enviar esta mensagem assume o chat e o agente para de responder. Enviar mesmo assim?"
+
+msgid "Last message before the AI agent handed over"
+msgstr "Última mensagem antes de o agente de IA passar o chat"
+
+msgid "Summary"
+msgstr "Resumo"
