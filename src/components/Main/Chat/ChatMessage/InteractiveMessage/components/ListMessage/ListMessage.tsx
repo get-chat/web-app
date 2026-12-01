@@ -7,6 +7,12 @@ import InteractiveMessageProps from '@src/components/Main/Chat/ChatMessage/Inter
 import InteractiveMessageButton from '@src/components/Main/Chat/ChatMessage/InteractiveMessage/components/InteractiveMessageButton';
 import InteractiveMessageText from '@src/components/Main/Chat/ChatMessage/InteractiveMessage/components/InteractiveMessageText';
 
+interface ListRow {
+	id: string;
+	title: string;
+	description?: string;
+}
+
 // The sections, and the options within each
 const listClassName = 'm-0 flex w-full list-none flex-col gap-1.25 p-0';
 
@@ -41,28 +47,18 @@ const ListMessage: React.FC<InteractiveMessageProps> = ({ interactive }) => {
 			{isSectionsVisible && sections && Array.isArray(sections) && (
 				<div className="flex flex-col">
 					<ul className={listClassName}>
-						{sections.map(({ title, rows }, sectionIndex) => (
+						{sections.map((section, sectionIndex) => (
 							<li key={sectionIndex}>
 								<h3 className="m-0 border-b border-[#ccc] text-[1em]">
-									{title}
+									{section?.title}
 								</h3>
 								<ul className={listClassName}>
-									{rows.map(
-										(
-											{
-												title,
-												description,
-											}: {
-												id: string;
-												title: string;
-												description: string;
-											},
-											rowIndex: number
-										) => (
+									{(Array.isArray(section?.rows) ? section.rows : []).map(
+										(row: ListRow | null, rowIndex: number) => (
 											<li key={rowIndex}>
-												<p>{title}</p>
+												<p>{row?.title}</p>
 												<p className="m-0 text-[0.8em] opacity-50">
-													{description}
+													{row?.description}
 												</p>
 											</li>
 										)

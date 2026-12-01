@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import TouchAppIcon from '@src/components/icons/TouchApp';
 import ReceiptLongIcon from '@src/components/icons/ReceiptLong';
 import { isDirectSendMessage } from '@src/helpers/MessageHelper';
@@ -16,6 +16,7 @@ import CatalogMessage from '@src/components/Main/Chat/ChatMessage/InteractiveMes
 import CarouselMessage from '@src/components/Main/Chat/ChatMessage/InteractiveMessage/components/CarouselMessage';
 import InteractiveMessageButton from '@src/components/Main/Chat/ChatMessage/InteractiveMessage/components/InteractiveMessageButton';
 import { Message } from '@src/types/messages';
+import reportMalformedInteractive from './reportMalformedInteractive';
 
 export enum InteractiveMessageTypes {
 	list_reply = 'list_reply',
@@ -38,9 +39,19 @@ interface Props {
 
 const InteractiveMessage: React.FC<Props> = ({ data }) => {
 	const { t } = useTranslation();
-	const { body, action, type, nfm_reply } =
-		data?.waba_payload?.interactive ?? {};
 	const interactive = data?.waba_payload?.interactive;
+	const { body, action, type, nfm_reply, list_reply } = interactive ?? {};
+
+	// A reply without its content object renders as an empty bubble rather
+	// than throwing (GETCHAT-INBOX-FRONTEND-44), so report it instead
+	const isContentMissing =
+		(type === InteractiveMessageTypes.list_reply && !list_reply) ||
+		(type === InteractiveMessageTypes.nfm_reply && !nfm_reply);
+	useEffect(() => {
+		if (isContentMissing && type) {
+			reportMalformedInteractive(type, `missing ${type}`, data?.id);
+		}
+	}, [isContentMissing, type, data?.id]);
 
 	return (
 		<>
@@ -60,9 +71,9 @@ const InteractiveMessage: React.FC<Props> = ({ data }) => {
 
 			{type === InteractiveMessageTypes.list_reply && (
 				<div>
-					<div>{data.waba_payload?.interactive?.list_reply.title}</div>
+					<div>{list_reply?.title}</div>
 					<div style={{ opacity: 0.5, fontSize: '0.8em' }}>
-						{data.waba_payload?.interactive?.list_reply.description}
+						{list_reply?.description}
 					</div>
 				</div>
 			)}
@@ -82,10 +93,6 @@ const InteractiveMessage: React.FC<Props> = ({ data }) => {
 
 			{type === InteractiveMessageTypes.cta_url && (
 				<CtaUrlMessage interactive={interactive} />
-			)}
-
-			{type === InteractiveMessageTypes.address_message && (
-				<AddressMessage interactive={interactive} />
 			)}
 
 			{type === InteractiveMessageTypes.address_message && (
@@ -121,7 +128,7 @@ const InteractiveMessage: React.FC<Props> = ({ data }) => {
 			)}
 
 			{type === InteractiveMessageTypes.nfm_reply && (
-				<NfmReply data={nfm_reply} />
+				<NfmReply data={nfm_reply} messageId={data?.id} />
 			)}
 		</>
 	);
