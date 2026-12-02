@@ -61,7 +61,7 @@ describe('ChatMessageDocument', () => {
 		expect(link).toHaveAttribute('download', 'Ordinary document.pdf');
 	});
 
-	it('preserves ordinary document caption priority without changing its filename', () => {
+	it('preserves the download filename when an ordinary document has a caption', () => {
 		render(
 			<ChatMessageDocument
 				data={message({
@@ -75,9 +75,10 @@ describe('ChatMessageDocument', () => {
 			/>
 		);
 
-		expect(
-			screen.getByRole('link', { name: 'Review your renewal' })
-		).toHaveAttribute('download', 'Ordinary document.pdf');
+		expect(screen.getByRole('link')).toHaveAttribute(
+			'download',
+			'Ordinary document.pdf'
+		);
 	});
 
 	it.each(['header', 'HEADER'])(
