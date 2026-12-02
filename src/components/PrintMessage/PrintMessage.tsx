@@ -43,11 +43,9 @@ const decomposeMessage = (message: string, highlightText?: string) => {
 			'gi'
 		);
 
-		message = message
-			.replace(regex, (match) => {
-				return `<mark class="highlight">${match}</mark>`;
-			})
-			.replace(/\n/g, '<br />');
+		message = message.replace(regex, (match) => {
+			return `<mark class="highlight">${match}</mark>`;
+		});
 	}
 
 	let splitWithEmoji = emojiTree(message).reduce((acc: any, item: any) => {
