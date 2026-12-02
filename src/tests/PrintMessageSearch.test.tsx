@@ -3,6 +3,177 @@ import { render } from '@testing-library/react';
 import PrintMessage from '@src/components/PrintMessage';
 
 describe('message search text', () => {
+	test.each([undefined, null])(
+		'retains an empty render for absent payload text: %s',
+		(message) => {
+			const { container } = render(
+				<PrintMessage
+					message={message as unknown as string}
+					highlightText="Match"
+				/>
+			);
+			expect(container.querySelector('.printMessage')?.textContent).toBe('');
+		}
+	);
+
+	test.each([
+		'Match <br /> Match',
+		'Match <b>literal</b> &amp; <img src=x onerror=alert(1)> Match',
+	])('keeps literal markup between repeated matches: %s', (message) => {
+		const { container } = render(
+			<PrintMessage message={message} highlightText="match" />
+		);
+		expect(container.textContent).toBe(message);
+		expect(container.querySelector('br, b, img')).toBeNull();
+		expect(
+			Array.from(container.querySelectorAll('mark'), (node) => node.textContent)
+		).toEqual(['Match', 'Match']);
+	});
+
+	test.each([undefined, 'absent', 'highlight'])(
+		'never trusts user-written highlight markup with query %s',
+		(highlightText) => {
+			const message = '<mark class="highlight">literal</mark> &amp; <br />';
+			const { container } = render(
+				<PrintMessage message={message} highlightText={highlightText} />
+			);
+			expect(container.textContent).toBe(message);
+			expect(container.querySelector('br')).toBeNull();
+			expect(container.querySelectorAll('mark')).toHaveLength(
+				highlightText === 'highlight' ? 1 : 0
+			);
+		}
+	);
+
+	test.each(['<br />', '&amp;', '[a+b]'])(
+		'highlights literal query %s as text',
+		(query) => {
+			const message = `${query} before ${query}`;
+			const { container } = render(
+				<PrintMessage message={message} highlightText={query} />
+			);
+			expect(container.textContent).toBe(message);
+			expect(
+				Array.from(
+					container.querySelectorAll('mark'),
+					(node) => node.textContent
+				)
+			).toEqual([query, query]);
+			expect(container.querySelector('br')).toBeNull();
+		}
+	);
+
+	test('retains emphasis around repeated matches', () => {
+		const { container } = render(
+			<PrintMessage
+				message="*Match bold Match* and _Match italic Match_"
+				highlightText="match"
+			/>
+		);
+		expect(container.textContent).toBe(
+			'Match bold Match and Match italic Match'
+		);
+		expect(container.querySelector('strong')).toHaveTextContent(
+			'Match bold Match'
+		);
+		expect(container.querySelector('i')).toHaveTextContent(
+			'Match italic Match'
+		);
+		expect(container.querySelectorAll('strong mark, i mark')).toHaveLength(4);
+	});
+
+	test('highlights across formatting boundaries without removing formatting', () => {
+		const { container } = render(
+			<PrintMessage
+				message="before *bold* after"
+				highlightText="before bold after"
+			/>
+		);
+		expect(container.textContent).toBe('before bold after');
+		expect(container.querySelector('strong mark')).toHaveTextContent('bold');
+		expect(
+			Array.from(
+				container.querySelectorAll('mark'),
+				(node) => node.textContent
+			).join('')
+		).toBe('before bold after');
+	});
+
+	test('preserves a link when its label is highlighted', () => {
+		const { container } = render(
+			<PrintMessage
+				message="See https://example.test/path?x=1"
+				highlightText="example"
+				linkify
+			/>
+		);
+		const link = container.querySelector('a');
+		expect(link).toHaveAttribute('href', 'https://example.test/path?x=1');
+		expect(link).toHaveAttribute('target', '_blank');
+		expect(link?.querySelector('mark')).toHaveTextContent('example');
+	});
+
+	test('keeps emoji rendering inside a match crossing emoji and newline boundaries', () => {
+		const { container } = render(
+			<PrintMessage
+				message={'Before 🙂\nAfter'}
+				highlightText={'Before 🙂\nAfter'}
+			/>
+		);
+		expect(container.querySelector('mark .emoji-mart-emoji')).not.toBeNull();
+		expect(container.textContent).toContain('\nAfter');
+		expect(container.textContent).not.toContain('<mark');
+		expect(container.querySelectorAll('mark').length).toBeGreaterThan(0);
+	});
+
+	test('retains native single and small emoji sizing', () => {
+		const { container, rerender } = render(<PrintMessage message="🙂" />);
+		expect(container.querySelector('.emoji-mart-emoji')).toHaveStyle({
+			width: '44px',
+			height: '44px',
+		});
+		rerender(<PrintMessage message="🙂" smallEmoji highlightText="🙂" />);
+		expect(container.querySelector('mark .emoji-mart-emoji')).toHaveStyle({
+			width: '22px',
+			height: '22px',
+		});
+		rerender(<PrintMessage message="Hi 🙂" />);
+		expect(container.querySelector('.emoji-mart-emoji')).toHaveStyle({
+			width: '22px',
+			height: '22px',
+		});
+	});
+
+	test('retains ordinary URL and email links when highlighting changes', () => {
+		const message = 'Visit www.example.com or mail test@example.com.';
+		const { container, rerender } = render(
+			<PrintMessage message={message} linkify />
+		);
+		expect(
+			Array.from(container.querySelectorAll('a'), (node) =>
+				node.getAttribute('href')
+			)
+		).toEqual(['http://www.example.com', 'mailto:test@example.com']);
+		rerender(
+			<PrintMessage message={message} highlightText="example" linkify />
+		);
+		expect(container.querySelectorAll('a mark')).toHaveLength(2);
+		expect(container.textContent).toBe(message);
+		rerender(<PrintMessage message={message} highlightText="example" />);
+		expect(container.querySelector('a')).toBeNull();
+		expect(container.querySelectorAll('mark')).toHaveLength(2);
+	});
+
+	test('retains empty messages and treats an empty query as no highlight', () => {
+		const { container, rerender } = render(
+			<PrintMessage message="" highlightText="Match" />
+		);
+		expect(container.querySelector('.printMessage')?.textContent).toBe('');
+		rerender(<PrintMessage message="*Match*" highlightText="" />);
+		expect(container.querySelector('strong')).toHaveTextContent('Match');
+		expect(container.querySelector('mark')).toBeNull();
+	});
+
 	test('retains newlines when a phone search does not match the message body', () => {
 		const message = 'Thanks for your message.\n\nWe will reply soon.';
 		const { container } = render(

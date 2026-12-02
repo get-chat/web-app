@@ -1,88 +1,6 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import cn from 'classnames';
-
-// @ts-ignore
-import emojiTree from 'emoji-tree';
-// @ts-ignore
-import isEmoji from 'emoji-tree/lib/isEmoji';
-
 import Text from './components/Text';
-import HighlightText from './components/HighlightText';
-import Emoji from './components/Emoji';
-
-const getTextNodeType = (node: string) => {
-	if (isEmoji(node)) {
-		return {
-			type: 'emoji',
-			single: false,
-			component: Emoji,
-		};
-	}
-
-	if (node.match(/<mark class="highlight">(.*?)<\/mark>/gi)) {
-		return {
-			type: 'highlight',
-			component: HighlightText,
-		};
-	}
-
-	return {
-		type: 'text',
-		component: Text,
-	};
-};
-
-const decomposeMessage = (message: string, highlightText?: string) => {
-	if (!message) return [];
-
-	let section = '';
-
-	if (highlightText) {
-		const regex = new RegExp(
-			highlightText.replace(/([.?*+^$[\]\\(){}|-])/g, '\\$1'),
-			'gi'
-		);
-
-		message = message.replace(regex, (match) => {
-			return `<mark class="highlight">${match}</mark>`;
-		});
-	}
-
-	let splitWithEmoji = emojiTree(message).reduce((acc: any, item: any) => {
-		if (item.type === 'emoji') {
-			if (section) {
-				acc.push(section);
-				section = '';
-			}
-
-			acc.push(item.text);
-		} else {
-			section += item.text;
-		}
-
-		return acc;
-	}, []);
-
-	splitWithEmoji.push(section);
-	section = '';
-
-	const splitWithHighlight: any = [];
-
-	splitWithEmoji.forEach((item: string) => {
-		splitWithHighlight.push(
-			item.split(/(<mark class="highlight">.*.<\/mark>)/gi)
-		);
-	});
-
-	return []
-		.concat(...splitWithHighlight)
-		.filter((item) => item !== '')
-		.map((item, index) => ({
-			index,
-			text: item,
-			...getTextNodeType(item),
-		}));
-};
 
 interface PrintMessageProps {
 	message: string;
@@ -100,29 +18,15 @@ const PrintMessage: React.FC<PrintMessageProps> = ({
 	smallEmoji = false,
 	highlightText,
 	className,
-}) => {
-	const splitMessage = useMemo(
-		() => decomposeMessage(message, highlightText),
-		[message, highlightText]
-	);
-	const classNames = cn('printMessage', className);
-
-	// single emoji
-	if (splitMessage.length === 1 && splitMessage[0].type === 'emoji') {
-		splitMessage[0].single = !smallEmoji;
-	}
-
-	return (
-		// @ts-ignore
-		<Tag className={classNames}>
-			{splitMessage.map((item) => {
-				const Component = item.component;
-
-				// @ts-ignore
-				return <Component data={item} key={item.index} linkify={linkify} />;
-			})}
-		</Tag>
-	);
-};
+}) => (
+	// @ts-ignore
+	<Tag className={cn('printMessage', className)}>
+		<Text
+			data={{ text: message || '', single: !smallEmoji }}
+			linkify={linkify}
+			highlightText={highlightText}
+		/>
+	</Tag>
+);
 
 export default PrintMessage;
