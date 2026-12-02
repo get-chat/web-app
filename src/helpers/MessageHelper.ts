@@ -309,7 +309,10 @@ export const hasMediaToPreview = (message: Message) => {
 	);
 };
 
-export const getHeaderFileLink = (message: Message, type: string) => {
+export const getHeaderFile = (
+	message: Message,
+	type: string
+): { link?: string; filename?: string } | undefined => {
 	try {
 		if (message.waba_payload?.type === MessageType.template) {
 			if (message.waba_payload?.template?.components) {
@@ -329,7 +332,7 @@ export const getHeaderFileLink = (message: Message, type: string) => {
 							const param = component.parameters[j];
 
 							if (param.type === type) {
-								return param[type]?.link;
+								return param[type];
 							}
 						}
 					}
@@ -342,6 +345,9 @@ export const getHeaderFileLink = (message: Message, type: string) => {
 
 	return undefined;
 };
+
+export const getHeaderFileLink = (message: Message, type: string) =>
+	getHeaderFile(message, type)?.link;
 
 export const generateReferralImageLink = (message: Message) => {
 	if (message.waba_payload?.referral?.image) {
