@@ -25,9 +25,7 @@ const ChatMessageDocument: FC<ChatMessageDocumentProps> = ({ data }) => {
 		>
 			<InsertDriveFileIcon fontSize="small" />
 			<span className="ml-1.25">
-				{data.waba_payload?.document?.caption ??
-					data.waba_payload?.document?.filename ??
-					t('Document')}
+				{data.waba_payload?.document?.filename || t('Document')}
 			</span>
 		</a>
 	);
