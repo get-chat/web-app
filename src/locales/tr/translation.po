@@ -1938,3 +1938,45 @@ msgstr "Atamayı neden değiştiriyorsun? Sohbette gösterilir."
 
 msgid "Reason"
 msgstr "Neden"
+
+msgid "Blocked"
+msgstr "Engellendi"
+
+msgid "Block contact"
+msgstr "Kişiyi engelle"
+
+msgid "Unblock contact"
+msgstr "Kişinin engelini kaldır"
+
+msgid "Block %s?"
+msgstr "%s engellensin mi?"
+
+msgid "Unblock %s?"
+msgstr "%s için engel kaldırılsın mı?"
+
+msgid "This contact will be able to message you again."
+msgstr "Bu kişi sana yeniden mesaj gönderebilecek."
+
+msgid "This contact will no longer be able to message you. WhatsApp only allows blocking contacts who messaged you in the last 24 hours."
+msgstr "Bu kişi artık sana mesaj gönderemeyecek. WhatsApp yalnızca son 24 saat içinde sana mesaj göndermiş kişilerin engellenmesine izin verir."
+
+msgid "Block"
+msgstr "Engelle"
+
+msgid "Unblock"
+msgstr "Engeli kaldır"
+
+msgid "Contact blocked."
+msgstr "Kişi engellendi."
+
+msgid "Contact unblocked."
+msgstr "Kişinin engeli kaldırıldı."
+
+msgid "The contact could not be blocked."
+msgstr "Kişi engellenemedi."
+
+msgid "The contact could not be unblocked."
+msgstr "Kişinin engeli kaldırılamadı."
+
+msgid "You blocked this contact, so messages cannot be sent."
+msgstr "Bu kişiyi engelledin, bu yüzden mesaj gönderilemez."

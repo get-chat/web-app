@@ -40,6 +40,7 @@ import {
 import TemplateListWithControls from '@src/components/TemplateListWithControls';
 import usePersonUpdateEvent from '@src/hooks/usePersonUpdateEvent';
 import ChatFooter from '@src/components/ChatFooter';
+import ContactBlockedFooter from '@src/components/ContactBlockedFooter';
 import ChatHeader from '@src/components/ChatHeader';
 import useRefreshWhatsAppGroup from '@src/hooks/useRefreshWhatsAppGroup';
 import {
@@ -140,9 +141,12 @@ import { retrievePerson } from '@src/api/personsApi';
 import {
 	applyContactMarketingPreference,
 	applyContactSavedName,
+	canBlockPerson,
+	getPersonName,
 	isPersonExpired,
 	mergeMessagingWindow,
 } from '@src/helpers/PersonHelper';
+import { useIsUserActionsRestricted } from '@src/hooks/useIsUserActionsRestricted';
 import {
 	ContactMarketingPreference,
 	ContactSavedName,
@@ -182,6 +186,7 @@ const ChatView: React.FC<Props> = (props) => {
 		currentWhatsAppGroup,
 	} = useAppSelector((state) => state.UI);
 	const isTenantReadOnly = useIsTenantReadOnly();
+	const isUserActionsRestricted = useIsUserActionsRestricted();
 	const refreshWhatsAppGroup = useRefreshWhatsAppGroup();
 
 	// Footer panel animations are currently turned off (isEnabled: false)
@@ -1324,9 +1329,22 @@ const ChatView: React.FC<Props> = (props) => {
 	const [reactionDetailsAnchorEl, setReactionDetailsAnchorEl] =
 		useState<HTMLElement>();
 
-	// What was open to send from closes when the inbox becomes read-only
+	// WhatsApp delivers nothing to a contact the business blocked
+	const isContactBlocked = Boolean(person?.blocked) && !chat?.is_group;
+
+	// For the contact the action was taken on: the agent may have opened
+	// another chat before WhatsApp answered
+	const setContactBlocked = (contactWaId: string, blocked: boolean) =>
+		setPerson((prevState) =>
+			prevState?.wa_id === contactWaId ? { ...prevState, blocked } : prevState
+		);
+
+	// What was open to send from closes when the inbox becomes read-only, or
+	// the contact is blocked
+	const isSendingDisabled = isTenantReadOnly || isContactBlocked;
+
 	useEffect(() => {
-		if (!isTenantReadOnly) return;
+		if (!isSendingDisabled) return;
 		dispatch(
 			setState({
 				isTemplatesVisible: false,
@@ -1340,7 +1358,7 @@ const ChatView: React.FC<Props> = (props) => {
 		setReactionsEmojiPickerAnchorEl(undefined);
 		setDirectSendMode(false);
 		setDirectSendDialogVisible(false);
-	}, [isTenantReadOnly]);
+	}, [isSendingDisabled]);
 
 	// A reply from the customer reopens the window: back to regular messages
 	useEffect(() => {
@@ -2106,7 +2124,7 @@ const ChatView: React.FC<Props> = (props) => {
 	};
 
 	const handleDrop = (event: React.DragEvent<HTMLElement>) => {
-		if (waId) {
+		if (waId && !isSendingDisabled) {
 			setSelectedFiles(getDroppedFiles(event));
 		} else {
 			event.preventDefault();
@@ -2271,6 +2289,7 @@ const ChatView: React.FC<Props> = (props) => {
 				setChatTagsVisible={props.setChatTagsVisible}
 				closeChat={closeChat}
 				waId={waId ?? ''}
+				onBlockedChange={setContactBlocked}
 			/>
 
 			{/* FOR TESTING QUEUE */}
@@ -2380,11 +2399,12 @@ const ChatView: React.FC<Props> = (props) => {
 									displayDate={willDisplayDate}
 									isExpired={isExpired}
 									goToMessageId={goToMessageId}
-									// A read-only inbox offers nothing that sends
-									retryMessage={isTenantReadOnly ? undefined : retryMessage}
+									// A read-only inbox, or a blocked contact's chat, offers
+									// nothing that sends
+									retryMessage={isSendingDisabled ? undefined : retryMessage}
 									onOptionsClick={displayOptionsMenu}
 									onQuickReactionsClick={
-										isTenantReadOnly ? undefined : displayQuickReactions
+										isSendingDisabled ? undefined : displayQuickReactions
 									}
 									onReactionDetailsClick={displayReactionDetails}
 									contactProvidersData={props.contactProvidersData}
@@ -2514,31 +2534,43 @@ const ChatView: React.FC<Props> = (props) => {
 
 			{isTenantReadOnly && <TenantReadOnlyFooter />}
 
+			{!isReadOnly && !isTenantReadOnly && isContactBlocked && (
+				<ContactBlockedFooter
+					waId={waId ?? ''}
+					name={getPersonName(person) || addPlus(person?.wa_id) || ''}
+					canUnblock={!isUserActionsRestricted && canBlockPerson(person)}
+					onUnblocked={() => setContactBlocked(person?.wa_id ?? '', false)}
+				/>
+			)}
+
 			{!isReadOnly && !isTenantReadOnly && whatsAppGroupNotice && (
 				<div className="border-l border-[lightgray] bg-[#f2edea] px-5 py-3.75 text-center text-[14px] text-[#736054]">
 					{whatsAppGroupNotice}
 				</div>
 			)}
 
-			{!isReadOnly && !isTenantReadOnly && !whatsAppGroupNotice && (
-				<ChatFooter
-					waId={waId}
-					isExpired={isExpired}
-					input={input}
-					setInput={setInput}
-					sendMessage={sendMessage}
-					setSelectedFiles={setSelectedFiles}
-					accept={accept}
-					sendHandledChosenFiles={sendHandledChosenFiles}
-					setAccept={setAccept}
-					processCommand={processCommand}
-					isDirectSendMode={isDirectSendMode}
-					// Groups take text, media and templates only
-					onStartDirectSend={chat?.is_group ? undefined : startDirectSend}
-					onStopDirectSend={stopDirectSend}
-					isWhatsAppGroup={Boolean(chat?.is_group)}
-				/>
-			)}
+			{!isReadOnly &&
+				!isTenantReadOnly &&
+				!isContactBlocked &&
+				!whatsAppGroupNotice && (
+					<ChatFooter
+						waId={waId}
+						isExpired={isExpired}
+						input={input}
+						setInput={setInput}
+						sendMessage={sendMessage}
+						setSelectedFiles={setSelectedFiles}
+						accept={accept}
+						sendHandledChosenFiles={sendHandledChosenFiles}
+						setAccept={setAccept}
+						processCommand={processCommand}
+						isDirectSendMode={isDirectSendMode}
+						// Groups take text, media and templates only
+						onStartDirectSend={chat?.is_group ? undefined : startDirectSend}
+						onStopDirectSend={stopDirectSend}
+						isWhatsAppGroup={Boolean(chat?.is_group)}
+					/>
+				)}
 
 			{!waId && (
 				<div className="absolute inset-0 z-100 flex flex-col items-center justify-center border-l border-ink/5 bg-gray-light p-7.5">

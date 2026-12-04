@@ -1894,3 +1894,45 @@ msgstr "Por que você está alterando a atribuição? Ele é exibido no chat."
 
 msgid "Reason"
 msgstr "Motivo"
+
+msgid "Blocked"
+msgstr "Bloqueado"
+
+msgid "Block contact"
+msgstr "Bloquear contato"
+
+msgid "Unblock contact"
+msgstr "Desbloquear contato"
+
+msgid "Block %s?"
+msgstr "Bloquear %s?"
+
+msgid "Unblock %s?"
+msgstr "Desbloquear %s?"
+
+msgid "This contact will be able to message you again."
+msgstr "Este contato poderá enviar mensagens para você novamente."
+
+msgid "This contact will no longer be able to message you. WhatsApp only allows blocking contacts who messaged you in the last 24 hours."
+msgstr "Este contato não poderá mais enviar mensagens para você. O WhatsApp só permite bloquear contatos que enviaram mensagem para você nas últimas 24 horas."
+
+msgid "Block"
+msgstr "Bloquear"
+
+msgid "Unblock"
+msgstr "Desbloquear"
+
+msgid "Contact blocked."
+msgstr "Contato bloqueado."
+
+msgid "Contact unblocked."
+msgstr "Contato desbloqueado."
+
+msgid "The contact could not be blocked."
+msgstr "Não foi possível bloquear o contato."
+
+msgid "The contact could not be unblocked."
+msgstr "Não foi possível desbloquear o contato."
+
+msgid "You blocked this contact, so messages cannot be sent."
+msgstr "Você bloqueou este contato, então não é possível enviar mensagens."

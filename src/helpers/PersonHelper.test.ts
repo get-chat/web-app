@@ -1,5 +1,7 @@
 import {
 	applyContactMarketingPreference,
+	canBlockPerson,
+	getBlockErrorMessage,
 	applyContactSavedName,
 	applyContactSavedNames,
 	getPersonName,
@@ -300,5 +302,94 @@ describe('isMarketingTemplateBlocked', () => {
 			false
 		);
 		expect(isMarketingTemplateBlocked(optedOut, undefined)).toBe(false);
+	});
+});
+
+describe('canBlockPerson', () => {
+	it('allows a contact with a phone number', () => {
+		expect(
+			canBlockPerson({ wa_id: '905383192532', phone_number: '905383192532' })
+		).toBe(true);
+	});
+
+	it('allows a legacy contact whose wa_id is its phone number', () => {
+		expect(canBlockPerson({ wa_id: '905383192532', phone_number: null })).toBe(
+			true
+		);
+	});
+
+	it('refuses a username-only (BSUID) contact', () => {
+		expect(
+			canBlockPerson({ wa_id: 'US.13491208655302741918', phone_number: null })
+		).toBe(false);
+	});
+
+	it('refuses a WhatsApp group and a missing contact', () => {
+		expect(
+			canBlockPerson(
+				{ wa_id: '905383192532', phone_number: '905383192532' },
+				true
+			)
+		).toBe(false);
+		expect(canBlockPerson(undefined)).toBe(false);
+	});
+});
+
+describe('getBlockErrorMessage', () => {
+	const axiosError = (data: any) => ({ response: { data } });
+
+	it("prefers WhatsApp's reason for the contact", () => {
+		const error = axiosError({
+			block_users: {
+				failed_users: [
+					{
+						input: '48123123122',
+						errors: [
+							{
+								code: 139100,
+								message: 'Failed to block/unblock users',
+								error_data: {
+									details:
+										"This contact hasn't engaged with you in the last 24 hours.",
+								},
+							},
+						],
+					},
+				],
+			},
+			error: { code: 139100, message: 'Failed to block/unblock users' },
+		});
+		expect(getBlockErrorMessage(error, 'fallback')).toBe(
+			"This contact hasn't engaged with you in the last 24 hours."
+		);
+	});
+
+	it("uses the API's own reason", () => {
+		expect(
+			getBlockErrorMessage(
+				axiosError({
+					reason: 'Block requires a contact with a known phone number.',
+				}),
+				'fallback'
+			)
+		).toBe('Block requires a contact with a known phone number.');
+	});
+
+	it('uses the first field error on the reason', () => {
+		expect(
+			getBlockErrorMessage(
+				axiosError({ reason: ['This field may not be blank.'] }),
+				'fallback'
+			)
+		).toBe('This field may not be blank.');
+	});
+
+	it('falls back when there is no reason', () => {
+		expect(
+			getBlockErrorMessage(axiosError({ error: 'Bad request' }), 'fallback')
+		).toBe('fallback');
+		expect(getBlockErrorMessage(new Error('Network Error'), 'fallback')).toBe(
+			'fallback'
+		);
 	});
 });

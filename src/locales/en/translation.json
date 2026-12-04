@@ -716,5 +716,19 @@
 	"Invite sent to %d contact_other": "Invites sent to %d contacts",
 	"Reason (optional)": "",
 	"Why are you changing the assignment? It is shown in the chat.": "",
-	"Reason": ""
+	"Reason": "",
+	"Blocked": "",
+	"Block contact": "",
+	"Unblock contact": "",
+	"Block %s?": "",
+	"Unblock %s?": "",
+	"This contact will be able to message you again.": "",
+	"This contact will no longer be able to message you. WhatsApp only allows blocking contacts who messaged you in the last 24 hours.": "",
+	"Block": "",
+	"Unblock": "",
+	"Contact blocked.": "",
+	"Contact unblocked.": "",
+	"The contact could not be blocked.": "",
+	"The contact could not be unblocked.": "",
+	"You blocked this contact, so messages cannot be sent.": ""
 }

@@ -629,5 +629,19 @@
 	"WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open.": "WhatsApp nie dostarczy mu tego szablonu marketingowego. Użyj szablonu użytkowego lub odpowiedz, gdy okno obsługi klienta jest otwarte.",
 	"Reason (optional)": "Powód (opcjonalnie)",
 	"Why are you changing the assignment? It is shown in the chat.": "Dlaczego zmieniasz przypisanie? Będzie widoczny w czacie.",
-	"Reason": "Powód"
+	"Reason": "Powód",
+	"Blocked": "Zablokowany",
+	"Block contact": "Zablokuj kontakt",
+	"Unblock contact": "Odblokuj kontakt",
+	"Block %s?": "Zablokować %s?",
+	"Unblock %s?": "Odblokować %s?",
+	"This contact will be able to message you again.": "Ten kontakt znów będzie mógł wysyłać Ci wiadomości.",
+	"This contact will no longer be able to message you. WhatsApp only allows blocking contacts who messaged you in the last 24 hours.": "Ten kontakt nie będzie już mógł wysyłać Ci wiadomości. WhatsApp pozwala blokować tylko kontakty, które napisały do Ciebie w ciągu ostatnich 24 godzin.",
+	"Block": "Zablokuj",
+	"Unblock": "Odblokuj",
+	"Contact blocked.": "Kontakt zablokowany.",
+	"Contact unblocked.": "Kontakt odblokowany.",
+	"The contact could not be blocked.": "Nie udało się zablokować kontaktu.",
+	"The contact could not be unblocked.": "Nie udało się odblokować kontaktu.",
+	"You blocked this contact, so messages cannot be sent.": "Ten kontakt został przez Ciebie zablokowany, więc nie można wysyłać wiadomości."
 }

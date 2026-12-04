@@ -24,9 +24,17 @@ import { useAppDispatch, useAppSelector } from '@src/store/hooks';
 import { setState } from '@src/store/reducers/UIReducer';
 import { Chat } from '@src/types/chats';
 import { Person } from '@src/types/persons';
-import { getPersonName, isPersonExpired } from '@src/helpers/PersonHelper';
+import {
+	canBlockPerson,
+	getPersonName,
+	isPersonExpired,
+} from '@src/helpers/PersonHelper';
 import TagsChip from '@src/components/TagsChip';
 import MarketingOptOutBadge from '@src/components/MarketingOptOutBadge';
+import BlockContactDialog from '@src/components/BlockContactDialog';
+import BlockIcon from '@src/components/icons/Block';
+import { Badge } from '@src/components/ui/badge';
+import useIsTenantReadOnly from '@src/hooks/useIsTenantReadOnly';
 import { AxiosError } from 'axios';
 import { updateResolved } from '@src/api/chatsApi';
 import DoneIcon from '@src/components/icons/Check';
@@ -66,6 +74,7 @@ interface Props {
 	setChatTagsVisible: (isVisible: boolean) => void;
 	closeChat: () => void;
 	waId: string;
+	onBlockedChange: (waId: string, isBlocked: boolean) => void;
 }
 
 const ChatHeader: React.FC<Props> = ({
@@ -76,6 +85,7 @@ const ChatHeader: React.FC<Props> = ({
 	setChatTagsVisible,
 	closeChat,
 	waId,
+	onBlockedChange,
 }) => {
 	const config = useContext(AppConfigContext);
 
@@ -96,12 +106,23 @@ const ChatHeader: React.FC<Props> = ({
 	);
 
 	const isUserActionsRestricted = useIsUserActionsRestricted();
+	const isTenantReadOnly = useIsTenantReadOnly();
 
 	const [isResolved, setIsResolved] = useState(false);
 
 	useEffect(() => {
 		setIsResolved(chat?.contact?.resolved ?? false);
 	}, [chat]);
+
+	const isBlocked = Boolean(person?.blocked);
+	const [isBlockDialogVisible, setBlockDialogVisible] = useState(false);
+
+	// Read-only inboxes (GC-72) and restricted users block no one
+	const canBlock =
+		!isReadOnly &&
+		!isTenantReadOnly &&
+		!isUserActionsRestricted &&
+		canBlockPerson(person, isWhatsAppGroup);
 
 	const { partialUpdateChatAssignment } = useChatAssignmentAPI();
 
@@ -253,6 +274,16 @@ const ChatHeader: React.FC<Props> = ({
 								)}
 
 								{person.marketing_opt_out && <MarketingOptOutBadge />}
+
+								{isBlocked && (
+									<Badge
+										color="destructive"
+										size="sm"
+										data-test-id="contact-blocked-badge"
+									>
+										{t('Blocked')}
+									</Badge>
+								)}
 							</div>
 						</div>
 					</>
@@ -352,6 +383,19 @@ const ChatHeader: React.FC<Props> = ({
 								</DropdownMenuItem>
 							</>
 						)}
+						{canBlock && (
+							<>
+								<DropdownMenuSeparator />
+								<DropdownMenuItem
+									variant={isBlocked ? 'default' : 'destructive'}
+									onSelect={() => setBlockDialogVisible(true)}
+									data-test-id="block-contact-menu-item"
+								>
+									<BlockIcon />
+									{isBlocked ? t('Unblock contact') : t('Block contact')}
+								</DropdownMenuItem>
+							</>
+						)}
 						<DropdownMenuSeparator />
 						<DropdownMenuItem onSelect={toggleAssignmentAndTaggingHistory}>
 							<EventNoteIcon />
@@ -365,6 +409,17 @@ const ChatHeader: React.FC<Props> = ({
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</div>
+
+			{canBlock && (
+				<BlockContactDialog
+					open={isBlockDialogVisible}
+					waId={waId}
+					name={getPersonName(person) || addPlus(person?.wa_id) || ''}
+					isBlocked={isBlocked}
+					onChange={(blocked) => onBlockedChange(person?.wa_id ?? '', blocked)}
+					onClose={() => setBlockDialogVisible(false)}
+				/>
+			)}
 		</div>
 	);
 };

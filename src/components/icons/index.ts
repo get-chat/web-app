@@ -12,6 +12,7 @@ export { default as ArrowUpward } from './ArrowUpward';
 export { default as AssignmentTurnedIn } from './AssignmentTurnedIn';
 export { default as AttachFile } from './AttachFile';
 export { default as BarChart } from './BarChart';
+export { default as Block } from './Block';
 export { default as Bolt } from './Bolt';
 export { default as Call } from './Call';
 export { default as Cancel } from './Cancel';

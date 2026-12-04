@@ -626,5 +626,19 @@
 	"WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open.": "WhatsApp bu pazarlama taslağını ona teslim etmeyecek. Bir hizmet bildirimi taslağı kullan ya da müşteri hizmetleri penceresi açıkken yanıt ver.",
 	"Reason (optional)": "Neden (isteğe bağlı)",
 	"Why are you changing the assignment? It is shown in the chat.": "Atamayı neden değiştiriyorsun? Sohbette gösterilir.",
-	"Reason": "Neden"
+	"Reason": "Neden",
+	"Blocked": "Engellendi",
+	"Block contact": "Kişiyi engelle",
+	"Unblock contact": "Kişinin engelini kaldır",
+	"Block %s?": "%s engellensin mi?",
+	"Unblock %s?": "%s için engel kaldırılsın mı?",
+	"This contact will be able to message you again.": "Bu kişi sana yeniden mesaj gönderebilecek.",
+	"This contact will no longer be able to message you. WhatsApp only allows blocking contacts who messaged you in the last 24 hours.": "Bu kişi artık sana mesaj gönderemeyecek. WhatsApp yalnızca son 24 saat içinde sana mesaj göndermiş kişilerin engellenmesine izin verir.",
+	"Block": "Engelle",
+	"Unblock": "Engeli kaldır",
+	"Contact blocked.": "Kişi engellendi.",
+	"Contact unblocked.": "Kişinin engeli kaldırıldı.",
+	"The contact could not be blocked.": "Kişi engellenemedi.",
+	"The contact could not be unblocked.": "Kişinin engeli kaldırılamadı.",
+	"You blocked this contact, so messages cannot be sent.": "Bu kişiyi engelledin, bu yüzden mesaj gönderilemez."
 }
