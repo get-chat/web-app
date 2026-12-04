@@ -19,11 +19,35 @@ const parseResponse = (responseJson: unknown) => {
 	}
 };
 
+// A Flow answer as text: checkbox groups arrive as arrays, photo and document
+// picker answers as file objects (named by their file name), other nested
+// values as objects
+const formatValue = (value: unknown): string => {
+	if (value === null || value === undefined) return '';
+	if (Array.isArray(value)) return value.map(formatValue).join(', ');
+	if (typeof value === 'object') {
+		const { file_name } = value as { file_name?: unknown };
+		if (typeof file_name === 'string' && file_name) return file_name;
+		return JSON.stringify(value);
+	}
+	return String(value);
+};
+
 const NfmReply: React.FC<Props> = ({ data, messageId }) => {
 	const { t } = useTranslation();
 	const response = useMemo(
 		() => parseResponse(data?.response_json),
 		[data?.response_json]
+	);
+
+	// Each Flow defines its own fields, so list whatever it answered, with the
+	// flow token (which every response carries) last
+	const fields = useMemo(
+		() =>
+			response
+				? Object.entries(response).filter(([key]) => key !== 'flow_token')
+				: [],
+		[response]
 	);
 
 	// A missing nfm_reply itself is reported by InteractiveMessage
@@ -49,22 +73,17 @@ const NfmReply: React.FC<Props> = ({ data, messageId }) => {
 					)}
 
 					{response && (
-						<ul style={{ paddingLeft: 15 }}>
-							<li>
-								{t('Name:')} {response.name}
-							</li>
-							<li>
-								{t('Order number:')} {response.orderNumber}
-							</li>
-							<li>
-								{t('Topic radio:')} {response.topicRadio}
-							</li>
-							<li>
-								{t('Description:')} {response.description}
-							</li>
-							<li>
-								{t('Flow token:')} {response.flow_token}
-							</li>
+						<ul className="[word-break:break-word]" style={{ paddingLeft: 15 }}>
+							{fields.map(([key, value]) => (
+								<li key={key}>
+									{key}: {formatValue(value)}
+								</li>
+							))}
+							{response.flow_token !== undefined && (
+								<li>
+									{t('Flow token:')} {formatValue(response.flow_token)}
+								</li>
+							)}
 						</ul>
 					)}
 				</>

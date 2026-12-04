@@ -121,6 +121,68 @@ describe('InteractiveMessage', () => {
 			expect(mockReport).not.toHaveBeenCalled();
 		});
 
+		// L3-13850: the fields were hardcoded to Meta's sample Flow (name,
+		// orderNumber, topicRadio, description), so any other Flow showed
+		// those labels with empty values and hid its real answers
+		it("lists the Flow's own fields with their answers", () => {
+			renderMessage(
+				nfmReply(
+					JSON.stringify({
+						flow_token: 'token-1',
+						screen_0_Oferta_0: '0_Pack_Black_Week',
+						cantidad: 3,
+						acepta_condiciones: true,
+						extras: ['0_Envio', '1_Montaje'],
+					})
+				)
+			);
+
+			const items = screen
+				.getAllByRole('listitem')
+				.map((item) => item.textContent);
+			expect(items).toEqual([
+				'screen_0_Oferta_0: 0_Pack_Black_Week',
+				'cantidad: 3',
+				'acepta_condiciones: true',
+				'extras: 0_Envio, 1_Montaje',
+				'Flow token: token-1',
+			]);
+			expect(screen.queryByText(/Order number:/)).not.toBeInTheDocument();
+			expect(screen.queryByText(/Topic radio:/)).not.toBeInTheDocument();
+		});
+
+		it('names photo and document picker answers by their file names', () => {
+			const file = (file_name?: string) => ({
+				file_name,
+				mime_type: 'image/jpeg',
+				sha256: 'a'.repeat(64),
+				id: '3841',
+			});
+			renderMessage(
+				nfmReply(
+					JSON.stringify({
+						fotos: [file('IMG_1.jpg'), file('IMG_2.jpg')],
+						factura: [file()],
+					})
+				)
+			);
+
+			const items = screen
+				.getAllByRole('listitem')
+				.map((item) => item.textContent);
+			expect(items[0]).toBe('fotos: IMG_1.jpg, IMG_2.jpg');
+			// Without a file name, the answer is still shown rather than dropped
+			expect(items[1]).toContain('"id":"3841"');
+		});
+
+		it('lists a response without a flow token', () => {
+			renderMessage(nfmReply(JSON.stringify({ nombre: 'Marc' })));
+
+			expect(
+				screen.getAllByRole('listitem').map((item) => item.textContent)
+			).toEqual(['nombre: Marc']);
+		});
+
 		it('renders without an nfm_reply object and reports it', () => {
 			expect(() => renderMessage({ type: 'nfm_reply' })).not.toThrow();
 
