@@ -2,6 +2,7 @@ import React from 'react';
 import moment from 'moment';
 import { useTranslation } from 'react-i18next';
 import ReportIcon from '@src/components/icons/Report';
+import ChatFooterNotice from '@src/components/ChatFooterNotice';
 import { Button } from '@src/components/ui/button';
 import { useAppSelector } from '@src/store/hooks';
 
@@ -93,11 +94,7 @@ export const TenantReadOnlyFooter: React.FC = () => {
 			text = t('This channel is not on Premium, so messages cannot be sent.');
 	}
 
-	return (
-		<div className="border-l border-[lightgray] bg-[#f2edea] px-5 py-3.75 text-center text-[14px] text-[#736054]">
-			{text}
-		</div>
-	);
+	return <ChatFooterNotice>{text}</ChatFooterNotice>;
 };
 
 export default TenantAccessBanner;

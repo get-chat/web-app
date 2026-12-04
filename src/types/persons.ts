@@ -29,6 +29,9 @@ export interface Person {
 	// (or a marketing template to them failed with 131050). Read-only: WhatsApp
 	// does not deliver MARKETING templates to them, everything else still is.
 	marketing_opt_out?: boolean;
+	// The business blocked this customer from messaging it (WhatsApp's
+	// /block_users). Read-only: change it with blockContact() / unblockContact().
+	blocked: boolean;
 }
 
 // A chat whose customer stopped or resumed marketing messages

@@ -1939,3 +1939,45 @@ msgstr "Dlaczego zmieniasz przypisanie? Będzie widoczny w czacie."
 
 msgid "Reason"
 msgstr "Powód"
+
+msgid "Blocked"
+msgstr "Zablokowany"
+
+msgid "Block contact"
+msgstr "Zablokuj kontakt"
+
+msgid "Unblock contact"
+msgstr "Odblokuj kontakt"
+
+msgid "Block %s?"
+msgstr "Zablokować %s?"
+
+msgid "Unblock %s?"
+msgstr "Odblokować %s?"
+
+msgid "This contact will be able to message you again."
+msgstr "Ten kontakt znów będzie mógł wysyłać Ci wiadomości."
+
+msgid "This contact will no longer be able to message you. WhatsApp only allows blocking contacts who messaged you in the last 24 hours."
+msgstr "Ten kontakt nie będzie już mógł wysyłać Ci wiadomości. WhatsApp pozwala blokować tylko kontakty, które napisały do Ciebie w ciągu ostatnich 24 godzin."
+
+msgid "Block"
+msgstr "Zablokuj"
+
+msgid "Unblock"
+msgstr "Odblokuj"
+
+msgid "Contact blocked."
+msgstr "Kontakt zablokowany."
+
+msgid "Contact unblocked."
+msgstr "Kontakt odblokowany."
+
+msgid "The contact could not be blocked."
+msgstr "Nie udało się zablokować kontaktu."
+
+msgid "The contact could not be unblocked."
+msgstr "Nie udało się odblokować kontaktu."
+
+msgid "You blocked this contact, so messages cannot be sent."
+msgstr "Ten kontakt został przez Ciebie zablokowany, więc nie można wysyłać wiadomości."

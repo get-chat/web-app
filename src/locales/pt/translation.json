@@ -626,5 +626,19 @@
 	"WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open.": "O WhatsApp não entregará este modelo de marketing a ele. Use um modelo de utilidade ou responda enquanto a janela de atendimento ao cliente estiver aberta.",
 	"Reason (optional)": "Motivo (opcional)",
 	"Why are you changing the assignment? It is shown in the chat.": "Por que você está alterando a atribuição? Ele é exibido no chat.",
-	"Reason": "Motivo"
+	"Reason": "Motivo",
+	"Blocked": "Bloqueado",
+	"Block contact": "Bloquear contato",
+	"Unblock contact": "Desbloquear contato",
+	"Block %s?": "Bloquear %s?",
+	"Unblock %s?": "Desbloquear %s?",
+	"This contact will be able to message you again.": "Este contato poderá enviar mensagens para você novamente.",
+	"This contact will no longer be able to message you. WhatsApp only allows blocking contacts who messaged you in the last 24 hours.": "Este contato não poderá mais enviar mensagens para você. O WhatsApp só permite bloquear contatos que enviaram mensagem para você nas últimas 24 horas.",
+	"Block": "Bloquear",
+	"Unblock": "Desbloquear",
+	"Contact blocked.": "Contato bloqueado.",
+	"Contact unblocked.": "Contato desbloqueado.",
+	"The contact could not be blocked.": "Não foi possível bloquear o contato.",
+	"The contact could not be unblocked.": "Não foi possível desbloquear o contato.",
+	"You blocked this contact, so messages cannot be sent.": "Você bloqueou este contato, então não é possível enviar mensagens."
 }

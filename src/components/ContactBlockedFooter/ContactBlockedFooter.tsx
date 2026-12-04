@@ -1,0 +1,58 @@
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import BlockContactDialog from '@src/components/BlockContactDialog';
+import ChatFooterNotice from '@src/components/ChatFooterNotice';
+import { Button } from '@src/components/ui/button';
+
+interface Props {
+	waId: string;
+	name: string;
+	// Whether this user may unblock: else the notice only explains
+	canUnblock: boolean;
+	onUnblocked: () => void;
+}
+
+/**
+ * Takes the composer's place in the chat of a contact the business blocked:
+ * WhatsApp delivers no message to a blocked user.
+ */
+const ContactBlockedFooter: React.FC<Props> = ({
+	waId,
+	name,
+	canUnblock,
+	onUnblocked,
+}) => {
+	const { t } = useTranslation();
+	const [isDialogVisible, setDialogVisible] = useState(false);
+
+	return (
+		<ChatFooterNotice
+			className="flex items-center justify-center gap-3"
+			data-test-id="contact-blocked-footer"
+		>
+			<span>{t('You blocked this contact, so messages cannot be sent.')}</span>
+			{canUnblock && (
+				<>
+					<Button
+						variant="outline"
+						color="neutral"
+						size="sm"
+						onClick={() => setDialogVisible(true)}
+					>
+						{t('Unblock')}
+					</Button>
+					<BlockContactDialog
+						open={isDialogVisible}
+						waId={waId}
+						name={name}
+						isBlocked
+						onChange={(isBlocked) => !isBlocked && onUnblocked()}
+						onClose={() => setDialogVisible(false)}
+					/>
+				</>
+			)}
+		</ChatFooterNotice>
+	);
+};
+
+export default ContactBlockedFooter;

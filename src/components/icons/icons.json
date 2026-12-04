@@ -87,5 +87,6 @@
 	"edit",
 	"group_add",
 	"groups",
-	"person_remove"
+	"person_remove",
+	"block"
 ]
