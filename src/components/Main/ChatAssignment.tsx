@@ -29,9 +29,13 @@ import {
 	SelectValue,
 } from '@src/components/ui/select';
 import { Spinner } from '@src/components/ui/spinner';
+import { Textarea } from '@src/components/ui/textarea';
 
 // Text under the dialog's description, styled like it
 const messageClassName = 'text-sm text-muted-foreground';
+
+// The server accepts a reason of up to this many characters
+const DESCRIPTION_MAX_LENGTH = 1000;
 
 interface Props {
 	open: boolean;
@@ -52,6 +56,7 @@ const ChatAssignment: React.FC<Props> = ({ open, setOpen, waId }) => {
 	const [assignedGroup, setAssignedGroup] = useState<number | null>(null);
 	const [tempAssignedToUser, setTempAssignedToUser] = useState('null');
 	const [tempAssignedGroup, setTempAssignedGroup] = useState('null');
+	const [description, setDescription] = useState('');
 
 	useEffect(() => {
 		listGroups();
@@ -91,6 +96,7 @@ const ChatAssignment: React.FC<Props> = ({ open, setOpen, waId }) => {
 					tempAssignedToUser === 'null' ? null : parseInt(tempAssignedToUser),
 				assigned_group:
 					tempAssignedGroup === 'null' ? null : parseInt(tempAssignedGroup),
+				description: description.trim() || null,
 			});
 		} catch (error: any | AxiosError) {
 			console.error(error);
@@ -249,6 +255,23 @@ const ChatAssignment: React.FC<Props> = ({ open, setOpen, waId }) => {
 							</SelectContent>
 						</Select>
 					</Field>
+
+					{(canChangeUserAssigment || canChangeGroupAssigment) && (
+						<Field className="gap-1">
+							<FieldLabel htmlFor="assign-description">
+								{t('Reason (optional)')}
+							</FieldLabel>
+							<Textarea
+								id="assign-description"
+								value={description}
+								onChange={(event) => setDescription(event.target.value)}
+								maxLength={DESCRIPTION_MAX_LENGTH}
+								placeholder={t(
+									'Why are you changing the assignment? It is shown in the chat.'
+								)}
+							/>
+						</Field>
+					)}
 				</DialogBody>
 				<DialogFooter>
 					<Button variant="ghost" color="secondary" onClick={close}>

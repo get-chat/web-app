@@ -1930,3 +1930,12 @@ msgstr "Ten klient wyłączył wiadomości marketingowe"
 
 msgid "WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open."
 msgstr "WhatsApp nie dostarczy mu tego szablonu marketingowego. Użyj szablonu użytkowego lub odpowiedz, gdy okno obsługi klienta jest otwarte."
+
+msgid "Reason (optional)"
+msgstr "Powód (opcjonalnie)"
+
+msgid "Why are you changing the assignment? It is shown in the chat."
+msgstr "Dlaczego zmieniasz przypisanie? Będzie widoczny w czacie."
+
+msgid "Reason:"
+msgstr "Powód:"

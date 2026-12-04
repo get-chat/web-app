@@ -713,5 +713,8 @@
 	"%d place left_one": "%d place left",
 	"%d place left_other": "%d places left",
 	"Invite sent to %d contact_one": "Invite sent to %d contact",
-	"Invite sent to %d contact_other": "Invites sent to %d contacts"
+	"Invite sent to %d contact_other": "Invites sent to %d contacts",
+	"Reason (optional)": "",
+	"Why are you changing the assignment? It is shown in the chat.": "",
+	"Reason:": ""
 }
