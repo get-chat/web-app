@@ -2177,5 +2177,5 @@ msgstr ""
 msgid "Why are you changing the assignment? It is shown in the chat."
 msgstr ""
 
-msgid "Reason:"
+msgid "Reason"
 msgstr ""

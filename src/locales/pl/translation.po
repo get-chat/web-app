@@ -1937,5 +1937,5 @@ msgstr "Powód (opcjonalnie)"
 msgid "Why are you changing the assignment? It is shown in the chat."
 msgstr "Dlaczego zmieniasz przypisanie? Będzie widoczny w czacie."
 
-msgid "Reason:"
-msgstr "Powód:"
+msgid "Reason"
+msgstr "Powód"
