@@ -12,11 +12,12 @@ export interface ChatHandoverEvent {
 	// What caused it: a Meta webhook, the inbox inferring it from message
 	// routing, an inbox user sending a message, or the hand-over action
 	initiator: 'handover_webhook' | 'inferred' | 'message_sent' | 'api';
-	done_by?: User | null;
+	done_by: User | null;
 	// Why the agent handed the chat to the team, e.g. 'customer_request', and
-	// its summary of the conversation so far ('* ' bullets, one per line)
-	reason?: string | null;
-	summary?: string | null;
+	// its summary of the conversation so far ('* ' bullets, one per line).
+	// `release` when a hand-back found the chat idle and released it
+	reason: string | null;
+	summary: string | null;
 }
 
 export interface FetchChatHandoverEventsRequest {

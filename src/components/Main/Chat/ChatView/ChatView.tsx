@@ -306,6 +306,9 @@ const ChatView: React.FC<Props> = (props) => {
 
 	const [person, setPerson] = useState<Person>();
 	const [chat, setChat] = useState<Chat>();
+	// The latest chat, for message loading that started in an earlier render
+	const chatRef = useRef(chat);
+	chatRef.current = chat;
 
 	const [isScrollButtonVisible, setScrollButtonVisible] = useState(false);
 	const [hasOlderMessagesToLoad, setHasOlderMessagesToLoad] = useState(true);
@@ -339,20 +342,39 @@ const ChatView: React.FC<Props> = (props) => {
 	const { partialUpdateChatAssignment } = useChatAssignmentAPI();
 
 	// Meta Business Agent controls show only where the agent is live
-	const isMBALive = Boolean(useMBAStatus()?.live);
+	const mbaStatus = useMBAStatus();
+	const isMBALive = Boolean(mbaStatus?.live);
+	// The agent may be answering unless 360dialog said it is off or not set
+	// up: `thread_controller` can still say 'mba' then. While the status is
+	// loading or can't be read, act as if it may, so nothing takes a chat
+	// over unasked
+	const mayMBAAnswer =
+		!mbaStatus || mbaStatus.live || mbaStatus.state === 'unknown';
+	// For message loading that started in an earlier render
+	const mayMBAAnswerRef = useRef(mayMBAAnswer);
+	mayMBAAnswerRef.current = mayMBAAnswer;
 
 	// Messages to this chat not sent yet: the agent would take the chat back
 	// before the customer has them. The server checks this too (409).
-	// Ticks once a minute, so a message that has been unsent for too long
-	// stops holding the hand-back in a quiet chat
+	// Ticks once a minute while the hand-back is offered, so a message that
+	// has been unsent for too long stops holding it in a quiet chat
+	const isHandBackOffered = isMBALive && chat?.thread_controller === 'inbox';
 	const [handBackClock, setHandBackClock] = useState(() => Date.now());
+	// Restarted while rendering, so the first render offering it is current
+	const [wasHandBackOffered, setWasHandBackOffered] =
+		useState(isHandBackOffered);
+	if (isHandBackOffered !== wasHandBackOffered) {
+		setWasHandBackOffered(isHandBackOffered);
+		if (isHandBackOffered) setHandBackClock(Date.now());
+	}
 	useEffect(() => {
+		if (!isHandBackOffered) return;
 		const interval = window.setInterval(
 			() => setHandBackClock(Date.now()),
 			60 * 1000
 		);
 		return () => window.clearInterval(interval);
-	}, []);
+	}, [isHandBackOffered]);
 	const isHandBackDisabled = useMemo(
 		() =>
 			hasPendingOutgoingMessages(
@@ -379,7 +401,7 @@ const ChatView: React.FC<Props> = (props) => {
 	} = useTakeOverConfirmation({
 		waId,
 		threadController: chat?.thread_controller,
-		isMBALive,
+		mayAgentAnswer: mayMBAAnswer,
 		isDirectSendMode,
 	});
 
@@ -1696,6 +1718,16 @@ const ChatView: React.FC<Props> = (props) => {
 			// fetch them concurrently. Assignment and tagging history depends on
 			// user choice; Meta Business Agent handovers are always shown
 			const displayHistory = getDisplayAssignmentAndTaggingHistory();
+			// A chat the agent never took part in has no handovers (its
+			// controller is null), and gets none while the agent is off or
+			// not set up. The chat loads separately from the messages, so
+			// until it has, ask
+			const loadedChat = chatRef.current;
+			const hasNoHandovers =
+				!mayMBAAnswerRef.current &&
+				loadedChat !== undefined &&
+				loadedChat.wa_id === waId &&
+				!loadedChat.thread_controller;
 			const [assignmentEvents, taggingEvents, handoverEvents] =
 				await Promise.all([
 					displayHistory
@@ -1704,7 +1736,9 @@ const ChatView: React.FC<Props> = (props) => {
 					displayHistory
 						? listChatTaggingEvents(beforeTimeForEvents, sinceTimeForEvents)
 						: {},
-					listChatHandoverEvents(beforeTimeForEvents, sinceTimeForEvents),
+					hasNoHandovers
+						? {}
+						: listChatHandoverEvents(beforeTimeForEvents, sinceTimeForEvents),
 				]);
 
 			await finishLoadingMessages(
@@ -1953,7 +1987,7 @@ const ChatView: React.FC<Props> = (props) => {
 		} catch (error: any | AxiosError) {
 			console.error(error, getHandBackFailureReason(error));
 			// The chat stays with the team; the user can try again
-			const messages: Record<HandBackFailure, string> = {
+			const failureMessages: Record<HandBackFailure, string> = {
 				unsent_messages: t(
 					'Wait until your last message is sent, then try again.'
 				),
@@ -1962,7 +1996,7 @@ const ChatView: React.FC<Props> = (props) => {
 				),
 				failed: t('The chat could not be handed back to the AI agent.'),
 			};
-			window.displayCustomError(messages[getHandBackFailure(error)]);
+			window.displayCustomError(failureMessages[getHandBackFailure(error)]);
 		}
 	};
 
@@ -2222,62 +2256,73 @@ const ChatView: React.FC<Props> = (props) => {
 			return;
 		}
 
-		message.resend_payload.wa_id = message.waba_payload?.wa_id;
+		const resendPayload = message.resend_payload;
+		resendPayload.wa_id = message.waba_payload?.wa_id;
 
-		switch (message.waba_payload?.type) {
-			case MessageType.text:
-				sendMessage(true, undefined, message.resend_payload);
-				break;
-			case MessageType.template:
-				sendTemplateMessage(true, undefined, message.resend_payload);
-				break;
-			case MessageType.interactive:
-				sendInteractiveMessage(true, undefined, message.resend_payload);
-				break;
-			default:
-				if (
-					message.waba_payload?.wa_id &&
-					[
-						MessageType.audio,
-						MessageType.video,
-						MessageType.image,
-						MessageType.voice,
-					].includes(message.waba_payload.type)
-				) {
-					sendFile(undefined, undefined, undefined, message.resend_payload);
-				}
-				break;
+		const type = message.waba_payload?.type;
+		let resend: (() => unknown) | undefined;
+		if (type === MessageType.text) {
+			resend = () => sendMessage(true, undefined, resendPayload);
+		} else if (type === MessageType.template) {
+			resend = () => sendTemplateMessage(true, undefined, resendPayload);
+		} else if (type === MessageType.interactive) {
+			resend = () => sendInteractiveMessage(true, undefined, resendPayload);
+		} else if (
+			message.waba_payload?.wa_id &&
+			type &&
+			[
+				MessageType.audio,
+				MessageType.video,
+				MessageType.image,
+				MessageType.voice,
+			].includes(type)
+		) {
+			resend = () => sendFile(undefined, undefined, undefined, resendPayload);
 		}
+		// Nothing to resend: nothing to confirm
+		if (!resend) return;
+
+		// Templates don't take the chat over from the agent, nor do utility
+		// messages, whatever mode the composer is in now
+		if (type === MessageType.template) {
+			resend();
+			return;
+		}
+		withTakeOverConfirmation(resend, {
+			isUtility: resendPayload.category === 'utility',
+		});
 	};
 
 	const clearInput = () => {
 		setInput('');
 	};
 
+	// Returns false when nothing was queued
 	const sendHandledChosenFiles = (preparedFiles: ChosenFileList) => {
-		if (isLoaded && preparedFiles) {
-			// Prepare and queue uploading and sending processes
-			Object.entries(preparedFiles).forEach((curFile) => {
-				const curChosenFile = curFile[1];
-				const file = curChosenFile.file;
+		if (!isLoaded || !preparedFiles) return false;
 
-				const formData = new FormData();
-				formData.append('file_encoded', file);
+		// Prepare and queue uploading and sending processes
+		Object.entries(preparedFiles).forEach((curFile) => {
+			const curChosenFile = curFile[1];
+			const file = curChosenFile.file;
 
-				const requestBody = {
-					wa_id: waId,
-				};
+			const formData = new FormData();
+			formData.append('file_encoded', file);
 
-				queueMessage(
-					requestBody,
-					undefined,
-					undefined,
-					undefined,
-					formData,
-					curChosenFile
-				);
-			});
-		}
+			const requestBody = {
+				wa_id: waId,
+			};
+
+			queueMessage(
+				requestBody,
+				undefined,
+				undefined,
+				undefined,
+				formData,
+				curChosenFile
+			);
+		});
+		return true;
 	};
 
 	// What the composer sends: text, contacts, locations and media
@@ -2304,8 +2349,16 @@ const ChatView: React.FC<Props> = (props) => {
 		return false;
 	};
 
+	// The media preview and the voice recorder close once they hand the files
+	// over, so a cancelled take-over reopens the preview with the files and
+	// their captions instead of dropping them
 	const sendHandledChosenFilesFromComposer = (preparedFiles: ChosenFileList) =>
-		withTakeOverConfirmation(() => sendHandledChosenFiles(preparedFiles));
+		withTakeOverConfirmation(() => sendHandledChosenFiles(preparedFiles), {
+			onCancel: () => {
+				setPreviewSendMediaData(preparedFiles);
+				setPreviewSendMediaVisible(true);
+			},
+		});
 
 	const handleDrop = (event: React.DragEvent<HTMLElement>) => {
 		if (waId && !isSendingDisabled) {
@@ -2475,6 +2528,7 @@ const ChatView: React.FC<Props> = (props) => {
 				waId={waId ?? ''}
 				onBlockedChange={setContactBlocked}
 				isMBALive={isMBALive}
+				mayMBAAnswer={mayMBAAnswer}
 				onHandBackToAgent={
 					!isReadOnly && !isTenantReadOnly ? handBackToAgent : undefined
 				}

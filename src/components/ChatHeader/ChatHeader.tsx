@@ -76,9 +76,12 @@ interface Props {
 	closeChat: () => void;
 	waId: string;
 	onBlockedChange: (waId: string, isBlocked: boolean) => void;
-	// Whether Meta Business Agent is live on this number: its controls show
+	// Whether Meta Business Agent is live on this number: the hand-back shows
 	// only then
 	isMBALive?: boolean;
+	// Whether the agent may be answering (live, or its status unknown): the
+	// AI agent mark shows then, for chats it holds
+	mayMBAAnswer?: boolean;
 	// Hands the chat back to Meta Business Agent; not passed when the inbox
 	// can't act on chats
 	onHandBackToAgent?: () => void;
@@ -97,6 +100,7 @@ const ChatHeader: React.FC<Props> = ({
 	waId,
 	onBlockedChange,
 	isMBALive = false,
+	mayMBAAnswer = isMBALive,
 	onHandBackToAgent,
 	isHandBackDisabled = false,
 }) => {
@@ -274,7 +278,7 @@ const ChatHeader: React.FC<Props> = ({
 										</span>
 									)}
 
-								{isMBALive && chat?.thread_controller === 'mba' && (
+								{mayMBAAnswer && chat?.thread_controller === 'mba' && (
 									// First, as what matters before sending; icon only on
 									// phones, where the row is narrow
 									<span
@@ -414,17 +418,24 @@ const ChatHeader: React.FC<Props> = ({
 											<DropdownMenuItem
 												onSelect={onHandBackToAgent}
 												disabled={isHandBackDisabled}
-												title={
-													isHandBackDisabled
-														? t(
-																'Wait until your messages are sent, then hand the chat back.'
-														  )
-														: undefined
-												}
 												data-testid="hand-back-menu-item"
 											>
 												<SmartToyIcon />
-												{t('Hand back to AI agent')}
+												{/* Disabled items take no pointer events, so the reason
+												is shown, not left to a tooltip */}
+												<span className="flex flex-col">
+													{t('Hand back to AI agent')}
+													{isHandBackDisabled && (
+														<span
+															className="text-xs text-muted-foreground"
+															data-testid="hand-back-disabled-reason"
+														>
+															{t(
+																'Wait until your messages are sent, then hand the chat back.'
+															)}
+														</span>
+													)}
+												</span>
 											</DropdownMenuItem>
 										</>
 									)}

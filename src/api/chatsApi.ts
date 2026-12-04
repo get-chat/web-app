@@ -46,7 +46,7 @@ export const updateResolved = async (
 // Hands the chat back to Meta Business Agent. Taking it over needs no call:
 // sending a message does that
 export const handoverChat = async (wa_id: string) => {
-	const response = await api.post<HandoverChatResponse>(
+	const response = await axios.post<HandoverChatResponse>(
 		`/chats/${encodeURIComponent(wa_id)}/handover`
 	);
 	return response.data;

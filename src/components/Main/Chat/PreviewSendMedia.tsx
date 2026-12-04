@@ -156,7 +156,15 @@ const PreviewSendMedia: React.FC<Props> = ({
 		pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 		setCurrentData(data ?? {});
-		setCaptions({});
+		// Captions come back with files the preview gave away earlier, e.g.
+		// when taking a chat over from the AI agent was cancelled
+		setCaptions(
+			Object.fromEntries(
+				Object.values(data ?? {})
+					.filter((file) => file.caption)
+					.map((file) => [file.key, file.caption])
+			)
+		);
 
 		const reloadPreview = () => {
 			// Just to rerender

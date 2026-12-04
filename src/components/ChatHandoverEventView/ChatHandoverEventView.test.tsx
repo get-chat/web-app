@@ -18,6 +18,8 @@ const event = (overrides: Partial<ChatHandoverEvent>): ChatHandoverEvent => ({
 	controller: 'mba',
 	initiator: 'handover_webhook',
 	done_by: null,
+	reason: null,
+	summary: null,
 	...overrides,
 });
 

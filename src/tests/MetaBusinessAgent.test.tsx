@@ -94,6 +94,9 @@ const handover = (overrides: Partial<ChatHandoverEvent>) =>
 		wa_id: WA_ID,
 		controller: 'inbox',
 		initiator: 'handover_webhook',
+		done_by: null,
+		reason: null,
+		summary: null,
 		...overrides,
 	});
 
@@ -175,7 +178,7 @@ describe('useTakeOverConfirmation', () => {
 	const renderConfirmation = (
 		initial: Partial<{
 			threadController: ThreadController | null;
-			isMBALive: boolean;
+			mayAgentAnswer: boolean;
 			isDirectSendMode: boolean;
 		}> = {}
 	) =>
@@ -183,7 +186,7 @@ describe('useTakeOverConfirmation', () => {
 			initialProps: {
 				waId: WA_ID,
 				threadController: 'mba' as ThreadController | null,
-				isMBALive: true,
+				mayAgentAnswer: true,
 				isDirectSendMode: false,
 				...initial,
 			},
@@ -228,10 +231,118 @@ describe('useTakeOverConfirmation', () => {
 		expect(result.current.isConfirmationOpen).toBe(false);
 	});
 
+	it('gives back what a cancelled send would have sent', () => {
+		const send = jest.fn();
+		const onCancel = jest.fn();
+		const { result } = renderConfirmation();
+
+		act(() => {
+			result.current.withTakeOverConfirmation(send, { onCancel });
+		});
+		act(() => result.current.cancel());
+
+		expect(send).not.toHaveBeenCalled();
+		expect(onCancel).toHaveBeenCalledTimes(1);
+	});
+
+	it('gives back a waiting send that another send replaces', () => {
+		const onCancel = jest.fn();
+		const { result } = renderConfirmation();
+
+		act(() => {
+			result.current.withTakeOverConfirmation(jest.fn(), { onCancel });
+		});
+		act(() => {
+			result.current.withTakeOverConfirmation(jest.fn());
+		});
+
+		expect(onCancel).toHaveBeenCalledTimes(1);
+		expect(result.current.isConfirmationOpen).toBe(true);
+	});
+
+	it('drops the question when another chat is opened', async () => {
+		const send = jest.fn();
+		const onCancel = jest.fn();
+		const { result, rerender } = renderConfirmation();
+
+		act(() => {
+			result.current.withTakeOverConfirmation(send, { onCancel });
+		});
+		rerender({
+			waId: '905383192532',
+			threadController: 'mba',
+			mayAgentAnswer: true,
+			isDirectSendMode: false,
+		});
+
+		expect(result.current.isConfirmationOpen).toBe(false);
+		await act(async () => {
+			await result.current.confirm();
+		});
+		act(() => result.current.cancel());
+		// Nothing of the first chat is sent or reopened in the second
+		expect(send).not.toHaveBeenCalled();
+		expect(onCancel).not.toHaveBeenCalled();
+		expect(result.current.isConfirmationNeeded).toBe(true);
+	});
+
+	it('asks for a regular message retried while Direct Send is on', () => {
+		const send = jest.fn();
+		const { result } = renderConfirmation({ isDirectSendMode: true });
+
+		act(() => {
+			result.current.withTakeOverConfirmation(send, { isUtility: false });
+		});
+
+		expect(send).not.toHaveBeenCalled();
+		expect(result.current.isConfirmationOpen).toBe(true);
+	});
+
+	it('does not give the files back when the dialog closes after a confirm', async () => {
+		const send = jest.fn();
+		const onCancel = jest.fn();
+		const { result } = renderConfirmation();
+
+		act(() => {
+			result.current.withTakeOverConfirmation(send, { onCancel });
+		});
+		// The dialog confirms, then closes, with the handlers of one render
+		const { confirm, cancel } = result.current;
+		await act(async () => {
+			await confirm();
+		});
+		act(() => cancel());
+
+		expect(send).toHaveBeenCalledTimes(1);
+		expect(onCancel).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['refused before queueing', () => false],
+		[
+			'failed',
+			() => {
+				throw new Error('Network Error');
+			},
+		],
+	])('asks again when the confirmed send was %s', async (_, failingSend) => {
+		jest.spyOn(console, 'error').mockImplementation(() => undefined);
+		const { result } = renderConfirmation();
+
+		act(() => {
+			result.current.withTakeOverConfirmation(failingSend);
+		});
+		await act(async () => {
+			await result.current.confirm();
+		});
+
+		expect(result.current.isConfirmationNeeded).toBe(true);
+	});
+
 	it.each([
 		['the team holds the chat', { threadController: 'inbox' as const }],
 		['the agent never held the chat', { threadController: null }],
-		['the agent is not live on this number', { isMBALive: false }],
+		['the agent is off or not set up', { mayAgentAnswer: false }],
 		['a utility message (Direct Send) is sent', { isDirectSendMode: true }],
 	])('sends without asking when %s', (_, options) => {
 		const send = jest.fn();
@@ -258,7 +369,7 @@ describe('useTakeOverConfirmation', () => {
 
 		const props = {
 			waId: WA_ID,
-			isMBALive: true,
+			mayAgentAnswer: true,
 			isDirectSendMode: false,
 		};
 		rerender({ ...props, threadController: 'inbox' });

@@ -51,11 +51,16 @@ const renderHeader = (
 	threadController: ThreadController | null,
 	options: {
 		isMBALive?: boolean;
+		mayMBAAnswer?: boolean;
 		onHandBackToAgent?: (() => void) | undefined;
 		isHandBackDisabled?: boolean;
 	} = {}
 ) => {
-	const { isMBALive = true, isHandBackDisabled = false } = options;
+	const {
+		isMBALive = true,
+		mayMBAAnswer = isMBALive,
+		isHandBackDisabled = false,
+	} = options;
 	// An explicit undefined means the inbox cannot act on chats
 	const onHandBackToAgent =
 		'onHandBackToAgent' in options ? options.onHandBackToAgent : jest.fn();
@@ -71,6 +76,7 @@ const renderHeader = (
 				waId="48123123123"
 				onBlockedChange={jest.fn()}
 				isMBALive={isMBALive}
+				mayMBAAnswer={mayMBAAnswer}
 				onHandBackToAgent={onHandBackToAgent}
 				isHandBackDisabled={isHandBackDisabled}
 			/>
@@ -106,8 +112,8 @@ describe('ChatHeader with Meta Business Agent', () => {
 
 		const item = screen.getByTestId('hand-back-menu-item');
 		expect(item).toBeDisabled();
-		expect(item).toHaveAttribute(
-			'title',
+		// Shown in the item: a disabled item gets no hover for a tooltip
+		expect(screen.getByTestId('hand-back-disabled-reason')).toHaveTextContent(
 			'Wait until your messages are sent, then hand the chat back.'
 		);
 		fireEvent.click(item);
@@ -134,8 +140,14 @@ describe('ChatHeader with Meta Business Agent', () => {
 		expect(screen.queryByText('Hand back to AI agent')).not.toBeInTheDocument();
 	});
 
-	it('shows no AI agent mark while the agent is not live', () => {
-		renderHeader('mba', { isMBALive: false });
+	it('marks a chat the AI agent holds while its status is unknown', () => {
+		renderHeader('mba', { isMBALive: false, mayMBAAnswer: true });
+
+		expect(screen.getByText('AI agent')).toBeInTheDocument();
+	});
+
+	it('shows no AI agent mark once the agent is off or not set up', () => {
+		renderHeader('mba', { isMBALive: false, mayMBAAnswer: false });
 
 		expect(screen.queryByText('AI agent')).not.toBeInTheDocument();
 	});
