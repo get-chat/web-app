@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ConfirmDialog from '@src/components/WhatsAppGroups/ConfirmDialog';
 import { blockContact, unblockContact } from '@src/api/contactsApi';
@@ -28,9 +28,18 @@ const BlockContactDialog: React.FC<Props> = ({
 }) => {
 	const { t } = useTranslation();
 
+	// What the contact was when the dialog opened: the dialog keeps offering
+	// that action while it closes, after onChange has flipped isBlocked
+	const [wasOpen, setWasOpen] = useState(open);
+	const [blocked, setBlocked] = useState(isBlocked);
+	if (open !== wasOpen) {
+		setWasOpen(open);
+		if (open) setBlocked(isBlocked);
+	}
+
 	const confirm = async () => {
 		try {
-			if (isBlocked) {
+			if (blocked) {
 				await unblockContact(waId);
 				onChange(false);
 				window.displaySuccess(t('Contact unblocked.'));
@@ -40,10 +49,11 @@ const BlockContactDialog: React.FC<Props> = ({
 				window.displaySuccess(t('Contact blocked.'));
 			}
 		} catch (error: any) {
+			console.error(error);
 			window.displayCustomError(
 				getBlockErrorMessage(
 					error,
-					isBlocked
+					blocked
 						? t('The contact could not be unblocked.')
 						: t('The contact could not be blocked.')
 				)
@@ -55,19 +65,19 @@ const BlockContactDialog: React.FC<Props> = ({
 		<ConfirmDialog
 			open={open}
 			title={
-				isBlocked
+				blocked
 					? t('Unblock %s?', { postProcess: 'sprintf', sprintf: [name] })
 					: t('Block %s?', { postProcess: 'sprintf', sprintf: [name] })
 			}
 			description={
-				isBlocked
+				blocked
 					? t('This contact will be able to message you again.')
 					: t(
 							'This contact will no longer be able to message you. WhatsApp only allows blocking contacts who messaged you in the last 24 hours.'
 					  )
 			}
-			confirmLabel={isBlocked ? t('Unblock') : t('Block')}
-			isDestructive={!isBlocked}
+			confirmLabel={blocked ? t('Unblock') : t('Block')}
+			isDestructive={!blocked}
 			onConfirm={confirm}
 			onClose={onClose}
 		/>

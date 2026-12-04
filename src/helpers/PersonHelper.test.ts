@@ -384,6 +384,20 @@ describe('getBlockErrorMessage', () => {
 		).toBe('This field may not be blank.');
 	});
 
+	it('skips an empty reason for the next one', () => {
+		expect(
+			getBlockErrorMessage(
+				axiosError({
+					block_users: {
+						failed_users: [{ errors: [{ error_data: { details: '' } }] }],
+					},
+					detail: 'Not found.',
+				}),
+				'fallback'
+			)
+		).toBe('Not found.');
+	});
+
 	it('falls back when there is no reason', () => {
 		expect(
 			getBlockErrorMessage(axiosError({ error: 'Bad request' }), 'fallback')

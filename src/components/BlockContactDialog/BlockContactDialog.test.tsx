@@ -76,4 +76,29 @@ describe('BlockContactDialog', () => {
 			'Not engaged contact'
 		);
 	});
+
+	it('keeps offering the action it opened with while it closes', async () => {
+		(blockContact as jest.Mock).mockResolvedValue(undefined);
+		const props = {
+			waId: '905383192532',
+			name: 'Ayşe',
+			onChange: jest.fn(),
+			onClose: jest.fn(),
+		};
+		const { rerender } = render(
+			<BlockContactDialog open isBlocked={false} {...props} />
+		);
+
+		// The chat flips the contact to blocked before the dialog closes
+		rerender(<BlockContactDialog open isBlocked {...props} />);
+
+		expect(screen.getByText('Block %s?')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Block' })).toBeInTheDocument();
+
+		// Opened again, it offers what the contact is now
+		rerender(<BlockContactDialog open={false} isBlocked {...props} />);
+		rerender(<BlockContactDialog open isBlocked {...props} />);
+
+		expect(screen.getByRole('button', { name: 'Unblock' })).toBeInTheDocument();
+	});
 });

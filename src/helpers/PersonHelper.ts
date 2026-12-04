@@ -149,10 +149,11 @@ export const getBlockErrorMessage = (error: any, fallback: string): string => {
 	const failed = data?.block_users?.failed_users?.[0]?.errors?.[0];
 	// The API's own reason, or its first field error on `reason`
 	const reason = Array.isArray(data?.reason) ? data.reason[0] : data?.reason;
+	// `||`: an empty reason gives way to the next one
 	const message =
-		failed?.error_data?.details ??
-		reason ??
-		data?.error?.error_data?.details ??
+		failed?.error_data?.details ||
+		reason ||
+		data?.error?.error_data?.details ||
 		data?.detail;
 	return typeof message === 'string' && message.length > 0 ? message : fallback;
 };

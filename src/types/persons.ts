@@ -31,8 +31,7 @@ export interface Person {
 	marketing_opt_out?: boolean;
 	// The business blocked this customer from messaging it (WhatsApp's
 	// /block_users). Read-only: change it with blockContact() / unblockContact().
-	// Absent from APIs older than the field: read it as not blocked.
-	blocked?: boolean;
+	blocked: boolean;
 }
 
 // A chat whose customer stopped or resumed marketing messages

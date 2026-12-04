@@ -41,6 +41,7 @@ import TemplateListWithControls from '@src/components/TemplateListWithControls';
 import usePersonUpdateEvent from '@src/hooks/usePersonUpdateEvent';
 import ChatFooter from '@src/components/ChatFooter';
 import ContactBlockedFooter from '@src/components/ContactBlockedFooter';
+import ChatFooterNotice from '@src/components/ChatFooterNotice';
 import ChatHeader from '@src/components/ChatHeader';
 import useRefreshWhatsAppGroup from '@src/hooks/useRefreshWhatsAppGroup';
 import {
@@ -1314,21 +1315,6 @@ const ChatView: React.FC<Props> = (props) => {
 		}
 	};
 
-	useEffect(() => {
-		if (selectedFiles) {
-			handleChosenFiles();
-		}
-	}, [selectedFiles]);
-
-	const [optionsChatMessage, setOptionsChatMessage] = useState<Message>();
-	const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement>();
-	const [quickReactionAnchorEl, setQuickReactionAnchorEl] =
-		useState<HTMLElement>();
-	const [reactionsEmojiPickerAnchorEl, setReactionsEmojiPickerAnchorEl] =
-		useState<HTMLElement>();
-	const [reactionDetailsAnchorEl, setReactionDetailsAnchorEl] =
-		useState<HTMLElement>();
-
 	// WhatsApp delivers nothing to a contact the business blocked
 	const isContactBlocked = Boolean(person?.blocked) && !chat?.is_group;
 
@@ -1342,6 +1328,26 @@ const ChatView: React.FC<Props> = (props) => {
 	// What was open to send from closes when the inbox becomes read-only, or
 	// the contact is blocked
 	const isSendingDisabled = isTenantReadOnly || isContactBlocked;
+
+	useEffect(() => {
+		if (!selectedFiles) return;
+		// Files also arrive dropped on the chat in the sidebar, which no check
+		// guards: nothing is sent to a read-only inbox or a blocked contact
+		if (isSendingDisabled) {
+			setSelectedFiles(undefined);
+			return;
+		}
+		handleChosenFiles();
+	}, [selectedFiles]);
+
+	const [optionsChatMessage, setOptionsChatMessage] = useState<Message>();
+	const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement>();
+	const [quickReactionAnchorEl, setQuickReactionAnchorEl] =
+		useState<HTMLElement>();
+	const [reactionsEmojiPickerAnchorEl, setReactionsEmojiPickerAnchorEl] =
+		useState<HTMLElement>();
+	const [reactionDetailsAnchorEl, setReactionDetailsAnchorEl] =
+		useState<HTMLElement>();
 
 	useEffect(() => {
 		if (!isSendingDisabled) return;
@@ -1358,6 +1364,10 @@ const ChatView: React.FC<Props> = (props) => {
 		setReactionsEmojiPickerAnchorEl(undefined);
 		setDirectSendMode(false);
 		setDirectSendDialogVisible(false);
+		// Files may have been chosen before the contact loaded as blocked
+		setPreviewSendMediaVisible(false);
+		setPreviewSendMediaData(undefined);
+		setSelectedFiles(undefined);
 	}, [isSendingDisabled]);
 
 	// A reply from the customer reopens the window: back to regular messages
@@ -1499,6 +1509,7 @@ const ChatView: React.FC<Props> = (props) => {
 			wa_id: waId ?? '',
 			last_message_timestamp: -1,
 			resolved: false,
+			blocked: false,
 		};
 
 		setPerson(preparedPerson);
@@ -2544,9 +2555,7 @@ const ChatView: React.FC<Props> = (props) => {
 			)}
 
 			{!isReadOnly && !isTenantReadOnly && whatsAppGroupNotice && (
-				<div className="border-l border-[lightgray] bg-[#f2edea] px-5 py-3.75 text-center text-[14px] text-[#736054]">
-					{whatsAppGroupNotice}
-				</div>
+				<ChatFooterNotice>{whatsAppGroupNotice}</ChatFooterNotice>
 			)}
 
 			{!isReadOnly &&

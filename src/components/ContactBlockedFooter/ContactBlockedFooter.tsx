@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BlockContactDialog from '@src/components/BlockContactDialog';
+import ChatFooterNotice from '@src/components/ChatFooterNotice';
 import { Button } from '@src/components/ui/button';
 
 interface Props {
@@ -25,8 +26,8 @@ const ContactBlockedFooter: React.FC<Props> = ({
 	const [isDialogVisible, setDialogVisible] = useState(false);
 
 	return (
-		<div
-			className="flex items-center justify-center gap-3 border-l border-[lightgray] bg-[#f2edea] px-5 py-3.75 text-center text-[14px] text-[#736054]"
+		<ChatFooterNotice
+			className="flex items-center justify-center gap-3"
 			data-test-id="contact-blocked-footer"
 		>
 			<span>{t('You blocked this contact, so messages cannot be sent.')}</span>
@@ -50,7 +51,7 @@ const ContactBlockedFooter: React.FC<Props> = ({
 					/>
 				</>
 			)}
-		</div>
+		</ChatFooterNotice>
 	);
 };
 
