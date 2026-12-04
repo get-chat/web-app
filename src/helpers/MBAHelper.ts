@@ -1,16 +1,22 @@
 import axios from 'axios';
 import PendingMessage from '@src/interfaces/PendingMessage';
 import ChatMessageList from '@src/interfaces/ChatMessageList';
-import { getMessageTimestamp, isPending } from '@src/helpers/MessageHelper';
+import {
+	getMessageEchoOrigin,
+	getMessageTimestamp,
+} from '@src/helpers/MessageHelper';
 import { HandoverChatFailure } from '@src/types/chatHandover';
 
-// Outgoing messages older than this without a status are not counted as
-// still being sent: the server's 409 still guards a hand-back
+// The server waits this long for a message to be sent before a hand-back
+// (409); an older one is stuck in retries and doesn't hold the chat
 export const PENDING_OUTGOING_MAX_AGE_SECONDS = 10 * 60;
 
 /**
- * Whether messages to this chat are not sent yet: queued in the app, or
- * created recently and without a status from WhatsApp. Handing the chat back
+ * Whether messages to this chat are not sent yet: queued in the app, or sent
+ * from the inbox recently and not accepted by WhatsApp yet (no wamid), as the
+ * server counts them. Messages of Meta Business Agent and echoes of other
+ * apps' messages always have a wamid, whether or not their statuses reach
+ * the inbox. Handing the chat back
  * to Meta Business Agent then would let it take the chat before the customer
  * has the team's last reply.
  */
@@ -31,11 +37,13 @@ export const hasPendingOutgoingMessages = (
 	return Object.values(messages).some(
 		(message) =>
 			message.from_us &&
+			!message.waba_payload?.id &&
+			!message.sent_by_mba &&
+			!getMessageEchoOrigin(message) &&
 			!message.is_failed &&
 			!message.assignment_event &&
 			!message.tagging_event &&
 			!message.handover_event &&
-			isPending(message) &&
 			(getMessageTimestamp(message) ?? 0) >= recentSince
 	);
 };

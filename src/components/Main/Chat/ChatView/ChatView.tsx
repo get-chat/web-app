@@ -343,9 +343,25 @@ const ChatView: React.FC<Props> = (props) => {
 
 	// Messages to this chat not sent yet: the agent would take the chat back
 	// before the customer has them. The server checks this too (409).
+	// Ticks once a minute, so a message that has been unsent for too long
+	// stops holding the hand-back in a quiet chat
+	const [handBackClock, setHandBackClock] = useState(() => Date.now());
+	useEffect(() => {
+		const interval = window.setInterval(
+			() => setHandBackClock(Date.now()),
+			60 * 1000
+		);
+		return () => window.clearInterval(interval);
+	}, []);
 	const isHandBackDisabled = useMemo(
-		() => hasPendingOutgoingMessages(waId, pendingMessages, messages),
-		[waId, pendingMessages, messages]
+		() =>
+			hasPendingOutgoingMessages(
+				waId,
+				pendingMessages,
+				messages,
+				handBackClock / 1000
+			),
+		[waId, pendingMessages, messages, handBackClock]
 	);
 
 	// The customer's last message before the agent handed the chat over

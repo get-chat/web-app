@@ -29,7 +29,7 @@ import {
 import ChatMessageList from '@src/interfaces/ChatMessageList';
 import PendingMessage from '@src/interfaces/PendingMessage';
 import { ChatHandoverEvent, ThreadController } from '@src/types/chatHandover';
-import { Message, MessageType } from '@src/types/messages';
+import { Message, MessageEchoOrigin, MessageType } from '@src/types/messages';
 import { MBAStatus } from '@src/types/mba';
 
 jest.mock('@src/store/hooks');
@@ -297,25 +297,43 @@ describe('hasPendingOutgoingMessages', () => {
 		).toBe(false);
 	});
 
+	// Stored but not accepted by WhatsApp yet: no wamid
+	const unsent = (timestamp: number, overrides = {}) => {
+		const message = outgoing('getchat-1', timestamp, overrides);
+		return {
+			...message,
+			waba_payload: { ...message.waba_payload, id: null },
+		} as unknown as ReturnType<typeof outgoing>;
+	};
+
 	it('counts a recent outgoing message WhatsApp has not accepted yet', () => {
-		const messages = listOf(outgoing('wamid.1', NOW - 5));
+		const messages = listOf(unsent(NOW - 5));
 
 		expect(hasPendingOutgoingMessages(WA_ID, [], messages, NOW)).toBe(true);
 	});
 
+	it('does not count a failed message', () => {
+		const messages = listOf(unsent(NOW - 5, { is_failed: true }));
+
+		expect(hasPendingOutgoingMessages(WA_ID, [], messages, NOW)).toBe(false);
+	});
+
 	it.each([
-		['sent', { waba_statuses: { sent: 1 } }],
-		['failed', { is_failed: true }],
-	])('does not count a %s message', (_, overrides) => {
+		['accepted inbox message without a status yet', {}],
+		["Meta Business Agent's message", { sent_by_mba: true }],
+		[
+			'echo of a message sent elsewhere',
+			{ echo_origin: MessageEchoOrigin.smb },
+		],
+	])('does not count an %s', (_, overrides) => {
+		// Accepted by WhatsApp (it has a wamid), whether or not a status came
 		const messages = listOf(outgoing('wamid.1', NOW - 5, overrides));
 
 		expect(hasPendingOutgoingMessages(WA_ID, [], messages, NOW)).toBe(false);
 	});
 
-	it('does not count old messages without a status', () => {
-		const messages = listOf(
-			outgoing('wamid.1', NOW - PENDING_OUTGOING_MAX_AGE_SECONDS - 1)
-		);
+	it('does not count old unsent messages, stuck in retries', () => {
+		const messages = listOf(unsent(NOW - PENDING_OUTGOING_MAX_AGE_SECONDS - 1));
 
 		expect(hasPendingOutgoingMessages(WA_ID, [], messages, NOW)).toBe(false);
 	});
