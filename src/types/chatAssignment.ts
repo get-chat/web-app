@@ -11,6 +11,7 @@ export interface UpdateChatAssignmentRequest {
 	wa_id: string;
 	assigned_to_user: number | null;
 	assigned_group: number | null;
+	description?: string | null;
 }
 
 export interface ChatAssignmentEvent {
@@ -19,6 +20,8 @@ export interface ChatAssignmentEvent {
 	assigned_to_user_set?: User;
 	assigned_to_user_was_cleared: boolean;
 	done_by?: User;
+	/** Why the assignment changed, if the person or automation said */
+	description?: string | null;
 	timestamp: number;
 	wa_id: string;
 }
@@ -33,4 +36,5 @@ export interface PartialUpdateChatAssignmentRequest {
 	wa_id: string;
 	assigned_to_user?: number | null;
 	assigned_group?: number | null;
+	description?: string | null;
 }

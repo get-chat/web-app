@@ -1885,3 +1885,12 @@ msgstr "Este cliente deixou de receber mensagens de marketing"
 
 msgid "WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open."
 msgstr "O WhatsApp não entregará este modelo de marketing a ele. Use um modelo de utilidade ou responda enquanto a janela de atendimento ao cliente estiver aberta."
+
+msgid "Reason (optional)"
+msgstr "Motivo (opcional)"
+
+msgid "Why are you changing the assignment? It is shown in the chat."
+msgstr "Por que você está alterando a atribuição? Ele é exibido no chat."
+
+msgid "Reason:"
+msgstr "Motivo:"

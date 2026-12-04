@@ -2170,3 +2170,12 @@ msgid "Invite sent to %d contact"
 msgid_plural "Invites sent to %d contacts"
 msgstr[0] "Invite sent to %d contact"
 msgstr[1] "Invites sent to %d contacts"
+
+msgid "Reason (optional)"
+msgstr ""
+
+msgid "Why are you changing the assignment? It is shown in the chat."
+msgstr ""
+
+msgid "Reason:"
+msgstr ""

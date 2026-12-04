@@ -1929,3 +1929,12 @@ msgstr "Bu müşteri pazarlama mesajlarını durdurdu"
 
 msgid "WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open."
 msgstr "WhatsApp bu pazarlama taslağını ona teslim etmeyecek. Bir hizmet bildirimi taslağı kullan ya da müşteri hizmetleri penceresi açıkken yanıt ver."
+
+msgid "Reason (optional)"
+msgstr "Neden (isteğe bağlı)"
+
+msgid "Why are you changing the assignment? It is shown in the chat."
+msgstr "Atamayı neden değiştiriyorsun? Sohbette gösterilir."
+
+msgid "Reason:"
+msgstr "Neden:"

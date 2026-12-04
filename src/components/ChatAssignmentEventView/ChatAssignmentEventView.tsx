@@ -61,6 +61,15 @@ const ChatAssignmentEventView: React.FC<Props> = ({ data }) => {
 			{data.assigned_group_was_cleared && (
 				<div>{t('cleared assigned group')}</div>
 			)}
+
+			{data.description && (
+				// Plain text child, not a Trans value: React escapes it, and
+				// markup-like text in it is not parsed as translation tags
+				<div className="mt-0.5 max-w-md text-center break-words whitespace-pre-wrap">
+					<span className="font-semibold">{t('Reason:')}</span>{' '}
+					{data.description}
+				</div>
+			)}
 		</ChatEvent>
 	);
 };

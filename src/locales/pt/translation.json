@@ -623,5 +623,8 @@
 	"No marketing": "Sem marketing",
 	"This customer stopped marketing messages from your business in WhatsApp. Marketing templates are not delivered to them; other messages still are.": "Este cliente deixou de receber mensagens de marketing da sua empresa no WhatsApp. Modelos de marketing não são entregues a ele; as demais mensagens continuam sendo.",
 	"This customer stopped marketing messages": "Este cliente deixou de receber mensagens de marketing",
-	"WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open.": "O WhatsApp não entregará este modelo de marketing a ele. Use um modelo de utilidade ou responda enquanto a janela de atendimento ao cliente estiver aberta."
+	"WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open.": "O WhatsApp não entregará este modelo de marketing a ele. Use um modelo de utilidade ou responda enquanto a janela de atendimento ao cliente estiver aberta.",
+	"Reason (optional)": "Motivo (opcional)",
+	"Why are you changing the assignment? It is shown in the chat.": "Por que você está alterando a atribuição? Ele é exibido no chat.",
+	"Reason:": "Motivo:"
 }
