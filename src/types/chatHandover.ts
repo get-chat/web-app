@@ -32,7 +32,11 @@ export interface HandoverChatResponse {
 	action?: 'pass' | 'release';
 }
 
-// 409 while messages to the chat are still being sent
-export interface HandoverChatConflict {
+// 409 while a message sent to the chat in the last 10 minutes is unsent;
+// 502 when 360dialog or Meta refused the hand-back (with Meta's status and
+// errors)
+export interface HandoverChatFailure {
 	reason: string;
+	waba_status?: number;
+	errors?: unknown;
 }

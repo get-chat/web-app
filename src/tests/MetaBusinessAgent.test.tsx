@@ -16,7 +16,8 @@ import useMBAStatus, {
 import useTakeOverConfirmation from '@src/hooks/useTakeOverConfirmation';
 import { fetchMBAStatus } from '@src/api/mbaApi';
 import {
-	getHandBackConflictReason,
+	getHandBackFailure,
+	getHandBackFailureReason,
 	hasPendingOutgoingMessages,
 	PENDING_OUTGOING_MAX_AGE_SECONDS,
 } from '@src/helpers/MBAHelper';
@@ -329,7 +330,7 @@ describe('hasPendingOutgoingMessages', () => {
 	});
 });
 
-describe('getHandBackConflictReason', () => {
+describe('getHandBackFailure', () => {
 	const axiosError = (status: number, data: unknown) =>
 		new AxiosError('Request failed', String(status), undefined, undefined, {
 			status,
@@ -339,19 +340,36 @@ describe('getHandBackConflictReason', () => {
 			data,
 		});
 
-	it("reads the server's reason from a 409", () => {
-		const reason =
-			'Messages to this chat are still being sent. Hand it over to the AI agent once they are sent.';
+	it('asks to wait for an unsent message on 409', () => {
+		const error = axiosError(409, {
+			reason: 'A message sent to this chat is still unsent.',
+		});
 
-		expect(getHandBackConflictReason(axiosError(409, { reason }))).toBe(reason);
+		expect(getHandBackFailure(error)).toBe('unsent_messages');
+		expect(getHandBackFailureReason(error)).toBe(
+			'A message sent to this chat is still unsent.'
+		);
+	});
+
+	it('keeps the chat with the team when Meta refused on 502', () => {
+		const error = axiosError(502, {
+			reason: 'Meta refused the thread-control pass.',
+			waba_status: 400,
+			errors: [{ code: 131070 }],
+		});
+
+		expect(getHandBackFailure(error)).toBe('refused');
+		expect(getHandBackFailureReason(error)).toBe(
+			'Meta refused the thread-control pass.'
+		);
 	});
 
 	it.each([
-		['another status', axiosError(502, { reason: 'Bad gateway' })],
-		['a 409 without a reason', axiosError(409, {})],
+		['another status', axiosError(500, 'Server error')],
 		['a network error', new Error('Network Error')],
-	])('has none for %s', (_, error) => {
-		expect(getHandBackConflictReason(error)).toBeUndefined();
+	])('reports a plain failure for %s', (_, error) => {
+		expect(getHandBackFailure(error)).toBe('failed');
+		expect(getHandBackFailureReason(error)).toBeUndefined();
 	});
 });
 

@@ -2007,8 +2007,6 @@ msgstr "Espera a que se envíen tus mensajes y luego devuelve el chat."
 msgid "The chat could not be handed back to the AI agent."
 msgstr "No se pudo devolver el chat al agente de IA."
 
-msgid "Messages to this chat are still being sent. Hand it over to the AI agent once they are sent."
-msgstr "Todavía se están enviando mensajes a este chat. Pásalo al agente de IA cuando se hayan enviado."
 
 msgid "Take over from the AI agent?"
 msgstr "¿Tomar el control del agente de IA?"
@@ -2021,3 +2019,9 @@ msgstr "Último mensaje antes de que el agente de IA pasara el chat"
 
 msgid "Summary"
 msgstr "Resumen"
+
+msgid "Wait until your last message is sent, then try again."
+msgstr "Espera a que se envíe tu último mensaje y vuelve a intentarlo."
+
+msgid "The AI agent could not take the chat back. It stays with the team."
+msgstr "El agente de IA no pudo recuperar el chat. Sigue con el equipo."

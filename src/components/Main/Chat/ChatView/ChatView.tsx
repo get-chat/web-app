@@ -112,7 +112,9 @@ import useIsTenantReadOnly from '@src/hooks/useIsTenantReadOnly';
 import useMBAStatus from '@src/hooks/useMBAStatus';
 import useTakeOverConfirmation from '@src/hooks/useTakeOverConfirmation';
 import {
-	getHandBackConflictReason,
+	getHandBackFailure,
+	getHandBackFailureReason,
+	HandBackFailure,
 	hasPendingOutgoingMessages,
 } from '@src/helpers/MBAHelper';
 import ConfirmDialog from '@src/components/WhatsAppGroups/ConfirmDialog';
@@ -1921,30 +1923,30 @@ const ChatView: React.FC<Props> = (props) => {
 	};
 
 	// Hands the chat back to Meta Business Agent: now, or on the customer's
-	// next message when the chat is idle
+	// next message when the chat is idle. Errors never log the user out: the
+	// endpoint answers 409 or 502, not 401.
 	const handBackToAgent = async () => {
 		if (!waId) return;
 		try {
 			const data = await handoverChat(waId);
-			// A 360dialog error can come back with a 2xx status, without the
-			// new controller
-			if (!data?.thread_controller) {
-				throw new Error('Hand-over failed: ' + JSON.stringify(data));
-			}
 			setChat((prevState) =>
 				prevState
 					? { ...prevState, thread_controller: data.thread_controller }
 					: prevState
 			);
 		} catch (error: any | AxiosError) {
-			console.error(error);
-			// 409: messages to the chat are still being sent
-			const reason = getHandBackConflictReason(error);
-			window.displayCustomError(
-				reason
-					? t(reason)
-					: t('The chat could not be handed back to the AI agent.')
-			);
+			console.error(error, getHandBackFailureReason(error));
+			// The chat stays with the team; the user can try again
+			const messages: Record<HandBackFailure, string> = {
+				unsent_messages: t(
+					'Wait until your last message is sent, then try again.'
+				),
+				refused: t(
+					'The AI agent could not take the chat back. It stays with the team.'
+				),
+				failed: t('The chat could not be handed back to the AI agent.'),
+			};
+			window.displayCustomError(messages[getHandBackFailure(error)]);
 		}
 	};
 

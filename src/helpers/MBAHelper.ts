@@ -2,7 +2,7 @@ import axios from 'axios';
 import PendingMessage from '@src/interfaces/PendingMessage';
 import ChatMessageList from '@src/interfaces/ChatMessageList';
 import { getMessageTimestamp, isPending } from '@src/helpers/MessageHelper';
-import { HandoverChatConflict } from '@src/types/chatHandover';
+import { HandoverChatFailure } from '@src/types/chatHandover';
 
 // Outgoing messages older than this without a status are not counted as
 // still being sent: the server's 409 still guards a hand-back
@@ -40,12 +40,27 @@ export const hasPendingOutgoingMessages = (
 	);
 };
 
-/** The server's reason for refusing a hand-back (409), if that's the error */
-export const getHandBackConflictReason = (error: unknown) => {
-	if (!axios.isAxiosError(error) || error.response?.status !== 409) {
-		return undefined;
+// Why a hand-back failed: a message to the chat is still unsent (409, the
+// user can retry once it is sent), 360dialog or Meta refused the thread-control
+// pass (502, the chat stays with the team), or anything else
+export type HandBackFailure = 'unsent_messages' | 'refused' | 'failed';
+
+export const getHandBackFailure = (error: unknown): HandBackFailure => {
+	if (!axios.isAxiosError(error)) return 'failed';
+	switch (error.response?.status) {
+		case 409:
+			return 'unsent_messages';
+		case 502:
+			return 'refused';
+		default:
+			return 'failed';
 	}
-	const reason = (error.response.data as HandoverChatConflict | undefined)
+};
+
+/** The server's reason for a failed hand-back (409 and 502 carry one) */
+export const getHandBackFailureReason = (error: unknown) => {
+	if (!axios.isAxiosError(error)) return undefined;
+	const reason = (error.response?.data as HandoverChatFailure | undefined)
 		?.reason;
 	return typeof reason === 'string' && reason ? reason : undefined;
 };

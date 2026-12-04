@@ -649,9 +649,10 @@
 	"Hand back to AI agent": "Devolver al agente de IA",
 	"Wait until your messages are sent, then hand the chat back.": "Espera a que se envíen tus mensajes y luego devuelve el chat.",
 	"The chat could not be handed back to the AI agent.": "No se pudo devolver el chat al agente de IA.",
-	"Messages to this chat are still being sent. Hand it over to the AI agent once they are sent.": "Todavía se están enviando mensajes a este chat. Pásalo al agente de IA cuando se hayan enviado.",
 	"Take over from the AI agent?": "¿Tomar el control del agente de IA?",
 	"The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?": "El agente de IA está respondiendo este chat. Si envías este mensaje, tomarás el control del chat y el agente dejará de responder. ¿Enviar de todos modos?",
 	"Last message before the AI agent handed over": "Último mensaje antes de que el agente de IA pasara el chat",
-	"Summary": "Resumen"
+	"Summary": "Resumen",
+	"Wait until your last message is sent, then try again.": "Espera a que se envíe tu último mensaje y vuelve a intentarlo.",
+	"The AI agent could not take the chat back. It stays with the team.": "El agente de IA no pudo recuperar el chat. Sigue con el equipo."
 }

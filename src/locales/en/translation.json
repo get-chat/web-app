@@ -739,9 +739,10 @@
 	"Hand back to AI agent": "",
 	"Wait until your messages are sent, then hand the chat back.": "",
 	"The chat could not be handed back to the AI agent.": "",
-	"Messages to this chat are still being sent. Hand it over to the AI agent once they are sent.": "",
 	"Take over from the AI agent?": "",
 	"The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?": "",
 	"Last message before the AI agent handed over": "",
-	"Summary": ""
+	"Summary": "",
+	"Wait until your last message is sent, then try again.": "",
+	"The AI agent could not take the chat back. It stays with the team.": ""
 }
