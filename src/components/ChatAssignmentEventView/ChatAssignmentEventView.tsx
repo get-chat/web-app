@@ -10,8 +10,25 @@ interface Props {
 const ChatAssignmentEventView: React.FC<Props> = ({ data }) => {
 	const { t } = useTranslation();
 
+	// Why the assignment changed, as a note tucked under the event. A plain
+	// text child, not a Trans value: React escapes it, and markup-like text in
+	// it is not parsed as translation tags
+	const note = data.description ? (
+		<div className="drop-shadow-[0_2px_1.5px_rgb(120_90_20/0.22)]">
+			<div
+				role="note"
+				aria-label={t('Reason')}
+				className="relative rounded-[6px] bg-[#fff5c9] px-2.5 pt-4.5 pb-2.5 text-left [clip-path:polygon(0_0,100%_0,100%_calc(100%-10px),calc(100%-10px)_100%,0_100%)] after:absolute after:right-0 after:bottom-0 after:size-2.5 after:bg-[linear-gradient(to_bottom_right,#ecd682_50%,transparent_50%)] after:content-['']"
+			>
+				<div className="bg-[repeating-linear-gradient(transparent_0_17px,rgb(190_150_40/0.28)_17px_18px)] leading-[18px] break-words whitespace-pre-wrap text-ink/80">
+					{data.description}
+				</div>
+			</div>
+		</div>
+	) : undefined;
+
 	return (
-		<ChatEvent timestamp={data.timestamp}>
+		<ChatEvent timestamp={data.timestamp} note={note}>
 			{data.done_by ? (
 				<div>
 					<Trans
@@ -60,15 +77,6 @@ const ChatAssignmentEventView: React.FC<Props> = ({ data }) => {
 
 			{data.assigned_group_was_cleared && (
 				<div>{t('cleared assigned group')}</div>
-			)}
-
-			{data.description && (
-				// Plain text child, not a Trans value: React escapes it, and
-				// markup-like text in it is not parsed as translation tags
-				<div className="mt-0.5 max-w-md text-center break-words whitespace-pre-wrap">
-					<span className="font-semibold">{t('Reason:')}</span>{' '}
-					{data.description}
-				</div>
 			)}
 		</ChatEvent>
 	);

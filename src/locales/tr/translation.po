@@ -1936,5 +1936,5 @@ msgstr "Neden (isteğe bağlı)"
 msgid "Why are you changing the assignment? It is shown in the chat."
 msgstr "Atamayı neden değiştiriyorsun? Sohbette gösterilir."
 
-msgid "Reason:"
-msgstr "Neden:"
+msgid "Reason"
+msgstr "Neden"

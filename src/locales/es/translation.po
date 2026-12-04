@@ -1936,5 +1936,5 @@ msgstr "Motivo (opcional)"
 msgid "Why are you changing the assignment? It is shown in the chat."
 msgstr "¿Por qué cambias la asignación? Se muestra en el chat."
 
-msgid "Reason:"
-msgstr "Motivo:"
+msgid "Reason"
+msgstr "Motivo"

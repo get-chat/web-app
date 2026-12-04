@@ -5,7 +5,7 @@ import { ChatAssignmentEvent } from '@src/types/chatAssignment';
 
 /**
  * Bots and agents can say why they changed an assignment; the chat shows it
- * under the event, as text.
+ * in a note under the event, as text.
  */
 
 jest.mock('react-i18next', () => ({
@@ -29,8 +29,9 @@ describe('ChatAssignmentEventView description', () => {
 			/>
 		);
 
-		expect(screen.getByText('Reason:')).toBeInTheDocument();
-		expect(screen.getByText(/Customer asked for a human/)).toBeInTheDocument();
+		expect(screen.getByRole('note', { name: 'Reason' })).toHaveTextContent(
+			'Customer asked for a human'
+		);
 	});
 
 	it('renders markup in the reason as text', () => {
@@ -47,7 +48,7 @@ describe('ChatAssignmentEventView description', () => {
 		(description) => {
 			render(<ChatAssignmentEventView data={buildEvent(description)} />);
 
-			expect(screen.queryByText('Reason:')).not.toBeInTheDocument();
+			expect(screen.queryByRole('note')).not.toBeInTheDocument();
 		}
 	);
 });
