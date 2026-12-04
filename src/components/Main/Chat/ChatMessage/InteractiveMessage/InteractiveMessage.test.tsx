@@ -151,6 +151,30 @@ describe('InteractiveMessage', () => {
 			expect(screen.queryByText(/Topic radio:/)).not.toBeInTheDocument();
 		});
 
+		it('names photo and document picker answers by their file names', () => {
+			const file = (file_name?: string) => ({
+				file_name,
+				mime_type: 'image/jpeg',
+				sha256: 'a'.repeat(64),
+				id: '3841',
+			});
+			renderMessage(
+				nfmReply(
+					JSON.stringify({
+						fotos: [file('IMG_1.jpg'), file('IMG_2.jpg')],
+						factura: [file()],
+					})
+				)
+			);
+
+			const items = screen
+				.getAllByRole('listitem')
+				.map((item) => item.textContent);
+			expect(items[0]).toBe('fotos: IMG_1.jpg, IMG_2.jpg');
+			// Without a file name, the answer is still shown rather than dropped
+			expect(items[1]).toContain('"id":"3841"');
+		});
+
 		it('lists a response without a flow token', () => {
 			renderMessage(nfmReply(JSON.stringify({ nombre: 'Marc' })));
 

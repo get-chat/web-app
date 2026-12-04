@@ -19,11 +19,17 @@ const parseResponse = (responseJson: unknown) => {
 	}
 };
 
-// A Flow answer as text: checkbox groups arrive as arrays, nested values as objects
+// A Flow answer as text: checkbox groups arrive as arrays, photo and document
+// picker answers as file objects (named by their file name), other nested
+// values as objects
 const formatValue = (value: unknown): string => {
 	if (value === null || value === undefined) return '';
 	if (Array.isArray(value)) return value.map(formatValue).join(', ');
-	if (typeof value === 'object') return JSON.stringify(value);
+	if (typeof value === 'object') {
+		const { file_name } = value as { file_name?: unknown };
+		if (typeof file_name === 'string' && file_name) return file_name;
+		return JSON.stringify(value);
+	}
 	return String(value);
 };
 
@@ -67,7 +73,7 @@ const NfmReply: React.FC<Props> = ({ data, messageId }) => {
 					)}
 
 					{response && (
-						<ul style={{ paddingLeft: 15 }}>
+						<ul className="[word-break:break-word]" style={{ paddingLeft: 15 }}>
 							{fields.map(([key, value]) => (
 								<li key={key}>
 									{key}: {formatValue(value)}
