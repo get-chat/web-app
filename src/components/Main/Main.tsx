@@ -19,6 +19,7 @@ import 'url-search-params-polyfill';
 import {
 	CONTACTS_TEMP_LIMIT,
 	EVENT_TOPIC_CHAT_ASSIGNMENT,
+	EVENT_TOPIC_CHAT_HANDOVER,
 	EVENT_TOPIC_CHAT_MESSAGE_STATUS_CHANGE,
 	EVENT_TOPIC_CHAT_TAGGING,
 	EVENT_TOPIC_DISPLAY_ERROR,
@@ -107,6 +108,7 @@ import {
 import {
 	fromAssignmentEvent,
 	fromTaggingEvent,
+	fromHandoverEvent,
 } from '@src/helpers/MessageHelper';
 import { processCloudApiWebhookPayload } from '@src/helpers/CloudApiWebhookHelper';
 import { getChatPath } from '@src/helpers/RouteHelper';
@@ -845,6 +847,17 @@ const Main: React.FC = () => {
 							})
 						);
 					}, 100);
+				}
+
+				// Meta Business Agent handover
+				const chatHandover = wabaPayload?.chat_handover;
+
+				if (chatHandover) {
+					const preparedMessages: ChatMessageList = {};
+					const prepared = fromHandoverEvent(chatHandover);
+					preparedMessages[prepared.id] = prepared;
+
+					PubSub.publish(EVENT_TOPIC_CHAT_HANDOVER, preparedMessages);
 				}
 
 				// User availability

@@ -18,6 +18,7 @@ import { getCurrentTenantId } from '@src/helpers/StorageHelper';
 import { getUnixTimestamp } from '@src/helpers/DateHelper';
 import { Template } from '@src/types/templates';
 import { ChatAssignmentEvent } from '@src/types/chatAssignment';
+import { ChatHandoverEvent } from '@src/types/chatHandover';
 
 // WhatsApp renders a link preview only for URLs starting with http:// or
 // https:// (and only for the first URL in the body)
@@ -167,6 +168,24 @@ export const fromTaggingEvent = (taggingEvent: ChatTagging): Message => {
 	};
 };
 
+export const fromHandoverEvent = (
+	handoverEvent: ChatHandoverEvent
+): Message => {
+	const id =
+		'handoverEvent_' + handoverEvent.timestamp + '_' + generateUniqueID();
+	return {
+		...generateEmptyMessage(),
+		id,
+		customer_wa_id: handoverEvent.wa_id,
+		handover_event: handoverEvent,
+		waba_payload: {
+			id,
+			type: MessageType.none,
+			timestamp: handoverEvent.timestamp?.toString(),
+		},
+	};
+};
+
 export const getMessageTimestamp = (message: Message | undefined) =>
 	message ? parseIntSafely(message.waba_payload?.timestamp) : undefined;
 
@@ -212,6 +231,8 @@ export const getEchoOriginLabel = (message: Message) => {
 };
 
 export const getUniqueSender = (message: Message) => {
+	// Meta Business Agent's messages are a sender group of their own
+	if (message.from_us && message.sent_by_mba) return 'agent:mba';
 	const echoOrigin = getMessageEchoOrigin(message);
 	return (
 		message.sender?.username ??
@@ -476,3 +497,49 @@ export const ERR_CODES_FOR_RETRY = [
 	400, 410, 429, 430, 432, 433, 470, 471, 500, 1000, 1005, 1011, 1015, 1016,
 	1018, 1023, 1024, 1026, 1031,
 ];
+
+// Meta Business Agent handing the chat to the team: its handover webhook, or
+// the inbox seeing the customer's messages routed to it
+export const isAgentHandoverToTeam = (event: ChatHandoverEvent | undefined) =>
+	event?.controller === 'inbox' &&
+	(event.initiator === 'handover_webhook' || event.initiator === 'inferred');
+
+/**
+ * Ids of the customer's last message before each hand-over from Meta
+ * Business Agent to the team: the latest inbound message sent no later than
+ * the hand-over.
+ */
+export const getLastMessageIdsBeforeAgentHandover = (
+	messages: ChatMessageList
+) => {
+	const handoverTimestamps: number[] = [];
+	const inbound: [string, number][] = [];
+	Object.entries(messages).forEach(([id, message]) => {
+		if (isAgentHandoverToTeam(message.handover_event)) {
+			handoverTimestamps.push(message.handover_event?.timestamp ?? 0);
+			return;
+		}
+		const timestamp = getMessageTimestamp(message);
+		if (
+			!message.from_us &&
+			message.waba_payload?.type !== MessageType.reaction &&
+			timestamp !== undefined
+		) {
+			inbound.push([id, timestamp]);
+		}
+	});
+
+	const ids = new Set<string>();
+	handoverTimestamps.forEach((handoverTimestamp) => {
+		let lastId: string | undefined;
+		let lastTimestamp = -Infinity;
+		inbound.forEach(([id, timestamp]) => {
+			if (timestamp <= handoverTimestamp && timestamp >= lastTimestamp) {
+				lastId = id;
+				lastTimestamp = timestamp;
+			}
+		});
+		if (lastId) ids.add(lastId);
+	});
+	return ids;
+};

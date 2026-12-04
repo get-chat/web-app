@@ -82,6 +82,9 @@
 	--color-warning-soft: #f5d597;
 	/* A deeper shade of warning-soft, for controls on it */
 	--color-warning-strong: #e6b155;
+	/* A paler shade of warning-soft, for notes under an event */
+	--color-warning-faint: #fdf3dc;
+	--drop-shadow-warning-note: 0 2px 1.5px rgb(120 90 20 / 0.18);
 }
 
 /*

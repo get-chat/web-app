@@ -1980,3 +1980,51 @@ msgstr "Kişinin engeli kaldırılamadı."
 
 msgid "You blocked this contact, so messages cannot be sent."
 msgstr "Bu kişiyi engelledin, bu yüzden mesaj gönderilemez."
+
+msgid "<0>%s</0> handed the chat over to the AI agent."
+msgstr "<0>%s</0>, sohbeti yapay zeka temsilcisine devretti."
+
+msgid "The AI agent took over the chat."
+msgstr "Yapay zeka temsilcisi sohbeti devraldı."
+
+msgid "<0>%s</0> took over the chat from the AI agent."
+msgstr "<0>%s</0>, sohbeti yapay zeka temsilcisinden devraldı."
+
+msgid "The AI agent handed the chat over to the team."
+msgstr "Yapay zeka temsilcisi sohbeti ekibe devretti."
+
+
+
+msgid "AI agent"
+msgstr "Yapay zeka temsilcisi"
+
+msgid "Hand back to AI agent"
+msgstr "Yapay zeka temsilcisine geri devret"
+
+msgid "Wait until your messages are sent, then hand the chat back."
+msgstr "Mesajlarınız gönderilene kadar bekleyin, ardından sohbeti geri devredin."
+
+msgid "The chat could not be handed back to the AI agent."
+msgstr "Sohbet yapay zeka temsilcisine geri devredilemedi."
+
+
+msgid "Take over from the AI agent?"
+msgstr "Sohbet yapay zeka temsilcisinden devralınsın mı?"
+
+msgid "The AI agent is answering. Reply to take over"
+msgstr "Yapay zeka temsilcisi yanıtlıyor. Devralmak için yanıt verin"
+
+msgid "The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?"
+msgstr "Bu sohbeti yapay zeka temsilcisi yanıtlıyor. Bu mesajı göndermek sohbeti devralır ve temsilci yanıt vermeyi bırakır. Yine de gönderilsin mi?"
+
+msgid "Last message before the AI agent handed over"
+msgstr "Yapay zeka temsilcisi devretmeden önceki son mesaj"
+
+msgid "Summary"
+msgstr "Özet"
+
+msgid "Wait until your last message is sent, then try again."
+msgstr "Son mesajınız gönderilene kadar bekleyin, ardından tekrar deneyin."
+
+msgid "The AI agent could not take the chat back. It stays with the team."
+msgstr "Yapay zeka temsilcisi sohbeti geri alamadı. Sohbet ekipte kalıyor."

@@ -86,6 +86,7 @@ export { default as Send } from './Send';
 export { default as Settings } from './Settings';
 export { default as SettingsBackupRestore } from './SettingsBackupRestore';
 export { default as Share } from './Share';
+export { default as SmartToy } from './SmartToy';
 export { default as Sms } from './Sms';
 export { default as StickyNote2 } from './StickyNote2';
 export { default as TouchApp } from './TouchApp';
