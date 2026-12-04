@@ -4,4 +4,5 @@ export interface PrintMessageComponentProps {
 		single: boolean;
 	};
 	linkify: boolean;
+	highlightText?: string;
 }

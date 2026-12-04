@@ -2,11 +2,12 @@ import React, { useMemo } from 'react';
 // @ts-ignore
 import reactStringReplace from 'react-string-replace-recursively';
 import { PrintMessageComponentProps } from '@src/components/PrintMessage/components/PrintMessageComponentProps';
-import Linkify from 'linkify-react';
+import renderMessageText from '../../renderMessageText';
 
 const Text: React.FC<PrintMessageComponentProps> = ({
-	data: { text },
+	data: { text, single },
 	linkify,
+	highlightText,
 }) => {
 	return useMemo(() => {
 		const boldRegex = /(?<!\w)\*(?! )(.*?)(?<! )\*(?!\w)/g;
@@ -57,14 +58,12 @@ const Text: React.FC<PrintMessageComponentProps> = ({
 			},
 		};
 
-		return linkify ? (
-			<Linkify options={{ target: '_blank' }}>
-				{reactStringReplace(config)(text)}
-			</Linkify>
-		) : (
-			reactStringReplace(config)(text)
-		);
-	}, [text]);
+		return renderMessageText(reactStringReplace(config)(text), {
+			linkify,
+			highlightText,
+			smallEmoji: !single,
+		});
+	}, [text, single, linkify, highlightText]);
 };
 
 export default Text;
