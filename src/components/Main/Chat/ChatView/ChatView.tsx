@@ -117,7 +117,7 @@ import {
 	HandBackFailure,
 	hasPendingOutgoingMessages,
 } from '@src/helpers/MBAHelper';
-import ConfirmDialog from '@src/components/WhatsAppGroups/ConfirmDialog';
+import TakeOverDialog from '@src/components/TakeOverDialog';
 import { TenantReadOnlyFooter } from '@src/components/TenantAccessBanner';
 import SendTemplateDialog from '@src/components/SendTemplateDialog';
 import useChatAssignmentAPI from '@src/hooks/api/useChatAssignmentAPI';
@@ -2712,13 +2712,8 @@ const ChatView: React.FC<Props> = (props) => {
 				isDirectSend={isDirectSendMode}
 			/>
 
-			<ConfirmDialog
+			<TakeOverDialog
 				open={isTakeOverConfirmationOpen}
-				title={t('Take over from the AI agent?')}
-				description={t(
-					'The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?'
-				)}
-				confirmLabel={t('Send')}
 				onConfirm={confirmTakeOver}
 				onClose={cancelTakeOver}
 			/>
@@ -2772,6 +2767,7 @@ const ChatView: React.FC<Props> = (props) => {
 						onStartDirectSend={chat?.is_group ? undefined : startDirectSend}
 						onStopDirectSend={stopDirectSend}
 						isWhatsAppGroup={Boolean(chat?.is_group)}
+						isAgentAnswering={isTakeOverConfirmationNeeded}
 					/>
 				)}
 

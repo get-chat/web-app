@@ -650,6 +650,7 @@
 	"Wait until your messages are sent, then hand the chat back.": "Aguarde até que suas mensagens sejam enviadas e depois devolva o chat.",
 	"The chat could not be handed back to the AI agent.": "Não foi possível devolver o chat ao agente de IA.",
 	"Take over from the AI agent?": "Assumir o chat do agente de IA?",
+	"The AI agent is answering. Reply to take over": "O agente de IA está respondendo. Responda para assumir o chat",
 	"The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?": "O agente de IA está respondendo este chat. Enviar esta mensagem assume o chat e o agente para de responder. Enviar mesmo assim?",
 	"Last message before the AI agent handed over": "Última mensagem antes de o agente de IA passar o chat",
 	"Summary": "Resumo",

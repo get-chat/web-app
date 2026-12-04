@@ -2011,6 +2011,9 @@ msgstr "No se pudo devolver el chat al agente de IA."
 msgid "Take over from the AI agent?"
 msgstr "¿Tomar el control del agente de IA?"
 
+msgid "The AI agent is answering. Reply to take over"
+msgstr "El agente de IA está respondiendo. Responde para tomar el control"
+
 msgid "The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?"
 msgstr "El agente de IA está respondiendo este chat. Si envías este mensaje, tomarás el control del chat y el agente dejará de responder. ¿Enviar de todos modos?"
 

@@ -650,6 +650,7 @@
 	"Wait until your messages are sent, then hand the chat back.": "Mesajlarınız gönderilene kadar bekleyin, ardından sohbeti geri devredin.",
 	"The chat could not be handed back to the AI agent.": "Sohbet yapay zeka temsilcisine geri devredilemedi.",
 	"Take over from the AI agent?": "Sohbet yapay zeka temsilcisinden devralınsın mı?",
+	"The AI agent is answering. Reply to take over": "Yapay zeka temsilcisi yanıtlıyor. Devralmak için yanıt verin",
 	"The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?": "Bu sohbeti yapay zeka temsilcisi yanıtlıyor. Bu mesajı göndermek sohbeti devralır ve temsilci yanıt vermeyi bırakır. Yine de gönderilsin mi?",
 	"Last message before the AI agent handed over": "Yapay zeka temsilcisi devretmeden önceki son mesaj",
 	"Summary": "Özet",

@@ -653,6 +653,7 @@
 	"Wait until your messages are sent, then hand the chat back.": "Poczekaj, aż Twoje wiadomości zostaną wysłane, a potem oddaj czat.",
 	"The chat could not be handed back to the AI agent.": "Nie udało się oddać czatu agentowi AI.",
 	"Take over from the AI agent?": "Przejąć czat od agenta AI?",
+	"The AI agent is answering. Reply to take over": "Agent AI odpowiada. Odpowiedz, aby przejąć czat",
 	"The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?": "Agent AI odpowiada w tym czacie. Wysłanie tej wiadomości przejmie czat, a agent przestanie odpowiadać. Wysłać mimo to?",
 	"Last message before the AI agent handed over": "Ostatnia wiadomość przed przekazaniem czatu przez agenta AI",
 	"Summary": "Podsumowanie",

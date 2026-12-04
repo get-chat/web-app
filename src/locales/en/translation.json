@@ -740,6 +740,7 @@
 	"Wait until your messages are sent, then hand the chat back.": "",
 	"The chat could not be handed back to the AI agent.": "",
 	"Take over from the AI agent?": "",
+	"The AI agent is answering. Reply to take over": "",
 	"The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?": "",
 	"Last message before the AI agent handed over": "",
 	"Summary": "",

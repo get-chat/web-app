@@ -69,6 +69,9 @@ interface Props {
 	onStopDirectSend?: () => void;
 	// A WhatsApp group takes text, media and templates only
 	isWhatsAppGroup?: boolean;
+	// Meta Business Agent holds the chat: a reply takes it over (and is
+	// confirmed first)
+	isAgentAnswering?: boolean;
 }
 
 interface FooterActionButtonProps extends React.ComponentProps<typeof Button> {
@@ -117,6 +120,7 @@ const ChatFooter: React.FC<Props> = ({
 	onStartDirectSend,
 	onStopDirectSend,
 	isWhatsAppGroup = false,
+	isAgentAnswering = false,
 }) => {
 	const { t } = useTranslation();
 
@@ -533,6 +537,8 @@ const ChatFooter: React.FC<Props> = ({
 											<span>
 												{isWhatsAppGroup
 													? t('Message the group')
+													: isAgentAnswering
+													? t('The AI agent is answering. Reply to take over')
 													: t('Type a message')}
 											</span>
 										)}

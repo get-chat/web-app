@@ -448,6 +448,20 @@ describe('Meta Business Agent messages', () => {
 		expect(screen.getByTestId('SmartToyIcon')).toBeInTheDocument();
 	});
 
+	it("shows no clock on the agent's messages without a status", () => {
+		// Sent by another app: their statuses may never reach the inbox
+		render(
+			<TestProviders>
+				<ChatMessage
+					data={outgoing('wamid.agent', NOW, { sent_by_mba: true })}
+					displaySender
+				/>
+			</TestProviders>
+		);
+
+		expect(screen.queryByTestId('ScheduleIcon')).not.toBeInTheDocument();
+	});
+
 	it("groups the agent's messages apart from the team's", () => {
 		expect(
 			getUniqueSender(outgoing('wamid.agent', NOW, { sent_by_mba: true }))

@@ -58,13 +58,30 @@ describe('ChatHandoverEventView', () => {
 		);
 
 		expect(screen.getByTestId('handover-reason')).toHaveTextContent(
-			'Reason: Customer request'
+			'Customer request'
 		);
 		const summary = screen.getByTestId('handover-summary');
 		expect(summary).toHaveTextContent('Summary');
-		// Newlines are kept: one bullet per line
+		// The agent's '* ' bullets become a list
+		expect(
+			Array.from(summary.querySelectorAll('li')).map((li) => li.textContent)
+		).toEqual(['Wants a refund', 'Order 1234 arrived damaged']);
+	});
+
+	it('keeps a summary without bullets as written', () => {
+		render(
+			<ChatHandoverEventView
+				data={event({
+					controller: 'inbox',
+					summary: 'Wants a refund.\nOrder 1234 arrived damaged.',
+				})}
+			/>
+		);
+
+		const summary = screen.getByTestId('handover-summary');
+		expect(summary.querySelector('li')).toBeNull();
 		expect(summary.querySelector('.whitespace-pre-line')?.textContent).toBe(
-			'* Wants a refund\n* Order 1234 arrived damaged'
+			'Wants a refund.\nOrder 1234 arrived damaged.'
 		);
 	});
 

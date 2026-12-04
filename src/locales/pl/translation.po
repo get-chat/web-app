@@ -2012,6 +2012,9 @@ msgstr "Nie udało się oddać czatu agentowi AI."
 msgid "Take over from the AI agent?"
 msgstr "Przejąć czat od agenta AI?"
 
+msgid "The AI agent is answering. Reply to take over"
+msgstr "Agent AI odpowiada. Odpowiedz, aby przejąć czat"
+
 msgid "The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?"
 msgstr "Agent AI odpowiada w tym czacie. Wysłanie tej wiadomości przejmie czat, a agent przestanie odpowiadać. Wysłać mimo to?"
 

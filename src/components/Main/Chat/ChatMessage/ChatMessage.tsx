@@ -442,7 +442,9 @@ const ChatMessage: React.FC<Props> = ({
 
 							{(!data.is_failed || hasAnyStatus(data)) && data.from_us && (
 								<>
-									{isPending(data) && (
+									{/* The agent's messages are sent by another app: their
+									statuses may never reach the inbox, so no clock */}
+									{isPending(data) && !data.sent_by_mba && (
 										<AccessTimeIcon
 											className={statusIconClassName(false)}
 											color="inherit"

@@ -2251,6 +2251,9 @@ msgstr ""
 msgid "Take over from the AI agent?"
 msgstr ""
 
+msgid "The AI agent is answering. Reply to take over"
+msgstr ""
+
 msgid "The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?"
 msgstr ""
 

@@ -244,7 +244,7 @@ const ChatHeader: React.FC<Props> = ({
 								}
 							/>
 
-							<div className="-mt-px flex items-center gap-2.5 text-[12px]">
+							<div className="-mt-px flex items-center gap-2.5 text-[12px] max-sm:gap-1.5">
 								{whatsAppGroup && (
 									<span className="truncate text-chat-icon">
 										{participantCount !== undefined &&

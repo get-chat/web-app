@@ -2011,6 +2011,9 @@ msgstr "Sohbet yapay zeka temsilcisine geri devredilemedi."
 msgid "Take over from the AI agent?"
 msgstr "Sohbet yapay zeka temsilcisinden devralınsın mı?"
 
+msgid "The AI agent is answering. Reply to take over"
+msgstr "Yapay zeka temsilcisi yanıtlıyor. Devralmak için yanıt verin"
+
 msgid "The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?"
 msgstr "Bu sohbeti yapay zeka temsilcisi yanıtlıyor. Bu mesajı göndermek sohbeti devralır ve temsilci yanıt vermeyi bırakır. Yine de gönderilsin mi?"
 
