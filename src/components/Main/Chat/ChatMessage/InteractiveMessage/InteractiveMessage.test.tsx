@@ -121,6 +121,44 @@ describe('InteractiveMessage', () => {
 			expect(mockReport).not.toHaveBeenCalled();
 		});
 
+		// L3-13850: the fields were hardcoded to Meta's sample Flow (name,
+		// orderNumber, topicRadio, description), so any other Flow showed
+		// those labels with empty values and hid its real answers
+		it("lists the Flow's own fields with their answers", () => {
+			renderMessage(
+				nfmReply(
+					JSON.stringify({
+						flow_token: 'token-1',
+						screen_0_Oferta_0: '0_Pack_Black_Week',
+						cantidad: 3,
+						acepta_condiciones: true,
+						extras: ['0_Envio', '1_Montaje'],
+					})
+				)
+			);
+
+			const items = screen
+				.getAllByRole('listitem')
+				.map((item) => item.textContent);
+			expect(items).toEqual([
+				'screen_0_Oferta_0: 0_Pack_Black_Week',
+				'cantidad: 3',
+				'acepta_condiciones: true',
+				'extras: 0_Envio, 1_Montaje',
+				'Flow token: token-1',
+			]);
+			expect(screen.queryByText(/Order number:/)).not.toBeInTheDocument();
+			expect(screen.queryByText(/Topic radio:/)).not.toBeInTheDocument();
+		});
+
+		it('lists a response without a flow token', () => {
+			renderMessage(nfmReply(JSON.stringify({ nombre: 'Marc' })));
+
+			expect(
+				screen.getAllByRole('listitem').map((item) => item.textContent)
+			).toEqual(['nombre: Marc']);
+		});
+
 		it('renders without an nfm_reply object and reports it', () => {
 			expect(() => renderMessage({ type: 'nfm_reply' })).not.toThrow();
 
