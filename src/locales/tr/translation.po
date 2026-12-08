@@ -2033,4 +2033,4 @@ msgid "Language"
 msgstr "Dil"
 
 msgid "Current language"
-msgstr "Geçerli dil"
+msgstr "Şu anki dil"
