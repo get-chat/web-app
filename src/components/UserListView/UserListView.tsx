@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import BidiText from '@src/components/BidiText/BidiText';
+import BidiText from '@src/components/BidiText';
 import React, { useEffect, useState } from 'react';
 import PersonAddAltIcon from '@src/components/icons/PersonAdd';
 import InfoOutlinedIcon from '@src/components/icons/Info';

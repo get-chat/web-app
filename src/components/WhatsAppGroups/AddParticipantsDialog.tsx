@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import BidiText from '@src/components/BidiText/BidiText';
+import BidiText from '@src/components/BidiText';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@src/components/ui/button';
 import {

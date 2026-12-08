@@ -1,5 +1,5 @@
 import React from 'react';
-import BidiText from '@src/components/BidiText/BidiText';
+import BidiText from '@src/components/BidiText';
 import { useTranslation } from 'react-i18next';
 import Moment from 'react-moment';
 import { DoneAll, Check as Done } from '@src/components/icons';

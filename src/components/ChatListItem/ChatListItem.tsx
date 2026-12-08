@@ -1,5 +1,5 @@
 import React, { KeyboardEvent, MouseEvent, TouchEvent, useMemo } from 'react';
-import BidiText from '@src/components/BidiText/BidiText';
+import BidiText from '@src/components/BidiText';
 import { getCalendarShort } from '@src/helpers/DateHelper';
 import HourglassBottomIcon from '@src/components/icons/HourglassBottom';
 import { extractAvatarFromContactProviderData } from '@src/helpers/Helpers';

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import BidiText from '@src/components/BidiText/BidiText';
+import BidiText from '@src/components/BidiText';
 import { useTranslation } from 'react-i18next';
 import Moment from 'react-moment';
 import SidePanel from '@src/components/SidePanel';

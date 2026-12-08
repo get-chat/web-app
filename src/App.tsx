@@ -10,7 +10,9 @@ import { Toaster } from '@src/components/ui/sonner';
 // The interface language's direction: Radix positions selects and moves
 // through menus with the arrow keys by it
 const useLayoutDirection = () => {
-	const [direction, setDirection] = useState(() => i18next.dir());
+	const [direction, setDirection] = useState(() =>
+		i18next.dir(i18next.language)
+	);
 	useEffect(() => {
 		const update = (language: string) => setDirection(i18next.dir(language));
 		i18next.on('languageChanged', update);

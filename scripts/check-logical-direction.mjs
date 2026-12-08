@@ -12,9 +12,16 @@
  *   style marginLeft, paddingRight, borderLeft...
  *                              ->  marginInlineStart, paddingInlineEnd...
  *
+ *   translate-x-*              ->  with an rtl: counterpart on its line
+ *
  * Centring (left-1/2 or left-[50%] with a -50% translate) is symmetric and
- * stays physical. Anything else that must stay physical takes a
+ * stays physical, and so does a translate keyed on the side Radix placed a
+ * popup on (data-[side=left]). Anything else that must stay physical takes a
  * `physical-direction-ok` comment on its line.
+ *
+ * Not checked: the style keys left and right (style={{ left: 8 }}), which a
+ * viewport rectangle or a chart margin rightly uses; when the side follows
+ * the reading direction, use insetInlineStart and insetInlineEnd.
  *
  * Run with `pnpm lint:direction`.
  */
@@ -44,6 +51,20 @@ const physical = new RegExp(
 	'g'
 );
 
+// A horizontal translate moves along the reading direction, so it needs an
+// rtl: counterpart on its line, unless it centres or follows Radix's side
+const unpairedTranslates = (line) =>
+	line.includes('rtl:')
+		? []
+		: line
+				.split(/[\s'"`{}()]+/)
+				.filter((token) => /(?:^|:)-?translate-x-/.test(token))
+				.filter(
+					(token) =>
+						!/translate-x-(?:1\/2|\[-?50%\])!?$/.test(token) &&
+						!token.includes('data-[side=')
+				);
+
 const skip = new Set(['locales', 'EmojiData.json']);
 
 const files = (dir) =>
@@ -60,8 +81,12 @@ for (const file of files(srcDir)) {
 		.split('\n')
 		.forEach((line, index) => {
 			if (line.includes('physical-direction-ok')) return;
+			const where = `${path.relative(root, file)}:${index + 1}`;
 			for (const match of line.matchAll(physical)) {
-				problems.push(`${path.relative(root, file)}:${index + 1}: ${match[0]}`);
+				problems.push(`${where}: ${match[0]}`);
+			}
+			for (const token of unpairedTranslates(line)) {
+				problems.push(`${where}: ${token} (no rtl: counterpart)`);
 			}
 		});
 }

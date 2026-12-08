@@ -1,5 +1,5 @@
 import React from 'react';
-import BidiText from '@src/components/BidiText/BidiText';
+import BidiText from '@src/components/BidiText';
 import { getCalendarNormal } from '@src/helpers/DateHelper';
 import { DoneAll, Check as Done } from '@src/components/icons';
 import { cn } from '@src/lib/utils';

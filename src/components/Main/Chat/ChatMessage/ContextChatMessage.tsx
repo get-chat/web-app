@@ -1,5 +1,5 @@
 import React from 'react';
-import BidiText from '@src/components/BidiText/BidiText';
+import BidiText from '@src/components/BidiText';
 import { ATTACHMENT_TYPE_IMAGE } from '@src/Constants';
 import ChatMessageShortContent from './ChatMessageShortContent';
 import { Message, MessageType } from '@src/types/messages';

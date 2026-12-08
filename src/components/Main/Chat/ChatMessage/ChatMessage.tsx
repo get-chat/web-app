@@ -1,5 +1,5 @@
 import React from 'react';
-import BidiText from '@src/components/BidiText/BidiText';
+import BidiText from '@src/components/BidiText';
 import DoneIcon from '@src/components/icons/Check';
 import ErrorIcon from '@src/components/icons/Error';
 import AccessTimeIcon from '@src/components/icons/Schedule';
@@ -422,7 +422,7 @@ const ChatMessage: React.FC<Props> = ({
 
 							{hasErrorDetails && (
 								// The interface's text, in its direction
-								<div dir={i18next.dir()}>
+								<div dir={i18next.dir(i18next.language)}>
 									<ChatMessageErrors data={data} retryMessage={retryMessage} />
 								</div>
 							)}

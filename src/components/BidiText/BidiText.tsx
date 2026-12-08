@@ -7,7 +7,11 @@ import { getTextDirection } from '@src/helpers/TextDirectionHelper';
  * without letters, such as a phone number standing in for a name, reads left
  * to right.
  */
-const BidiText: React.FC<{ children?: string | null }> = ({ children }) => (
+interface Props {
+	children?: string | null;
+}
+
+const BidiText: React.FC<Props> = ({ children }) => (
 	<bdi dir={getTextDirection(children) ?? 'ltr'}>{children}</bdi>
 );
 

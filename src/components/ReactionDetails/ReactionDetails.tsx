@@ -1,5 +1,5 @@
 import React from 'react';
-import BidiText from '@src/components/BidiText/BidiText';
+import BidiText from '@src/components/BidiText';
 import { getCalendarShort } from '@src/helpers/DateHelper';
 import useReactions from '@src/hooks/useReactions';
 import PrintMessage from '@src/components/PrintMessage';

@@ -49,6 +49,9 @@ i18n
 	// for all options read: https://www.i18next.com/overview/configuration-options
 	.init({
 		// lng: 'en',
+		// The languages offered: another detected language (Hebrew, German...)
+		// becomes English, so the page's lang and direction match its text
+		supportedLngs: ['ar', 'en', 'es', 'pl', 'pt', 'tr'],
 		fallbackLng: 'en',
 		compatibilityJSON: 'v4',
 		debug: false,

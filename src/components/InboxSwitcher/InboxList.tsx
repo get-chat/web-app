@@ -1,5 +1,5 @@
 import React from 'react';
-import BidiText from '@src/components/BidiText/BidiText';
+import BidiText from '@src/components/BidiText';
 import { useTranslation } from 'react-i18next';
 import CheckIcon from '@src/components/icons/Check';
 import {
