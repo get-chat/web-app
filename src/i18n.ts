@@ -15,15 +15,20 @@ import moment from 'moment';
 // Moment's own wording for each language in src/locales but English
 import 'moment/locale/es';
 import 'moment/locale/pl';
-import 'moment/locale/pt';
+import 'moment/locale/pt-br';
 import 'moment/locale/tr';
+
+// Where moment's locale for a language has another name: our Portuguese
+// translations are Brazilian, and moment's "pt" is Portugal's
+const MOMENT_LOCALES: Record<string, string> = { pt: 'pt-br' };
 
 // Keeps dates (moment) and <html lang> (for screen readers, hyphenation and
 // the browser's own controls) in the interface language. Set before init,
 // which picks the first language.
 i18n.on('languageChanged', () => {
 	const language = i18n.resolvedLanguage ?? 'en';
-	moment.locale(language);
+	// English if moment has no locale for it, not the one picked before
+	moment.locale([MOMENT_LOCALES[language] ?? language, 'en']);
 	document.documentElement.lang = language;
 });
 

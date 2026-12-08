@@ -50,7 +50,11 @@ export const getLanguageName = (
 	return language.englishName;
 };
 
-/** Shows the interface in a language and remembers it on this device */
+/**
+ * Shows the interface in a language and remembers it on this device. Straight
+ * into localStorage, not through StorageHelper: i18next's language detector
+ * reads this raw key itself when the app starts (see i18n.ts).
+ */
 export const changeLanguage = (code: string) => {
 	try {
 		window.localStorage.setItem(LANGUAGE_STORAGE_KEY, code);

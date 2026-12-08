@@ -977,14 +977,38 @@ const Sidebar: React.FC<Props> = ({
 		setOpenInWhatsAppDialogVisible(true);
 	};
 
-	// The notifications panel covers the options button, so the closing menu
-	// mustn't give the focus back to it (that would show its tooltip on top)
-	const isOpeningNotifications = useRef(false);
+	// When an item opens something else (the notifications panel covers the
+	// options button, the phone language menu takes the focus), the closing
+	// menu mustn't give the focus back to the button (that would also show its
+	// tooltip on top)
+	const isLeavingMenu = useRef(false);
 
 	const showNotifications = () => {
-		isOpeningNotifications.current = true;
+		isLeavingMenu.current = true;
 		setMenuVisible(false);
 		setNotificationsVisible(true);
+	};
+
+	// Phones: there is no room beside the options menu for the languages
+	// submenu, so the languages open as a menu of their own in its place
+	const optionsButtonRef = useRef<HTMLButtonElement>(null);
+	const [languageMenuAnchorEl, setLanguageMenuAnchorEl] = useState<Element>();
+
+	// The options menu's language row: its name and the current language's
+	const languageRow = (
+		<>
+			<LanguageIcon />
+			<span className="flex-1">{t('Language')}</span>
+			<span lang={currentLanguage.code} className="text-xs text-menu-muted">
+				{currentLanguage.nativeName}
+			</span>
+		</>
+	);
+
+	const showLanguageMenu = () => {
+		isLeavingMenu.current = true;
+		setMenuVisible(false);
+		setLanguageMenuAnchorEl(optionsButtonRef.current ?? undefined);
 	};
 
 	const showChatTagsList = () => {
@@ -1110,6 +1134,7 @@ const Sidebar: React.FC<Props> = ({
 						<SimpleTooltip title={t('Options')} disableHoverableContent>
 							<DropdownMenuTrigger asChild>
 								<Button
+									ref={optionsButtonRef}
 									variant="ghost"
 									color="neutral"
 									size="icon-xl"
@@ -1122,8 +1147,8 @@ const Sidebar: React.FC<Props> = ({
 						<DropdownMenuContent
 							align="end"
 							onCloseAutoFocus={(event) => {
-								if (isOpeningNotifications.current) {
-									isOpeningNotifications.current = false;
+								if (isLeavingMenu.current) {
+									isLeavingMenu.current = false;
 									event.preventDefault();
 								}
 							}}
@@ -1139,16 +1164,20 @@ const Sidebar: React.FC<Props> = ({
 								<NotificationsIcon />
 								{t('Notifications')}
 							</DropdownMenuItem>
+							{/* Phones: the languages replace this menu (showLanguageMenu) */}
+							<DropdownMenuItem
+								className="md:hidden"
+								onSelect={showLanguageMenu}
+								data-testid="language-menu-phone"
+							>
+								{languageRow}
+							</DropdownMenuItem>
 							<DropdownMenuSub>
-								<DropdownMenuSubTrigger data-testid="language-menu">
-									<LanguageIcon />
-									<span className="flex-1">{t('Language')}</span>
-									<span
-										lang={currentLanguage.code}
-										className="text-xs text-menu-muted"
-									>
-										{currentLanguage.nativeName}
-									</span>
+								<DropdownMenuSubTrigger
+									className="max-md:hidden"
+									data-testid="language-menu"
+								>
+									{languageRow}
 								</DropdownMenuSubTrigger>
 								<DropdownMenuSubContent className="w-64" sideOffset={4}>
 									<LanguageMenuItems />
@@ -1209,6 +1238,14 @@ const Sidebar: React.FC<Props> = ({
 							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
+					<AnchoredDropdownMenu
+						anchorEl={languageMenuAnchorEl}
+						onClose={() => setLanguageMenuAnchorEl(undefined)}
+						align="end"
+						className="w-64"
+					>
+						<LanguageMenuItems />
+					</AnchoredDropdownMenu>
 				</div>
 			</div>
 

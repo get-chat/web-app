@@ -305,20 +305,28 @@ function DropdownMenuSubTrigger({
 	);
 }
 
+// In a portal like DropdownMenuContent, so the parent menu's scrolling and
+// clipping don't cut it off
 function DropdownMenuSubContent({
 	className,
+	collisionPadding = 16,
+	onKeyDown,
 	...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
 	return (
-		<DropdownMenuPrimitive.SubContent
-			data-slot="dropdown-menu-sub-content"
-			className={cn(
-				menuSurface,
-				'origin-(--radix-dropdown-menu-content-transform-origin)',
-				className
-			)}
-			{...props}
-		/>
+		<DropdownMenuPrimitive.Portal>
+			<DropdownMenuPrimitive.SubContent
+				data-slot="dropdown-menu-sub-content"
+				collisionPadding={collisionPadding}
+				onKeyDown={stopEscape(onKeyDown)}
+				className={cn(
+					menuSurface,
+					'max-h-(--radix-dropdown-menu-content-available-height) origin-(--radix-dropdown-menu-content-transform-origin)',
+					className
+				)}
+				{...props}
+			/>
+		</DropdownMenuPrimitive.Portal>
 	);
 }
 

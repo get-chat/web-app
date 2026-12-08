@@ -19,15 +19,13 @@ import { cn } from '@src/lib/utils';
  * anyone can find theirs whatever the interface is shown in now, and in the
  * current one below that.
  */
-const LanguageMenuItems: React.FC<{ showLabel?: boolean }> = ({
-	showLabel = true,
-}) => {
+const LanguageMenuItems: React.FC = () => {
 	const { t, i18n } = useTranslation();
 	const current = getCurrentLanguage(i18n.resolvedLanguage);
 
 	return (
 		<>
-			{showLabel && <DropdownMenuLabel>{t('Language')}</DropdownMenuLabel>}
+			<DropdownMenuLabel>{t('Language')}</DropdownMenuLabel>
 			<DropdownMenuRadioGroup
 				value={current.code}
 				onValueChange={changeLanguage}
@@ -65,10 +63,12 @@ const LanguageMenuItems: React.FC<{ showLabel?: boolean }> = ({
 };
 
 /** The language's code in a small tile, tinted for the current language */
-const LanguageBadge: React.FC<{ code: string; isCurrent: boolean }> = ({
-	code,
-	isCurrent,
-}) => (
+interface BadgeProps {
+	code: string;
+	isCurrent: boolean;
+}
+
+const LanguageBadge: React.FC<BadgeProps> = ({ code, isCurrent }) => (
 	<span
 		aria-hidden
 		className={cn(
