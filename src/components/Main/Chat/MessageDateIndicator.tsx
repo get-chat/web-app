@@ -1,6 +1,7 @@
 import React from 'react';
+import { getCalendarShortDays } from '@src/helpers/DateHelper';
 import Moment from 'react-moment';
-import { CALENDAR_SHORT_DAYS } from '@src/Constants';
+
 import { cn } from '@src/lib/utils';
 
 interface Props {
@@ -37,7 +38,7 @@ const MessageDateIndicator: React.FC<Props> = ({
 				{text !== undefined ? (
 					<span dangerouslySetInnerHTML={{ __html: text }} />
 				) : (
-					<Moment calendar={CALENDAR_SHORT_DAYS} date={timestamp} unix />
+					<Moment calendar={getCalendarShortDays()} date={timestamp} unix />
 				)}
 			</span>
 		</div>

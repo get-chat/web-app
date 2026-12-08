@@ -22,7 +22,7 @@ import CreateTagControl from '@src/components/CreateTagControl/CreateTagControl'
 
 // MUI Chip's dark label (the neutral Badge text is lighter), spaced as the
 // chips were
-const chipClassName = 'mt-1.25 mr-1.25 text-foreground';
+const chipClassName = 'mt-1.25 me-1.25 text-foreground';
 
 const sectionClassName = 'mt-3';
 

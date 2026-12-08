@@ -1,5 +1,14 @@
 import '@testing-library/jest-dom';
 import { TextEncoder, TextDecoder } from 'util';
+import i18next from 'i18next';
+
+// Helpers outside components translate with i18next itself: English, the keys
+i18next.init({
+	lng: 'en',
+	resources: {},
+	keySeparator: false,
+	nsSeparator: false,
+});
 
 // Polyfill TextEncoder/TextDecoder for React Router
 global.TextEncoder = TextEncoder;

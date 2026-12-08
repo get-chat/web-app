@@ -2030,6 +2030,21 @@ msgstr "Poczekaj, aż Twoja ostatnia wiadomość zostanie wysłana, i spróbuj p
 msgid "The AI agent could not take the chat back. It stays with the team."
 msgstr "Agent AI nie mógł przejąć czatu z powrotem. Czat zostaje przy zespole."
 
+msgid "Us"
+msgstr "My"
+
+msgid "Today at"
+msgstr "Dzisiaj o"
+
+msgid "Yesterday at"
+msgstr "Wczoraj o"
+
+msgid "at"
+msgstr "o"
+
+msgid "Last message:"
+msgstr "Ostatnia wiadomość:"
+
 msgid "Language"
 msgstr "Język"
 

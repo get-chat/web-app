@@ -746,6 +746,11 @@
 	"Summary": "",
 	"Wait until your last message is sent, then try again.": "",
 	"The AI agent could not take the chat back. It stays with the team.": "",
+	"Us": "",
+	"Today at": "",
+	"Yesterday at": "",
+	"at": "",
+	"Last message:": "",
 	"Language": "",
 	"Current language": ""
 }

@@ -41,7 +41,7 @@ const LanguageSelector: React.FC<Props> = ({
 					aria-label={`${t('Language')}: ${current.nativeName}`}
 					data-testid="language-selector"
 					className={cn(
-						'group/language h-8 gap-1.5 rounded-full border border-black/[0.06] bg-white/70 pr-2 pl-2.5 text-[13px] font-normal text-muted-foreground shadow-[0_1px_2px_rgba(0,0,45,0.04)] backdrop-blur-sm hover:bg-white hover:text-foreground hover:shadow-[0_2px_8px_-2px_rgba(0,0,45,0.12)] data-[state=open]:bg-white data-[state=open]:text-foreground data-[state=open]:shadow-[0_2px_8px_-2px_rgba(0,0,45,0.12)] has-[>svg]:pr-2 has-[>svg]:pl-2.5 motion-reduce:transition-none',
+						'group/language h-8 gap-1.5 rounded-full border border-black/[0.06] bg-white/70 pe-2 ps-2.5 text-[13px] font-normal text-muted-foreground shadow-[0_1px_2px_rgba(0,0,45,0.04)] backdrop-blur-sm hover:bg-white hover:text-foreground hover:shadow-[0_2px_8px_-2px_rgba(0,0,45,0.12)] data-[state=open]:bg-white data-[state=open]:text-foreground data-[state=open]:shadow-[0_2px_8px_-2px_rgba(0,0,45,0.12)] has-[>svg]:pe-2 has-[>svg]:ps-2.5 motion-reduce:transition-none',
 						className
 					)}
 				>

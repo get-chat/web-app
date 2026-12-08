@@ -656,6 +656,11 @@
 	"Summary": "Özet",
 	"Wait until your last message is sent, then try again.": "Son mesajınız gönderilene kadar bekleyin, ardından tekrar deneyin.",
 	"The AI agent could not take the chat back. It stays with the team.": "Yapay zeka temsilcisi sohbeti geri alamadı. Sohbet ekipte kalıyor.",
+	"Us": "Biz",
+	"Today at": "Bugün saat",
+	"Yesterday at": "Dün saat",
+	"at": "saat",
+	"Last message:": "Son mesaj:",
 	"Language": "Dil",
 	"Current language": "Şu anki dil"
 }

@@ -55,7 +55,7 @@ const ChatMessageTemplate: React.FC<Props> = ({
 	return (
 		<div className="[&_a]:text-light-blue [&_button]:text-light-blue">
 			<span className="mb-1.25 block text-[length:x-small] text-ink/60">
-				<SmsIcon className="mr-1.25 size-[0.6em]! text-ink/40!" />
+				<SmsIcon className="me-1.25 size-[0.6em]! text-ink/40!" />
 				{t('Template message')}
 				<br />
 			</span>

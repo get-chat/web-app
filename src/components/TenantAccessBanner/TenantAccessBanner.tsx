@@ -58,7 +58,7 @@ const TenantAccessBanner: React.FC = () => {
 				<Button
 					variant="unstyled"
 					size="sm"
-					className="h-auto shrink-0 bg-warning px-2.5 py-1 text-white hover:bg-warning/85 max-md:ml-9"
+					className="h-auto shrink-0 bg-warning px-2.5 py-1 text-white hover:bg-warning/85 max-md:ms-9"
 					onClick={() => window.open(tenant.upgrade_url!, '_blank', 'noopener')}
 				>
 					{t('Upgrade to Premium')}

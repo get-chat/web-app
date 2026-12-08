@@ -656,6 +656,11 @@
 	"Summary": "Resumo",
 	"Wait until your last message is sent, then try again.": "Aguarde até que sua última mensagem seja enviada e tente novamente.",
 	"The AI agent could not take the chat back. It stays with the team.": "O agente de IA não conseguiu retomar o chat. Ele continua com a equipe.",
+	"Us": "Nós",
+	"Today at": "Hoje às",
+	"Yesterday at": "Ontem às",
+	"at": "às",
+	"Last message:": "Última mensagem:",
 	"Language": "Idioma",
 	"Current language": "Idioma atual"
 }

@@ -4,7 +4,7 @@ import KeyboardCommandKeyIcon from '@src/components/icons/KeyboardCommandKey';
 import BoltIcon from '@src/components/icons/Bolt';
 import { cn } from '@src/lib/utils';
 
-const iconClassName = 'mr-1.25 size-5!';
+const iconClassName = 'me-1.25 size-5!';
 
 export type Props = {
 	item: QuickActionType;
@@ -40,7 +40,7 @@ const QuickActionItem: React.FC<Props> = ({ item, isSelected, itemProps }) => {
 				</span>{' '}
 				{item.parameterHint} {item.parameters?.join(' ')}
 			</div>
-			<div className="mt-px ml-6.25 text-[12px] whitespace-pre-line text-ink/60">
+			<div className="mt-px ms-6.25 text-[12px] whitespace-pre-line text-ink/60">
 				{item.description}
 			</div>
 		</div>

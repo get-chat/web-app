@@ -347,7 +347,7 @@ const SendTemplateMessage: React.FC<Props> = ({
 												<Button
 													variant="solid"
 													color="primary"
-													className="mr-[10px]"
+													className="me-[10px]"
 													onClick={() => headerFileInput.current?.click()}
 													disabled={isUploading}
 												>
@@ -362,7 +362,7 @@ const SendTemplateMessage: React.FC<Props> = ({
 													<Button
 														variant="solid"
 														color="secondary"
-														className="mr-[10px]"
+														className="me-[10px]"
 														onClick={() => setHeaderFileURL('')}
 													>
 														{t('Delete')}
@@ -374,7 +374,7 @@ const SendTemplateMessage: React.FC<Props> = ({
 												<Button
 													variant="ghost"
 													color="secondary"
-													className="mr-[10px]"
+													className="me-[10px]"
 													onClick={() =>
 														setProvideFileBy(FILE_PROVIDE_TYPE_FILE_URL)
 													}
@@ -407,7 +407,7 @@ const SendTemplateMessage: React.FC<Props> = ({
 												<Button
 													variant="ghost"
 													color="secondary"
-													className="mr-[10px]"
+													className="me-[10px]"
 													onClick={() =>
 														setProvideFileBy(FILE_PROVIDE_TYPE_UPLOAD)
 													}
@@ -459,7 +459,7 @@ const SendTemplateMessage: React.FC<Props> = ({
 										<Button
 											variant="outline"
 											color="primary"
-											className="mr-[10px]"
+											className="me-[10px]"
 											disabled
 										>
 											{button.text}

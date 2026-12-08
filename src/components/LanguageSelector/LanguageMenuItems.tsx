@@ -37,7 +37,7 @@ const LanguageMenuItems: React.FC = () => {
 							key={language.code}
 							value={language.code}
 							indicator="check"
-							className="h-auto gap-3 py-1.5 pr-3.5"
+							className="h-auto gap-3 py-1.5 pe-3.5"
 							data-testid={`language-${language.code}`}
 						>
 							<LanguageBadge code={language.code} isCurrent={isCurrent} />

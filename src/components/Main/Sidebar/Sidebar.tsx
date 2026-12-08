@@ -1064,7 +1064,7 @@ const Sidebar: React.FC<Props> = ({
 					<SimpleTooltip title={currentUser?.username} disableHoverableContent>
 						<div>
 							<CustomAvatar
-								className="-ml-3 cursor-pointer outline outline-gray-light"
+								className="-ms-3 cursor-pointer outline outline-gray-light"
 								generateBgColorBy={currentUser?.username}
 								onClick={() => setUserProfileVisible(true)}
 							>
@@ -1391,7 +1391,7 @@ const Sidebar: React.FC<Props> = ({
 							{(keyword || isAnyActiveFilter) && (
 								<div className="flex items-center px-3.75 pt-3.75 text-[12px] font-semibold text-ink/50">
 									{isLoadingChats && (
-										<Spinner size={14} className="-mt-px mr-2.5 text-primary" />
+										<Spinner size={14} className="-mt-px me-2.5 text-primary" />
 									)}
 									{isLoadingChats ? (
 										t('Loading chats')
@@ -1620,7 +1620,7 @@ const Sidebar: React.FC<Props> = ({
 				</div>
 
 				{isLoadingMoreChats && (
-					<div className="absolute right-1.25 bottom-0 left-0 z-1 flex animate-fade-in justify-center bg-linear-to-t from-white to-white/0 pb-5">
+					<div className="absolute inset-e-1.25 bottom-0 inset-s-0 z-1 flex animate-fade-in justify-center bg-linear-to-t from-white to-white/0 pb-5">
 						<LoadingMoreIndicator className="animate-in fade-in-0 zoom-in-95" />
 					</div>
 				)}

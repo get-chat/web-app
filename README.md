@@ -135,7 +135,7 @@ You can find the full list of languages codes in 639-1 at https://en.wikipedia.o
 
 - In the same file, import moment's locale for the language (`import 'moment/locale/<code>';`) so dates are shown in it. If moment names that locale differently (as `pt-br` for our Brazilian `pt`), add it to `MOMENT_LOCALES` there too. Without the import, dates stay in English.
 
-- Add the language to `APP_LANGUAGES` in `/src/helpers/LanguageHelper.ts`, with its name in its own language, or it won't be offered in the language selector.
+- Add the language to `APP_LANGUAGES` in `/src/helpers/LanguageHelper.ts`, with its name in its own language. That list is also the app's `supportedLngs`: a language missing from it is neither offered in the language selector nor picked from the browser's language. A right-to-left language lays out right to left by itself (`<html dir>` follows the language), as long as views use logical classes (`pnpm lint:direction`).
 
 ## Styling
 

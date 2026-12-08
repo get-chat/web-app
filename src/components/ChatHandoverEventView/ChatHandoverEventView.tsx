@@ -69,7 +69,7 @@ const ChatHandoverEventView: React.FC<Props> = ({ data }) => {
 			<div
 				role="note"
 				aria-label={t('Summary')}
-				className="rounded-b-[10px] bg-warning-faint px-2.5 pt-4.5 pb-2.5 text-left text-ink/80"
+				className="rounded-b-[10px] bg-warning-faint px-2.5 pt-4.5 pb-2.5 text-start text-ink/80"
 				data-testid="handover-summary"
 			>
 				<div className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-warning">
@@ -77,13 +77,19 @@ const ChatHandoverEventView: React.FC<Props> = ({ data }) => {
 					{t('Summary')}
 				</div>
 				{summaryItems ? (
-					<ul className="list-disc space-y-0.5 pl-4 leading-[17px] break-words marker:text-warning-strong">
+					<ul
+						className="list-disc space-y-0.5 ps-4 leading-[17px] break-words marker:text-warning-strong"
+						dir="auto"
+					>
 						{summaryItems.map((item, index) => (
 							<li key={index}>{item}</li>
 						))}
 					</ul>
 				) : (
-					<div className="leading-[17px] break-words whitespace-pre-line">
+					<div
+						className="leading-[17px] break-words whitespace-pre-line"
+						dir="auto"
+					>
 						{summary}
 					</div>
 				)}

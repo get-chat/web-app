@@ -17,8 +17,8 @@ const inputGroupVariants = cva(
 		'h-9 min-w-0 has-[>textarea]:h-auto',
 
 		// Variants based on alignment.
-		'has-[>[data-align=inline-start]]:[&>input]:pl-2',
-		'has-[>[data-align=inline-end]]:[&>input]:pr-2',
+		'has-[>[data-align=inline-start]]:[&>input]:ps-2',
+		'has-[>[data-align=inline-end]]:[&>input]:pe-2',
 		'has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:[&>input]:pb-3',
 		'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3',
 	],
@@ -31,7 +31,7 @@ const inputGroupVariants = cva(
 					'has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-[3px] has-[[data-slot][aria-invalid=true]]:ring-destructive/20',
 				],
 				underline: [
-					'rounded-none border-b border-input [&>[data-align=inline-start]]:pl-0 [&>[data-align=inline-end]]:pr-0 [&>input]:px-0',
+					'rounded-none border-b border-input [&>[data-align=inline-start]]:ps-0 [&>[data-align=inline-end]]:pe-0 [&>input]:px-0',
 					'has-[[data-slot=input-group-control]:focus-visible]:border-primary has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_-1px_0_var(--primary)]',
 					'has-[[data-slot][aria-invalid=true]]:border-destructive',
 				],
@@ -65,9 +65,9 @@ const inputGroupAddonVariants = cva(
 		variants: {
 			align: {
 				'inline-start':
-					'order-first pl-3 has-[>button]:ml-[-0.45rem] has-[>kbd]:ml-[-0.35rem]',
+					'order-first ps-3 has-[>button]:ms-[-0.45rem] has-[>kbd]:ms-[-0.35rem]',
 				'inline-end':
-					'order-last pr-3 has-[>button]:mr-[-0.45rem] has-[>kbd]:mr-[-0.35rem]',
+					'order-last pe-3 has-[>button]:me-[-0.45rem] has-[>kbd]:me-[-0.35rem]',
 				'block-start':
 					'order-first w-full justify-start px-3 pt-3 group-has-[>input]/input-group:pt-2.5 [.border-b]:pb-3',
 				'block-end':

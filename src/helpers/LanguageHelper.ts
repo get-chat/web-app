@@ -9,10 +9,12 @@ export interface AppLanguage {
 	englishName: string;
 }
 
-// The languages in src/locales, in their own alphabetical order. Shown as
-// two-letter codes, not flags: a flag is a country, and Spanish or Portuguese
-// are spoken in many.
+// The languages in src/locales, in the order of their codes. Also the
+// languages i18next offers (supportedLngs in i18n.ts): another browser
+// language gets English. Shown as two-letter codes, not flags: a flag is a
+// country, and Arabic, Spanish or Portuguese are spoken in many.
 export const APP_LANGUAGES: AppLanguage[] = [
+	{ code: 'ar', nativeName: 'العربية', englishName: 'Arabic' },
 	{ code: 'en', nativeName: 'English', englishName: 'English' },
 	{ code: 'es', nativeName: 'Español', englishName: 'Spanish' },
 	{ code: 'pl', nativeName: 'Polski', englishName: 'Polish' },
@@ -30,7 +32,8 @@ export const LANGUAGE_STORAGE_KEY = 'interface_language';
 
 /** The language the interface is shown in, as one of APP_LANGUAGES */
 export const getCurrentLanguage = (language?: string): AppLanguage =>
-	APP_LANGUAGES.find(({ code }) => code === language) ?? APP_LANGUAGES[0];
+	APP_LANGUAGES.find(({ code }) => code === language) ??
+	APP_LANGUAGES.find(({ code }) => code === 'en')!;
 
 /** A language's name in another, e.g. "Polish" or, in Spanish, "polaco" */
 export const getLanguageName = (

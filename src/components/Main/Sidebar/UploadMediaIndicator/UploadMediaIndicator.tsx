@@ -16,7 +16,7 @@ const UploadMediaIndicator: React.FC<Props> = ({ isMobile = false }) => {
 		<div
 			className={cn(
 				'flex flex-col',
-				isMobile && 'pointer-events-none absolute z-10 mt-17.5 mr-3.75 ml-[30%]'
+				isMobile && 'pointer-events-none absolute z-10 mt-17.5 me-3.75 ms-[30%]'
 			)}
 		>
 			<Alert severity="info">

@@ -81,7 +81,7 @@ const TemplatesList: React.FC<Props> = ({
 							<span>Refreshing templates...</span>
 						) : (
 							<>
-								<span className="mr-1.25">
+								<span className="me-1.25">
 									{t('Not seeing your new templates?')}
 								</span>
 								<a

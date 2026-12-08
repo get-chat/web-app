@@ -31,7 +31,7 @@ const ContactsMessage: React.FC<Props> = ({ data }) => {
 					<div className="flex items-center py-1.25">
 						<>
 							<CustomAvatar
-								className="mr-2.5 size-[35px]"
+								className="me-2.5 size-[35px]"
 								generateBgColorBy={contact.name?.formatted_name}
 							>
 								{generateInitialsHelper(contact.name?.formatted_name ?? '')}
@@ -51,7 +51,7 @@ const ContactsMessage: React.FC<Props> = ({ data }) => {
 								onClick={() => handleClick(phoneObj.wa_id)}
 							>
 								<ChatIcon className="size-[0.8em]! text-primary!" />
-								<div className="ml-3.75 flex flex-col items-start">
+								<div className="ms-3.75 flex flex-col items-start">
 									{phoneObj?.type && (
 										<div className="text-[12px] text-ink/60">
 											{phoneObj.type}
