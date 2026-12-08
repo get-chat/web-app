@@ -197,20 +197,37 @@ function DropdownMenuRadioGroup({
 	);
 }
 
+/**
+ * indicator "radio" puts a radio button before the item; "check" puts a tick
+ * after the chosen one only, for lists where each item already has its own
+ * picture (languages, inboxes).
+ */
 function DropdownMenuRadioItem({
 	className,
 	children,
+	indicator = 'radio',
 	...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
+	indicator?: 'radio' | 'check';
+}) {
 	return (
 		<DropdownMenuPrimitive.RadioItem
 			data-slot="dropdown-menu-radio-item"
 			className={cn(menuItem, 'group/radio', className)}
 			{...props}
 		>
-			<RadioButtonCheckedIcon className="hidden! text-selection! group-data-[state=checked]/radio:block!" />
-			<RadioButtonUncheckedIcon className="text-[#8696a0]! group-data-[state=checked]/radio:hidden!" />
+			{indicator === 'radio' && (
+				<>
+					<RadioButtonCheckedIcon className="hidden! text-selection! group-data-[state=checked]/radio:block!" />
+					<RadioButtonUncheckedIcon className="text-[#8696a0]! group-data-[state=checked]/radio:hidden!" />
+				</>
+			)}
 			{children}
+			{indicator === 'check' && (
+				<DropdownMenuPrimitive.ItemIndicator className="ml-auto flex">
+					<CheckIcon className="size-5! animate-grow-in text-primary! motion-reduce:animate-none" />
+				</DropdownMenuPrimitive.ItemIndicator>
+			)}
 		</DropdownMenuPrimitive.RadioItem>
 	);
 }

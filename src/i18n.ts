@@ -10,6 +10,13 @@ import TRANSLATION_PL from './locales/pl/translation.json';
 import TRANSLATION_PT from './locales/pt/translation.json';
 import TRANSLATION_TR from './locales/tr/translation.json';
 import sprintf from 'i18next-sprintf-postprocessor';
+import { LANGUAGE_STORAGE_KEY } from '@src/helpers/LanguageHelper';
+
+// Keeps <html lang> in step, for screen readers, hyphenation and the
+// browser's own controls. Set before init, which picks the first language.
+i18n.on('languageChanged', () => {
+	document.documentElement.lang = i18n.resolvedLanguage ?? 'en';
+});
 
 i18n
 	// load translation using http -> see /public/locales (i.e. https://github.com/i18next/react-i18next/tree/master/example/react/public/locales)
@@ -30,13 +37,13 @@ i18n
 		compatibilityJSON: 'v4',
 		debug: false,
 		detection: {
-			order: [
-				'querystring',
-				'navigator',
-				'localStorage',
-				'cookie',
-				'sessionStorage',
-			],
+			// A language picked in the language selector wins over the browser's.
+			// Only that choice is stored (by changeLanguage in LanguageHelper),
+			// not what was detected, so the browser's language keeps deciding
+			// for everyone who never picked one.
+			order: ['querystring', 'localStorage', 'navigator'],
+			lookupLocalStorage: LANGUAGE_STORAGE_KEY,
+			caches: [],
 			convertDetectedLanguage: (lng: string) => lng.substring(0, 2),
 		},
 		overloadTranslationOptionHandler: sprintf.overloadTranslationOptionHandler,

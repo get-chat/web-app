@@ -745,5 +745,7 @@
 	"Last message before the AI agent handed over": "",
 	"Summary": "",
 	"Wait until your last message is sent, then try again.": "",
-	"The AI agent could not take the chat back. It stays with the team.": ""
+	"The AI agent could not take the chat back. It stays with the team.": "",
+	"Language": "",
+	"Current language": ""
 }

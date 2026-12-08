@@ -18,6 +18,9 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from '@src/components/ui/dropdown-menu';
 import { Spinner } from '@src/components/ui/spinner';
@@ -84,6 +87,9 @@ import CloudSyncIcon from '@src/components/icons/CloudSync';
 import AdminPanelSettingsIcon from '@src/components/icons/AdminPanelSettings';
 import PersonAddAltIcon from '@src/components/icons/PersonAdd';
 import LogoutIcon from '@src/components/icons/Logout';
+import LanguageIcon from '@src/components/icons/Language';
+import { LanguageMenuItems } from '@src/components/LanguageSelector';
+import { getCurrentLanguage } from '@src/helpers/LanguageHelper';
 import UnfoldMoreIcon from '@src/components/icons/UnfoldMore';
 import DateRangeIcon from '@src/components/icons/DateRange';
 import SettingsIcon from '@src/components/icons/Settings';
@@ -210,7 +216,8 @@ const Sidebar: React.FC<Props> = ({
 	const groups = useAppSelector((state) => state.groups.value);
 	const newMessages = useAppSelector((state) => state.newMessages.value);
 
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const currentLanguage = getCurrentLanguage(i18n.resolvedLanguage);
 
 	const {
 		dynamicFilters,
@@ -1132,6 +1139,21 @@ const Sidebar: React.FC<Props> = ({
 								<NotificationsIcon />
 								{t('Notifications')}
 							</DropdownMenuItem>
+							<DropdownMenuSub>
+								<DropdownMenuSubTrigger data-testid="language-menu">
+									<LanguageIcon />
+									<span className="flex-1">{t('Language')}</span>
+									<span
+										lang={currentLanguage.code}
+										className="text-xs text-menu-muted"
+									>
+										{currentLanguage.nativeName}
+									</span>
+								</DropdownMenuSubTrigger>
+								<DropdownMenuSubContent className="w-64" sideOffset={4}>
+									<LanguageMenuItems />
+								</DropdownMenuSubContent>
+							</DropdownMenuSub>
 							{!isReadOnly && (
 								<DropdownMenuItem onSelect={showChangePassword}>
 									<PasswordIcon />

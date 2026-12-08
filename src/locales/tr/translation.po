@@ -2028,3 +2028,9 @@ msgstr "Son mesajınız gönderilene kadar bekleyin, ardından tekrar deneyin."
 
 msgid "The AI agent could not take the chat back. It stays with the team."
 msgstr "Yapay zeka temsilcisi sohbeti geri alamadı. Sohbet ekipte kalıyor."
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "Current language"
+msgstr "Geçerli dil"

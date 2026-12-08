@@ -68,6 +68,7 @@ import { Button } from '@src/components/ui/button';
 import { Field, FieldLabel } from '@src/components/ui/field';
 import { Input } from '@src/components/ui/input';
 import { Spinner } from '@src/components/ui/spinner';
+import LanguageSelector from '@src/components/LanguageSelector';
 
 const Login: React.FC = () => {
 	const config = useContext(AppConfigContext);
@@ -747,7 +748,8 @@ const Login: React.FC = () => {
 					)}
 				</div>
 
-				<div className="mt-5 flex justify-center max-md:mb-5">
+				<div className="mt-5 flex flex-col items-center gap-3 max-md:mb-5">
+					<LanguageSelector />
 					<div className="text-[11px] tracking-[0.02em] text-muted-foreground opacity-80">
 						Version: {packageJson?.version}
 					</div>

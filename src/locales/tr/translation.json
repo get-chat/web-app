@@ -655,5 +655,7 @@
 	"Last message before the AI agent handed over": "Yapay zeka temsilcisi devretmeden önceki son mesaj",
 	"Summary": "Özet",
 	"Wait until your last message is sent, then try again.": "Son mesajınız gönderilene kadar bekleyin, ardından tekrar deneyin.",
-	"The AI agent could not take the chat back. It stays with the team.": "Yapay zeka temsilcisi sohbeti geri alamadı. Sohbet ekipte kalıyor."
+	"The AI agent could not take the chat back. It stays with the team.": "Yapay zeka temsilcisi sohbeti geri alamadı. Sohbet ekipte kalıyor.",
+	"Language": "Dil",
+	"Current language": "Geçerli dil"
 }

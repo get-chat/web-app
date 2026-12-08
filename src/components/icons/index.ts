@@ -48,6 +48,7 @@ export { default as Info } from './Info';
 export { default as KeyboardArrowDown } from './KeyboardArrowDown';
 export { default as KeyboardArrowUp } from './KeyboardArrowUp';
 export { default as KeyboardCommandKey } from './KeyboardCommandKey';
+export { default as Language } from './Language';
 export { default as Link } from './Link';
 export { default as LocationOn } from './LocationOn';
 export { default as Logout } from './Logout';

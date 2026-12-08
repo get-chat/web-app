@@ -2028,3 +2028,9 @@ msgstr "Espera a que se envíe tu último mensaje y vuelve a intentarlo."
 
 msgid "The AI agent could not take the chat back. It stays with the team."
 msgstr "El agente de IA no pudo recuperar el chat. Sigue con el equipo."
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Current language"
+msgstr "Idioma actual"
