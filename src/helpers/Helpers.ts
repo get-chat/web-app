@@ -130,8 +130,11 @@ const composerHtmlToText = (html: string) => {
 
 export const generateInitialsHelper = (name: string | undefined | null) => {
 	return (
-		name ? name.replace(/[^a-z\d\s]+/gi, '').trim()[0] : ''
-	)?.toUpperCase();
+		// Letters and digits of any script: Arabic names have initials too
+		(
+			name ? name.replace(/[^\p{L}\p{N}\s]+/gu, '').trim()[0] : ''
+		)?.toUpperCase()
+	);
 };
 
 export const generateUnixTimestamp = () => {

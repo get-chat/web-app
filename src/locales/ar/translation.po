@@ -1,0 +1,2288 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: 2023-06-27\n"
+"Report-Msgid-Bugs-To: support@get.chat\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: get.chat Team <support@get.chat>\n"
+"Language-Team: get.chat Team\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+"X-Generator: Poedit 3.3.2\n"
+
+msgid "<0>%s</0> has changed chat assignments."
+msgstr "قام <0>%s</0> بتغيير إسناد المحادثات."
+
+msgid "Chat assignments were changed."
+msgstr "تم تغيير إسناد المحادثات."
+
+msgid "assigned to user: <1>%s</1>"
+msgstr "تم الإسناد إلى المستخدم: <1>%s</1>"
+
+msgid "assigned to group: <1>%s</1>"
+msgstr "تم الإسناد إلى المجموعة: <1>%s</1>"
+
+msgid "cleared assigned user"
+msgstr "تمت إزالة المستخدم المسند"
+
+msgid "cleared assigned group"
+msgstr "تمت إزالة المجموعة المسندة"
+
+msgid "There is no phone number"
+msgstr "لا يوجد رقم هاتف"
+
+msgid "%d more phone number"
+msgid_plural "%d more phone numbers"
+msgstr[0] "لا توجد أرقام هواتف أخرى"
+msgstr[1] "رقم هاتف واحد آخر"
+msgstr[2] "رقما هاتف آخران"
+msgstr[3] "%d أرقام هواتف أخرى"
+msgstr[4] "%d رقم هاتف آخر"
+msgstr[5] "%d رقم هاتف آخر"
+
+msgid "Choose a phone number"
+msgstr "اختر رقم هاتف"
+
+msgid "New chat"
+msgstr "محادثة جديدة"
+
+msgid "Start a chat with a phone number"
+msgstr "ابدأ محادثة باستخدام رقم هاتف"
+
+msgid "Start"
+msgstr "بدء"
+
+msgid "Persons"
+msgstr "الأشخاص"
+
+msgid "Contacts"
+msgstr "جهات الاتصال"
+
+msgid "No persons or contacts found for <1>%s</1>"
+msgstr "لم يتم العثور على أشخاص أو جهات اتصال تطابق <1>%s</1>"
+
+msgid "Unsupported file type"
+msgstr "نوع الملف غير مدعوم"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Download"
+msgstr "تنزيل"
+
+msgid "Only admins and users can access to our web app."
+msgstr "يمكن للمسؤولين والمستخدمين فقط الوصول إلى تطبيق الويب."
+
+msgid "You are not logged in."
+msgstr "لم تسجل الدخول."
+
+msgid "Invalid token."
+msgstr "رمز غير صالح."
+
+msgid "Incorrect username or password."
+msgstr "اسم المستخدم أو كلمة المرور غير صحيحة."
+
+msgid "An error has occurred. Please try again later."
+msgstr "حدث خطأ. يرجى المحاولة مرة أخرى لاحقا."
+
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Log in"
+msgstr "تسجيل الدخول"
+
+msgid "Welcome"
+msgstr "مرحبا"
+
+msgid "We are validating your session, please wait."
+msgstr "جار التحقق من جلستك، يرجى الانتظار."
+
+msgid "Please log in to start"
+msgstr "يرجى تسجيل الدخول للبدء"
+
+msgid "Search for messages in this chat"
+msgstr "ابحث عن رسائل في هذه المحادثة"
+
+msgid "Search For Messages"
+msgstr "البحث عن الرسائل"
+
+msgid "This chat could not be assigned as its assignments have been changed by another user recently."
+msgstr "تعذر إسناد هذه المحادثة لأن مستخدما آخر قام بتعديل إسنادها مؤخرا."
+
+msgid "This contact has no phone number."
+msgstr "لا يوجد رقم هاتف لجهة الاتصال هذه."
+
+msgid "This chat is already assigned to another user. You can change the assignment of this chat only if the current person will unassign themselves or someone with admin access will clear the assignment."
+msgstr "هذه المحادثة مسندة بالفعل إلى مستخدم آخر. لا يمكن تغيير إسنادها إلا إذا ألغى المستخدم الحالي إسنادها عن نفسه أو أزال أحد المسؤولين الإسناد."
+
+msgid "You can assign this chat to a user or a group."
+msgstr "يمكنك إسناد هذه المحادثة إلى مستخدم أو مجموعة."
+
+msgid "Unassigned"
+msgstr "غير مسندة"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Chat tags"
+msgstr "وسوم المحادثة"
+
+msgid "You can add or remove tags for this chat."
+msgstr "يمكنك إضافة وسوم إلى هذه المحادثة أو إزالتها منها."
+
+msgid "Current tags"
+msgstr "الوسوم الحالية"
+
+msgid "Empty"
+msgstr "فارغ"
+
+msgid "Manage tags"
+msgstr "إدارة الوسوم"
+
+msgid "Tags"
+msgstr "الوسوم"
+
+msgid "You can filter chats by tags."
+msgstr "يمكنك تصفية المحادثات حسب الوسوم."
+
+msgid "Contact Details"
+msgstr "تفاصيل جهة الاتصال"
+
+msgid "Contact details"
+msgstr "تفاصيل جهة الاتصال"
+
+msgid "Never"
+msgstr "أبدا"
+
+msgid "WhatsApp Phone Number"
+msgstr "رقم هاتف واتساب"
+
+msgid "Assigned to: <1>%s</1>"
+msgstr "مسندة إلى: <1>%s</1>"
+
+msgid "Assigned group: <1>%s</1>"
+msgstr "المجموعة المسندة: <1>%s</1>"
+
+msgid "Phone number"
+msgstr "رقم الهاتف"
+
+msgid "E-mail"
+msgstr "البريد الإلكتروني"
+
+msgid "Loading: %s"
+msgstr "جار التحميل: %s"
+
+msgid "Contact us"
+msgstr "تواصل معنا"
+
+msgid "Skip"
+msgstr "تخطي"
+
+msgid "Something went wrong, this will be fixed automatically"
+msgstr "حدث خطأ ما، وسيتم إصلاحه تلقائيا"
+
+msgid "There are unsent messages in the chat. If you continue, they will be deleted. Are you sure you want to continue?"
+msgstr "توجد رسائل لم يتم إرسالها في المحادثة. إذا تابعت، فسيتم حذفها. هل أنت متأكد من أنك تريد المتابعة؟"
+
+msgid "An error has occurred."
+msgstr "حدث خطأ."
+
+msgid "Saved as quick reply successfully!"
+msgstr "تم الحفظ كرد سريع بنجاح!"
+
+msgid "Deleted quick reply successfully!"
+msgstr "تم حذف الرد السريع بنجاح!"
+
+msgid "Hey"
+msgstr "أهلا"
+
+msgid "Choose a contact to start a conversation"
+msgstr "اختر جهة اتصال لبدء محادثة"
+
+msgid "Expired"
+msgstr "منتهية"
+
+msgid "Failed to send some messages!"
+msgstr "تعذر إرسال بعض الرسائل."
+
+msgid "Assign chat"
+msgstr "إسناد المحادثة"
+
+msgid "Change tags"
+msgstr "تغيير الوسوم"
+
+msgid "Toggle assignment and tagging history"
+msgstr "إظهار سجل الإسناد والوسوم أو إخفاؤه"
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "Add a caption..."
+msgstr "أضف شرحا..."
+
+msgid "Add more"
+msgstr "إضافة المزيد"
+
+msgid "Drag and drop here"
+msgstr "اسحب الملفات وأفلتها هنا"
+
+msgid "No quick replies have been saved yet."
+msgstr "لم يتم حفظ أي ردود سريعة بعد."
+
+msgid "Send"
+msgstr "إرسال"
+
+msgid "Oops!"
+msgstr "عذرا!"
+
+msgid "Are you sure you want to delete this quick reply?"
+msgstr "هل أنت متأكد من أنك تريد حذف هذا الرد السريع؟"
+
+msgid "Yes"
+msgstr "نعم"
+
+msgid "No"
+msgstr "لا"
+
+msgid "This chat has expired. You need to answer with template messages."
+msgstr "انتهت صلاحية هذه المحادثة. يمكن الرد باستخدام رسائل القوالب فقط."
+
+msgid "Type a message"
+msgstr "اكتب رسالة"
+
+msgid "Send a message"
+msgstr "أرسل رسالة"
+
+msgid "You must grant microphone permission."
+msgstr "يرجى منح إذن الوصول إلى الميكروفون."
+
+msgid "This feature is not supported on your browser."
+msgstr "هذه الميزة غير مدعومة في متصفحك."
+
+msgid "You must open the inbox in a new tab to access this feature."
+msgstr "يرجى فتح صندوق الوارد في علامة تبويب جديدة للوصول إلى هذه الميزة."
+
+msgid "Go to inbox"
+msgstr "الانتقال إلى صندوق الوارد"
+
+msgid "Forwarded"
+msgstr "معاد توجيهها"
+
+msgid "Document"
+msgstr "مستند"
+
+msgid "Save this response"
+msgstr "حفظ هذا الرد"
+
+msgid "Your template was sent to the user successfully, however we couldn't load templates at this moment. Please check again in a while, sorry!"
+msgstr "تم إرسال القالب إلى جهة الاتصال بنجاح، لكن تعذر تحميل القوالب في الوقت الحالي. يرجى التحقق مرة أخرى بعد قليل، نعتذر عن ذلك!"
+
+msgid "Missing template"
+msgstr "القالب غير متوفر"
+
+msgid "Template message"
+msgstr "رسالة قالب"
+
+msgid "Interactive message"
+msgstr "رسالة تفاعلية"
+
+msgid "Image"
+msgstr "صورة"
+
+msgid "Video"
+msgstr "فيديو"
+
+msgid "Voice"
+msgstr "رسالة صوتية"
+
+msgid "Audio"
+msgstr "ملف صوتي"
+
+msgid "Sticker"
+msgstr "ملصق"
+
+msgid "Template"
+msgstr "قالب"
+
+msgid "Interactive"
+msgstr "تفاعلية"
+
+msgid "<0>%(username)s</0> has added tag: <6></6><7>%(tag)s</7>."
+msgstr "قام <0>%(username)s</0> بإضافة الوسم: <6></6><7>%(tag)s</7>."
+
+msgid "<0>%(username)s</0> has removed tag: <6></6><7>%(tag)s</7>."
+msgstr "قام <0>%(username)s</0> بإزالة الوسم: <6></6><7>%(tag)s</7>."
+
+msgid "A tag was added: <4></4><5>%(tag)s</5>."
+msgstr "تمت إضافة وسم: <4></4><5>%(tag)s</5>."
+
+msgid "A tag was removed: <4></4><5>%(tag)s</5>."
+msgstr "تمت إزالة وسم: <4></4><5>%(tag)s</5>."
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Send a template message"
+msgstr "إرسال رسالة قالب"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Selected %(contacts_count)d contact(s) and %(tags_count)d tag(s)."
+msgstr "تم تحديد جهات الاتصال: %(contacts_count)d، والوسوم: %(tags_count)d."
+
+msgid "Started at <1></1>"
+msgstr "وقت البدء: <1></1>"
+
+msgid "Automotive"
+msgstr "السيارات"
+
+msgid "Beauty, Spa and Salon"
+msgstr "التجميل والسبا والصالونات"
+
+msgid "Clothing and Apparel"
+msgstr "الملابس والأزياء"
+
+msgid "Education"
+msgstr "التعليم"
+
+msgid "Entertainment"
+msgstr "الترفيه"
+
+msgid "Event Planning and Service"
+msgstr "تنظيم الفعاليات وخدماتها"
+
+msgid "Finance and Banking"
+msgstr "المالية والخدمات المصرفية"
+
+msgid "Food and Grocery"
+msgstr "الأغذية والبقالة"
+
+msgid "Public Service"
+msgstr "الخدمات العامة"
+
+msgid "Hotel and Lodging"
+msgstr "الفنادق والإقامة"
+
+msgid "Medical and Health"
+msgstr "الطب والصحة"
+
+msgid "Non-profit"
+msgstr "المنظمات غير الربحية"
+
+msgid "Professional Services"
+msgstr "الخدمات المهنية"
+
+msgid "Shopping and Retail"
+msgstr "التسوق والبيع بالتجزئة"
+
+msgid "Travel and Transportation"
+msgstr "السفر والنقل"
+
+msgid "Restaurant"
+msgstr "المطاعم"
+
+msgid "Other"
+msgstr "أخرى"
+
+msgid "Personal Profile"
+msgstr "الملف الشخصي"
+
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+msgid "Business Profile"
+msgstr "الملف التجاري"
+
+msgid "Loading"
+msgstr "جار التحميل"
+
+msgid "About"
+msgstr "نبذة"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "None"
+msgstr "لا شيء"
+
+msgid "Vertical"
+msgstr "القطاع"
+
+msgid "You must fill all fields!"
+msgstr "يرجى ملء جميع الحقول."
+
+msgid "Passwords must match!"
+msgstr "يجب أن تتطابق كلمتا المرور."
+
+msgid "Changed password successfully"
+msgstr "تم تغيير كلمة المرور بنجاح"
+
+msgid "Current password"
+msgstr "كلمة المرور الحالية"
+
+msgid "New password"
+msgstr "كلمة المرور الجديدة"
+
+msgid "New password (repeat)"
+msgstr "كلمة المرور الجديدة (تأكيد)"
+
+msgid "Error"
+msgstr "خطأ"
+
+msgid "Success"
+msgstr "تم بنجاح"
+
+msgid "Change"
+msgstr "تغيير"
+
+msgid "Click to retry."
+msgstr "انقر لإعادة المحاولة."
+
+msgid "Last attempt at: <1></1>"
+msgstr "آخر محاولة: <1></1>"
+
+msgid "New messages"
+msgstr "رسائل جديدة"
+
+msgid "You have new messages!"
+msgstr "لديك رسائل جديدة!"
+
+msgid "Showing only: <1></1> <3>%(tag)s</3> (%(count)d chat)"
+msgid_plural "Showing only: <1></1> <3>%(tag)s</3> (%(count)d chats)"
+msgstr[0] "عرض فقط: <1></1> <3>%(tag)s</3> (لا توجد محادثات)"
+msgstr[1] "عرض فقط: <1></1> <3>%(tag)s</3> (محادثة واحدة)"
+msgstr[2] "عرض فقط: <1></1> <3>%(tag)s</3> (محادثتان)"
+msgstr[3] "عرض فقط: <1></1> <3>%(tag)s</3> (%(count)d محادثات)"
+msgstr[4] "عرض فقط: <1></1> <3>%(tag)s</3> (%(count)d محادثة)"
+msgstr[5] "عرض فقط: <1></1> <3>%(tag)s</3> (%(count)d محادثة)"
+
+msgid "Click to clear filter"
+msgstr "انقر لمسح عامل التصفية"
+
+msgid "All"
+msgstr "الكل"
+
+msgid "Me"
+msgstr "أنا"
+
+msgid "Group"
+msgstr "المجموعة"
+
+msgid "Messages"
+msgstr "الرسائل"
+
+msgid "Refresh"
+msgstr "تحديث"
+
+msgid "Refresh contacts"
+msgstr "تحديث جهات الاتصال"
+
+msgid "Admin panel"
+msgstr "لوحة الإدارة"
+
+msgid "Settings (App Only)"
+msgstr "الإعدادات (للتطبيق فقط)"
+
+msgid "Logout"
+msgstr "تسجيل الخروج"
+
+msgid "%d new messages"
+msgstr "رسائل جديدة: %d"
+
+msgid "%s left"
+msgstr "يتبقى %s"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Uploading a media file. Please wait..."
+msgstr "جار رفع ملف الوسائط. يرجى الانتظار..."
+
+msgid "Recipient: <1>%s</1>"
+msgstr "المستلم: <1>%s</1>"
+
+msgid "Message: <1>%s</1>"
+msgstr "الرسالة: <1>%s</1>"
+
+msgid "Notifications"
+msgstr "الإشعارات"
+
+msgid "You have no notifications"
+msgstr "ليست لديك إشعارات"
+
+msgid "Options"
+msgstr "الخيارات"
+
+msgid "Location"
+msgstr "الموقع"
+
+msgid "Location: <1>%s</1>"
+msgstr "الموقع: <1>%s</1>"
+
+msgid "<0>Product retailer ID</0>: %s"
+msgstr "<0>معرف المنتج لدى البائع</0>: %s"
+
+msgid "<0>Catalog ID</0>: %s"
+msgstr "<0>معرف الكتالوج</0>: %s"
+
+msgid "<0>Quantity</0>: %d"
+msgstr "<0>الكمية</0>: %d"
+
+msgid "<0>Price</0>: %s %s"
+msgstr "<0>السعر</0>: %s %s"
+
+msgid "Copied!"
+msgstr "تم النسخ!"
+
+msgid "Missing parameters"
+msgstr "معلمات ناقصة"
+
+msgid "You need to fill the parameters!"
+msgstr "يرجى ملء المعلمات."
+
+msgid "Enter a link to file"
+msgstr "أدخل رابط الملف"
+
+msgid "Link to file"
+msgstr "رابط الملف"
+
+msgid "Upload a file"
+msgstr "رفع ملف"
+
+msgid "Enter a link to file instead"
+msgstr "أدخل رابط الملف بدلا من ذلك"
+
+msgid "Upload a file instead"
+msgstr "ارفع ملفا بدلا من ذلك"
+
+msgid "Type: %s"
+msgstr "النوع: %s"
+
+msgid "Retry"
+msgstr "إعادة المحاولة"
+
+msgid "We are loading initial resources, please wait..."
+msgstr "جار تحميل الموارد الأولية، يرجى الانتظار..."
+
+msgid "Upload CSV"
+msgstr "رفع ملف CSV"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "Please select up to %s direct recipients."
+msgstr "يرجى اختيار %s من المستلمين المباشرين كحد أقصى."
+
+msgid "Please select tags that target up to %s recipients in total."
+msgstr "يرجى اختيار وسوم تستهدف %s من المستلمين كحد أقصى إجمالا."
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Search for contacts"
+msgstr "البحث عن جهات اتصال"
+
+msgid "Message via ad"
+msgstr "رسالة عبر إعلان"
+
+msgid "Message via post"
+msgstr "رسالة عبر منشور"
+
+msgid "The language pack for this template is not installed on the server yet, try sending this message later"
+msgstr "حزمة اللغة الخاصة بهذا القالب غير مثبتة على الخادم بعد، حاول إرسال هذه الرسالة لاحقا"
+
+msgid "You can assign this chat to yourself and unassign from yourself."
+msgstr "يمكنك إسناد هذه المحادثة إلى نفسك وإلغاء إسنادها عنك."
+
+msgid "You can assign this chat to a group."
+msgstr "يمكنك إسناد هذه المحادثة إلى مجموعة."
+
+msgid "This chat is already assigned to a group. You can change the assignment of this chat only if someone with admin access will clear the assignment."
+msgstr "هذه المحادثة مسندة بالفعل إلى مجموعة. لا يمكن تغيير إسنادها إلا إذا أزال أحد المسؤولين الإسناد."
+
+msgid "Click here to refresh"
+msgstr "انقر هنا للتحديث"
+
+msgid "Templates are refreshed successfully."
+msgstr "تم تحديث القوالب بنجاح."
+
+msgid "Template messages couldn't be loaded."
+msgstr "تعذر تحميل رسائل القوالب."
+
+msgid "No templates have been registered yet."
+msgstr "لم يتم تسجيل أي قوالب بعد."
+
+msgid "Refreshing..."
+msgstr "جار التحديث..."
+
+msgid "Too many attempts to refresh templates! Please try again in a while."
+msgstr "تم إجراء محاولات كثيرة لتحديث القوالب. يرجى المحاولة مرة أخرى بعد قليل."
+
+msgid "Failed to load templates. Please try again in a while."
+msgstr "تعذر تحميل القوالب. يرجى المحاولة مرة أخرى بعد قليل."
+
+msgid "Failed to issue a template refresh request. Please try again in a while."
+msgstr "تعذر إرسال طلب تحديث القوالب. يرجى المحاولة مرة أخرى بعد قليل."
+
+msgid "Please enter a valid username and password!"
+msgstr "يرجى إدخال اسم مستخدم وكلمة مرور صالحين."
+
+msgid "Please choose a supported image type (png, jpg)"
+msgstr "يرجى اختيار نوع صورة مدعوم (png, jpg)"
+
+msgid "Please choose a supported video type (mp4, 3gp)"
+msgstr "يرجى اختيار نوع فيديو مدعوم (mp4, 3gp)"
+
+msgid "Please choose a supported file type (png, jpg, mp4, 3gp)"
+msgstr "يرجى اختيار نوع ملف مدعوم (png, jpg, mp4, 3gp)"
+
+msgid "Click to record your message"
+msgstr "انقر لتسجيل رسالتك"
+
+msgid "Documents"
+msgstr "المستندات"
+
+msgid "Attachment"
+msgstr "مرفق"
+
+msgid "More"
+msgstr "المزيد"
+
+msgid "Emoji"
+msgstr "الرموز التعبيرية"
+
+msgid "You can only send voice messages to users who wrote to you in last 24h."
+msgstr "يمكن إرسال الرسائل الصوتية فقط إلى جهات الاتصال التي راسلتك خلال آخر 24 ساعة."
+
+msgid "You don't have any chats yet."
+msgstr "ليست لديك أي محادثات بعد."
+
+msgid "Images & Videos"
+msgstr "الصور ومقاطع الفيديو"
+
+msgid "Not seeing your new templates?"
+msgstr "ألا تظهر قوالبك الجديدة؟"
+
+msgid "Chats"
+msgstr "المحادثات"
+
+msgid "To be able to share contacts, you need to use one of our Contact Providers. <1>Click here</1> to go to our integrations page."
+msgstr "لمشاركة جهات الاتصال، يلزم استخدام أحد مزودي جهات الاتصال لدينا. <1>انقر هنا</1> للانتقال إلى صفحة عمليات التكامل."
+
+msgid "Send contacts"
+msgstr "إرسال جهات الاتصال"
+
+msgid "No results found."
+msgstr "لم يتم العثور على نتائج."
+
+msgid "Search quick actions"
+msgstr "البحث في الإجراءات السريعة"
+
+msgid "This chat will expire in %s"
+msgstr "ستنتهي صلاحية هذه المحادثة خلال %s"
+
+msgid "Templates"
+msgstr "القوالب"
+
+msgid "Filter chats by tag"
+msgstr "تصفية المحادثات حسب الوسم"
+
+msgid "Change inbox URL"
+msgstr "تغيير رابط صندوق الوارد"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Delete profile photo"
+msgstr "حذف صورة الملف الشخصي"
+
+msgid "Start a chat"
+msgstr "بدء محادثة"
+
+msgid "Camera"
+msgstr "الكاميرا"
+
+msgid "Gallery"
+msgstr "المعرض"
+
+msgid "ContactView"
+msgstr "عرض جهة الاتصال"
+
+msgid "Preparing"
+msgstr "جار التحضير"
+
+msgid "Recording"
+msgstr "جار التسجيل"
+
+msgid "Toggle event history"
+msgstr "إظهار سجل الأحداث أو إخفاؤه"
+
+msgid "Quick Replies"
+msgstr "الردود السريعة"
+
+msgid "Expired (commands only)"
+msgstr "منتهية (الأوامر فقط)"
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Change your inbox URL"
+msgstr "تغيير رابط صندوق الوارد"
+
+msgid "Please enter your get.chat inbox link (URL)"
+msgstr "يرجى إدخال رابط صندوق الوارد في get.chat (URL)"
+
+msgid "Complete the link automatically"
+msgstr "إكمال الرابط تلقائيا"
+
+msgid "You don't have an inbox yet?"
+msgstr "ليس لديك صندوق وارد بعد؟"
+
+msgid "Continue"
+msgstr "متابعة"
+
+msgid "Please enter a valid URL."
+msgstr "يرجى إدخال رابط URL صالح."
+
+msgid "Please enter a valid inbox link"
+msgstr "يرجى إدخال رابط صندوق وارد صالح"
+
+msgid "Successful! Your inbox link works!"
+msgstr "تم بنجاح! رابط صندوق الوارد يعمل!"
+
+msgid "Chat"
+msgstr "المحادثة"
+
+msgid "Developer Options"
+msgstr "خيارات المطور"
+
+msgid "Available tags"
+msgstr "الوسوم المتاحة"
+
+msgid "Notification sounds"
+msgstr "أصوات الإشعارات"
+
+msgid "Assign this chat"
+msgstr "إسناد هذه المحادثة"
+
+msgid "Search for a message"
+msgstr "البحث عن رسالة"
+
+msgid "Send this template"
+msgstr "إرسال هذا القالب"
+
+msgid "Send a quick reply"
+msgstr "إرسال رد سريع"
+
+msgid "Send this quick reply"
+msgstr "إرسال هذا الرد السريع"
+
+msgid "Users"
+msgstr "المستخدمون"
+
+msgid "Groups"
+msgstr "المجموعات"
+
+msgid "%dh"
+msgstr "%d س"
+
+msgid "%dm"
+msgstr "%d د"
+
+msgid "Search, filter by tags, time, etc."
+msgstr "البحث والتصفية حسب الوسوم والوقت وغيرها"
+
+msgid "Assigned to me"
+msgstr "المسندة إلي"
+
+msgid "Assigned group"
+msgstr "المجموعة المسندة"
+
+msgid "Tag"
+msgstr "الوسم"
+
+msgid "Time"
+msgstr "الوقت"
+
+msgid "Done"
+msgstr "تم"
+
+msgid "Today"
+msgstr "اليوم"
+
+msgid "Yesterday"
+msgstr "أمس"
+
+msgid "This week"
+msgstr "هذا الأسبوع"
+
+msgid "Last week"
+msgstr "الأسبوع الماضي"
+
+msgid "This month"
+msgstr "هذا الشهر"
+
+msgid "Last month"
+msgstr "الشهر الماضي"
+
+msgid "Last Saturday"
+msgstr "السبت الماضي"
+
+msgid "Last Sunday"
+msgstr "الأحد الماضي"
+
+msgid "User"
+msgstr "المستخدم"
+
+msgid "Quick Actions"
+msgstr "الإجراءات السريعة"
+
+msgid "Start week on"
+msgstr "بداية الأسبوع"
+
+msgid "Saturday"
+msgstr "السبت"
+
+msgid "Sunday"
+msgstr "الأحد"
+
+msgid "Monday"
+msgstr "الاثنين"
+
+msgid "%d chat found"
+msgid_plural "%d chats found"
+msgstr[0] "لم يتم العثور على محادثات"
+msgstr[1] "تم العثور على محادثة واحدة"
+msgstr[2] "تم العثور على محادثتين"
+msgstr[3] "تم العثور على %d محادثات"
+msgstr[4] "تم العثور على %d محادثة"
+msgstr[5] "تم العثور على %d محادثة"
+
+msgid "Loading chats"
+msgstr "جار تحميل المحادثات"
+
+msgid "Unknown"
+msgstr "غير معروف"
+
+msgid "Close view"
+msgstr "إغلاق العرض"
+
+msgid "Click here for more information."
+msgstr "انقر هنا لمزيد من المعلومات."
+
+msgid "(Code: %d)"
+msgstr "(الرمز: %d)"
+
+msgid "Waiting to be sent"
+msgstr "في انتظار الإرسال"
+
+msgid "Your current inbox"
+msgstr "صندوق الوارد الحالي"
+
+msgid "Select an inbox"
+msgstr "اختر صندوق وارد"
+
+msgid "Failed to log in"
+msgstr "تعذر تسجيل الدخول"
+
+msgid "Log in with password instead"
+msgstr "تسجيل الدخول بكلمة المرور بدلا من ذلك"
+
+msgid "Message Information"
+msgstr "معلومات الرسالة"
+
+msgid "Sent at"
+msgstr "وقت الإرسال"
+
+msgid "Delivered at"
+msgstr "وقت التسليم"
+
+msgid "Read at"
+msgstr "وقت القراءة"
+
+msgid "There are some problems sending your message:"
+msgstr "حدثت بعض المشكلات أثناء إرسال رسالتك:"
+
+msgid "There were some problems sending your message, but your message was sent successfully after problems have resolved."
+msgstr "حدثت بعض المشكلات أثناء إرسال رسالتك، لكن تم إرسالها بنجاح بعد حل المشكلات."
+
+msgid "Save as quick reply"
+msgstr "حفظ كرد سريع"
+
+msgid "Register new template"
+msgstr "تسجيل قالب جديد"
+
+msgid "Export Chats"
+msgstr "تصدير المحادثات"
+
+msgid "Export chats"
+msgstr "تصدير المحادثات"
+
+msgid "Export by date"
+msgstr "تصدير حسب التاريخ"
+
+msgid "Export"
+msgstr "تصدير"
+
+msgid "You reacted with: %s"
+msgstr "تفاعلت باستخدام: %s"
+
+msgid "Reacted with: %s"
+msgstr "تفاعل باستخدام: %s"
+
+msgid "You deleted a reaction."
+msgstr "لقد حذفت تفاعلك."
+
+msgid "Deleted a reaction."
+msgstr "تم حذف تفاعل."
+
+msgid "Reactions"
+msgstr "التفاعلات"
+
+msgid "Send an interactive message"
+msgstr "إرسال رسالة تفاعلية"
+
+msgid "Send location request message"
+msgstr "إرسال رسالة طلب الموقع"
+
+msgid "Location request message is a free-form message displaying only a <strong>body text</strong> and a <strong>send location button</strong>. When a WhatsApp user taps the button, a location sharing screen appears. The user can share their location from the sharing screen."
+msgstr "رسالة طلب الموقع هي رسالة حرة تعرض <strong>نص الرسالة</strong> و<strong>زر إرسال الموقع</strong> فقط. عندما ينقر مستخدم واتساب على الزر، تظهر شاشة مشاركة الموقع، ويمكنه مشاركة موقعه منها."
+
+msgid "Enter your message here"
+msgstr "أدخل رسالتك هنا"
+
+msgid "Send address message"
+msgstr "إرسال رسالة العنوان"
+
+msgid "Address messages give your users a simpler way to share the shipping address with your business."
+msgstr "توفر رسائل العنوان لعملائك طريقة أسهل لمشاركة عنوان الشحن مع نشاطك التجاري."
+
+msgid "Send call-to-action URL button message"
+msgstr "إرسال رسالة بزر URL للحث على اتخاذ إجراء"
+
+msgid "Your customers may be hesitant to tap raw URLs containing lengthy or obscure strings in text messages. In these situations, you may wish to send an interactive call-to-action (CTA) URL button message."
+msgstr "قد يتردد عملاؤك في النقر على الروابط الطويلة أو الغامضة في الرسائل النصية. في هذه الحالات، يمكنك إرسال رسالة تفاعلية بزر URL للحث على اتخاذ إجراء (CTA)."
+
+msgid "Send flow message"
+msgstr "إرسال رسالة Flow"
+
+msgid "You can use Flows to generate leads, recommend products, get new sales leads, or anything else where structured communication is more natural or comfortable for your customers."
+msgstr "يمكنك استخدام Flows لجذب العملاء المحتملين، أو التوصية بالمنتجات، أو الحصول على فرص بيع جديدة، أو أي استخدام آخر يكون فيه التواصل المنظم أسهل وأكثر راحة لعملائك."
+
+msgid "Message via referral"
+msgstr "رسالة عبر إحالة"
+
+msgid "Send catalog message"
+msgstr "إرسال رسالة الكتالوج"
+
+msgid "Catalog messages are messages that allow you to showcase your product catalog entirely within WhatsApp."
+msgstr "تتيح لك رسائل الكتالوج عرض كتالوج منتجاتك بالكامل داخل واتساب."
+
+msgid "View catalog"
+msgstr "عرض الكتالوج"
+
+msgid "This field is required!"
+msgstr "هذا الحقل مطلوب."
+
+msgid "This image isn't available anymore."
+msgstr "هذه الصورة لم تعد متاحة."
+
+msgid "Go to 360Dialog Status Page"
+msgstr "الانتقال إلى صفحة حالة 360Dialog"
+
+msgid "Connection error"
+msgstr "خطأ في الاتصال"
+
+msgid "No Internet connection. The inbox will refresh after the Internet is back."
+msgstr "لا يوجد اتصال بالإنترنت. سيتم تحديث صندوق الوارد عند عودة الاتصال."
+
+msgid "Connection lost. You may not receive new messages in real time."
+msgstr "انقطع الاتصال. قد لا تتلقى الرسائل الجديدة في الوقت الفعلي."
+
+msgid "If the issue persists, you can try refreshing the page manually."
+msgstr "إذا استمرت المشكلة، يمكنك محاولة تحديث الصفحة يدويا."
+
+msgid "Scan this code to start a WhatsApp chat with this number."
+msgstr "امسح هذا الرمز لبدء محادثة واتساب مع هذا الرقم."
+
+msgid "Search quick replies"
+msgstr "البحث في الردود السريعة"
+
+msgid "No quick reply found."
+msgstr "لم يتم العثور على أي رد سريع."
+
+msgid "Availability"
+msgstr "التوفر"
+
+msgid "While you are active, new chats can be assigned to you automatically."
+msgstr "عندما تكون نشطا، يمكن إسناد المحادثات الجديدة إليك تلقائيا."
+
+msgid "When you become inactive, your chats may be unassigned or passed to an active teammate, depending on your inbox settings."
+msgstr "عندما تصبح غير نشط، قد يتم إلغاء إسناد محادثاتك أو نقلها إلى زميل نشط، حسب إعدادات صندوق الوارد."
+
+msgid "You are set as active when you log in and as inactive when you log out. Admins can also change your status."
+msgstr "يتم تعيين حالتك على نشط عند تسجيل الدخول وعلى غير نشط عند تسجيل الخروج. ويمكن للمسؤولين أيضا تغيير حالتك."
+
+msgid "You are active now."
+msgstr "أنت نشط الآن."
+
+msgid "You are inactive now."
+msgstr "أنت غير نشط الآن."
+
+msgid "Click to toggle your status."
+msgstr "انقر لتبديل حالتك."
+
+msgid "New assignment"
+msgstr "إسناد جديد"
+
+msgid "A new chat has been assigned to you!"
+msgstr "تم إسناد محادثة جديدة إليك!"
+
+msgid "A new chat has been assigned to you: %s"
+msgstr "تم إسناد محادثة جديدة إليك: %s"
+
+msgid "Display"
+msgstr "عرض"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgid "As an admin, you can change active status of users."
+msgstr "بصفتك مسؤولا، يمكنك تغيير حالة نشاط المستخدمين."
+
+msgid "Resolved"
+msgstr "محلولة"
+
+msgid "Mark as resolved"
+msgstr "تحديد كمحلولة"
+
+msgid "Mark as unresolved"
+msgstr "تحديد كغير محلولة"
+
+msgid "Create new user"
+msgstr "إنشاء مستخدم جديد"
+
+msgid "User created"
+msgstr "تم إنشاء المستخدم"
+
+msgid "First name"
+msgstr "الاسم الأول"
+
+msgid "Last name"
+msgstr "اسم العائلة"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "Admin"
+msgstr "مسؤول"
+
+msgid "App integration"
+msgstr "تكامل التطبيقات"
+
+msgid "Password (repeat)"
+msgstr "كلمة المرور (تأكيد)"
+
+msgid "Only letters and numbers are allowed."
+msgstr "يسمح بالأحرف والأرقام فقط."
+
+msgid "Username is required."
+msgstr "اسم المستخدم مطلوب."
+
+msgid "Password must be at least 8 characters long."
+msgstr "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل."
+
+msgid "Passwords must match."
+msgstr "يجب أن تتطابق كلمتا المرور."
+
+msgid "Optional. Leave it empty if the user will sign in with 360dialog."
+msgstr "اختياري. اتركه فارغا إذا كان المستخدم سيسجل الدخول عبر 360dialog."
+
+msgid "Can use the inbox, except for actions marked as admin only."
+msgstr "يمكنه استخدام صندوق الوارد، باستثناء الإجراءات المخصصة للمسؤولين فقط."
+
+msgid "Full access to the inbox, including the admin panel."
+msgstr "وصول كامل إلى صندوق الوارد، بما في ذلك لوحة الإدارة."
+
+msgid "API access for chatbots and integrations, without inbox access."
+msgstr "وصول عبر API لروبوتات الدردشة وعمليات التكامل، دون الوصول إلى صندوق الوارد."
+
+msgid "Activation link"
+msgstr "رابط التفعيل"
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid "This link is shown only once. Opening it activates the user and returns the API token, which cannot be retrieved with this link again."
+msgstr "يظهر هذا الرابط مرة واحدة فقط. يؤدي فتحه إلى تفعيل المستخدم وإرجاع رمز API، الذي لا يمكن استرداده بهذا الرابط مرة أخرى."
+
+msgid "This link is shown only once. The account is ready to be used after the link is opened."
+msgstr "يظهر هذا الرابط مرة واحدة فقط. يصبح الحساب جاهزا للاستخدام بعد فتح الرابط."
+
+msgid "The user was created, but the password could not be set."
+msgstr "تم إنشاء المستخدم، لكن تعذر تعيين كلمة المرور."
+
+msgid "Create"
+msgstr "إنشاء"
+
+msgid "The user <1>%s</1> has been created."
+msgstr "تم إنشاء المستخدم <1>%s</1>."
+
+msgid "Add button"
+msgstr "إضافة زر"
+
+msgid "Add card"
+msgstr "إضافة بطاقة"
+
+msgid "Add option"
+msgstr "إضافة خيار"
+
+msgid "Add section"
+msgstr "إضافة قسم"
+
+msgid "Address (optional)"
+msgstr "العنوان (اختياري)"
+
+msgid "Available"
+msgstr "المتاحة"
+
+msgid "Button URL"
+msgstr "رابط URL للزر"
+
+msgid "Button text"
+msgstr "نص الزر"
+
+msgid "Card %s"
+msgstr "البطاقة %s"
+
+msgid "Card body"
+msgstr "نص البطاقة"
+
+msgid "Code"
+msgstr "الرمز"
+
+msgid "Continue as"
+msgstr "المتابعة باسم"
+
+msgid "Create new tag"
+msgstr "إنشاء وسم جديد"
+
+msgid "Create tag"
+msgstr "إنشاء وسم"
+
+msgid "Description:"
+msgstr "الوصف:"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Enter a valid phone number"
+msgstr "أدخل رقم هاتف صالحا"
+
+msgid "Flow token:"
+msgstr "رمز Flow:"
+
+msgid "Geolocation is not supported by your browser."
+msgstr "متصفحك لا يدعم تحديد الموقع الجغرافي."
+
+msgid "Interactive Messages"
+msgstr "الرسائل التفاعلية"
+
+msgid "Invalid parameters"
+msgstr "معلمات غير صالحة"
+
+msgid "Loading template messages..."
+msgstr "جار تحميل رسائل القوالب..."
+
+msgid "Location name (optional)"
+msgstr "اسم الموقع (اختياري)"
+
+msgid "Location permission was denied. Please allow location access for this site in your browser settings."
+msgstr "تم رفض إذن تحديد الموقع. يرجى السماح لهذا الموقع الإلكتروني بالوصول إلى موقعك من إعدادات المتصفح."
+
+msgid "Login with 360dialog"
+msgstr "تسجيل الدخول عبر 360dialog"
+
+msgid "Media is required"
+msgstr "الوسائط مطلوبة"
+
+msgid "Name:"
+msgstr "الاسم:"
+
+msgid "No results"
+msgstr "لا توجد نتائج"
+
+msgid "Open"
+msgstr "فتح"
+
+msgid "Open in WhatsApp"
+msgstr "فتح في واتساب"
+
+msgid "Option description"
+msgstr "وصف الخيار"
+
+msgid "Option title"
+msgstr "عنوان الخيار"
+
+msgid "Order number:"
+msgstr "رقم الطلب:"
+
+msgid "Parameters cannot have new-line/tab characters or more than 3 consecutive spaces!"
+msgstr "لا يمكن أن تحتوي المعلمات على أسطر جديدة أو علامات جدولة أو أكثر من 3 مسافات متتالية."
+
+msgid "Pick up where you left off"
+msgstr "تابع من حيث توقفت"
+
+msgid "Please try refreshing the page. If the problem persists, clearing your browser cache may help."
+msgstr "يرجى محاولة تحديث الصفحة. إذا استمرت المشكلة، فقد يساعد مسح ذاكرة التخزين المؤقت للمتصفح."
+
+msgid "Provide address"
+msgstr "تقديم العنوان"
+
+msgid "Remove button"
+msgstr "إزالة الزر"
+
+msgid "Remove card"
+msgstr "إزالة البطاقة"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Remove filter"
+msgstr "إزالة عامل التصفية"
+
+msgid "Remove option"
+msgstr "إزالة الخيار"
+
+msgid "Remove section"
+msgstr "إزالة القسم"
+
+msgid "Retrieving your location took too long. Please try again."
+msgstr "استغرق تحديد موقعك وقتا طويلا. يرجى المحاولة مرة أخرى."
+
+msgid "Search country"
+msgstr "البحث عن دولة"
+
+msgid "Section title"
+msgstr "عنوان القسم"
+
+msgid "Selected"
+msgstr "المحددة"
+
+msgid "Send location"
+msgstr "إرسال الموقع"
+
+msgid "Sending..."
+msgstr "جار الإرسال..."
+
+msgid "Share"
+msgstr "مشاركة"
+
+msgid "Tag name"
+msgstr "اسم الوسم"
+
+msgid "The map could not be loaded. Please try again later."
+msgstr "تعذر تحميل الخريطة. يرجى المحاولة مرة أخرى لاحقا."
+
+msgid "This chat has failed messages!"
+msgstr "تحتوي هذه المحادثة على رسائل فشل إرسالها."
+
+msgid "This file type is not supported, however you can still download it."
+msgstr "نوع الملف هذا غير مدعوم، لكن لا يزال بإمكانك تنزيله."
+
+msgid "Topic radio:"
+msgstr "خيار الموضوع:"
+
+msgid "Unable to retrieve your location."
+msgstr "تعذر تحديد موقعك."
+
+msgid "Unread"
+msgstr "غير مقروءة"
+
+msgid "Unsupported message"
+msgstr "رسالة غير مدعومة"
+
+msgid "Uploaded successfully"
+msgstr "تم الرفع بنجاح"
+
+msgid "Use my current location"
+msgstr "استخدام موقعي الحالي"
+
+msgid "Your location could not be determined. Please make sure Location Services are enabled for your browser in your system settings."
+msgstr "تعذر تحديد موقعك. يرجى التأكد من تفعيل خدمات الموقع لمتصفحك في إعدادات النظام."
+
+msgid "or"
+msgstr "أو"
+
+msgid "or log in with another account"
+msgstr "أو سجل الدخول بحساب آخر"
+
+msgid "Current User"
+msgstr "المستخدم الحالي"
+
+msgid "via WhatsApp Business App"
+msgstr "عبر تطبيق واتساب للأعمال"
+
+msgid "via API"
+msgstr "عبر API"
+
+msgid "Header"
+msgstr "رأس الرسالة"
+
+msgid "Body"
+msgstr "نص الرسالة"
+
+msgid "Footer"
+msgstr "تذييل الرسالة"
+
+msgid "Action URL"
+msgstr "رابط URL للإجراء"
+
+msgid "Action Display Text"
+msgstr "النص المعروض للإجراء"
+
+msgid "Country ISO Code"
+msgstr "رمز ISO للدولة"
+
+msgid "Flow Token"
+msgstr "رمز Flow"
+
+msgid "Flow ID"
+msgstr "معرف Flow"
+
+msgid "Flow CTA"
+msgstr "نص زر Flow (CTA)"
+
+msgid "Flow Action"
+msgstr "إجراء Flow"
+
+msgid "Flow Action Screen"
+msgstr "شاشة إجراء Flow"
+
+msgid "Call-to-action button text"
+msgstr "نص زر الحث على اتخاذ إجراء"
+
+msgid "Thumbnail Product Retailer ID"
+msgstr "معرف المنتج لدى البائع للصورة المصغرة"
+
+msgid "Send reply buttons message"
+msgstr "إرسال رسالة بأزرار الرد"
+
+msgid "Send list message"
+msgstr "إرسال رسالة قائمة"
+
+msgid "Send media carousel message"
+msgstr "إرسال رسالة بعرض دوار للوسائط"
+
+msgid "Reply buttons messages offer up to <strong>3 buttons</strong> as quick answer options. They are a quicker way for your customers to make a selection, and the tapped button is sent back to you as a reply."
+msgstr "توفر رسائل أزرار الرد ما يصل إلى <strong>3 أزرار</strong> كخيارات للرد السريع. وهي طريقة أسرع لعملائك لتحديد اختيارهم، ويتم إرسال الزر الذي ينقرون عليه إليك كرد."
+
+msgid "List messages offer your customers a choice of up to <strong>10 options</strong>, organized in one or more sections. The options are revealed when the customer taps the <strong>button</strong> and the selected option is sent back to you as a reply."
+msgstr "تتيح رسائل القائمة لعملائك الاختيار من بين <strong>10 خيارات</strong> كحد أقصى، مقسمة إلى قسم واحد أو أكثر. تظهر الخيارات عندما ينقر العميل على <strong>الزر</strong>، ويتم إرسال الخيار المحدد إليك كرد."
+
+msgid "Media carousel messages display a set of <strong>2 to 10</strong> horizontally scrollable cards. Each card shows an <strong>image or video</strong>, an optional body text and a <strong>URL button</strong>."
+msgstr "تعرض رسائل العرض الدوار للوسائط مجموعة من <strong>2 إلى 10</strong> بطاقات قابلة للتمرير أفقيا. تعرض كل بطاقة <strong>صورة أو فيديو</strong>، ونصا اختياريا، و<strong>زر URL</strong>."
+
+msgid "Cards with quick-reply buttons are currently only supported when sent via the API."
+msgstr "البطاقات التي تحتوي على أزرار رد سريع مدعومة حاليا فقط عند إرسالها عبر API."
+
+msgid "To send WhatsApp Flows with additional parameters, please use the API."
+msgstr "لإرسال رسائل Flow في واتساب مع معلمات إضافية، يرجى استخدام API."
+
+msgid "Currently, address messages are only available for businesses based in India and their India customers. <a href=\"https://developers.facebook.com/docs/whatsapp/cloud-api/messages/address-messages\" target=\"_blank\">Click here</a> to read more information."
+msgstr "حاليا، تتوفر رسائل العنوان فقط للأنشطة التجارية الموجودة في الهند وعملائها في الهند. <a href=\"https://developers.facebook.com/docs/whatsapp/cloud-api/messages/address-messages\" target=\"_blank\">انقر هنا</a> لقراءة المزيد من المعلومات."
+
+msgid "<a href=\"https://business.facebook.com/latest/whatsapp_manager\" target=\"_blank\">Go to WhatsApp Manager</a> > Flows section to copy your Flow ID"
+msgstr "<a href=\"https://business.facebook.com/latest/whatsapp_manager\" target=\"_blank\">انتقل إلى WhatsApp Manager</a> > قسم Flows لنسخ معرف Flow"
+
+msgid "<a href=\"https://business.facebook.com/latest/whatsapp_manager\" target=\"_blank\">Go to WhatsApp Manager</a> > Flows section and open your Flow details page to list all screens available"
+msgstr "<a href=\"https://business.facebook.com/latest/whatsapp_manager\" target=\"_blank\">انتقل إلى WhatsApp Manager</a> > قسم Flows، ثم افتح صفحة تفاصيل Flow لعرض جميع الشاشات المتاحة"
+
+msgid "Alcohol"
+msgstr "الكحول"
+
+msgid "Online Gambling"
+msgstr "المقامرة عبر الإنترنت"
+
+msgid "Physical Gambling"
+msgstr "المقامرة في أماكن فعلية"
+
+msgid "OTC Drugs"
+msgstr "الأدوية المتاحة دون وصفة طبية"
+
+msgid "Matrimony Service"
+msgstr "خدمات الزواج"
+
+msgid "Upload image"
+msgstr "رفع صورة"
+
+msgid "Upload video"
+msgstr "رفع فيديو"
+
+msgid "Upload document"
+msgstr "رفع مستند"
+
+msgid "Upload another image"
+msgstr "رفع صورة أخرى"
+
+msgid "Upload another video"
+msgstr "رفع فيديو آخر"
+
+msgid "Upload another document"
+msgstr "رفع مستند آخر"
+
+msgid "Upload another file"
+msgstr "رفع ملف آخر"
+
+msgid "Users could not be loaded."
+msgstr "تعذر تحميل المستخدمين."
+
+msgid "Your account has been activated. Please log in to continue."
+msgstr "تم تفعيل حسابك. يرجى تسجيل الدخول للمتابعة."
+
+msgid "Activation e-mail sent to <1>%s</1>."
+msgstr "تم إرسال رسالة التفعيل عبر البريد الإلكتروني إلى <1>%s</1>."
+
+msgid "App integrations are not e-mailed. Use the activation link below to get their API token."
+msgstr "لا يتم إرسال رسائل بريد إلكتروني لتكاملات التطبيقات. استخدم رابط التفعيل أدناه للحصول على رمز API الخاص بها."
+
+msgid "No activation e-mail was sent, so the user needs the activation link below from you."
+msgstr "لم يتم إرسال رسالة تفعيل عبر البريد الإلكتروني، لذا يحتاج المستخدم إلى أن ترسل إليه رابط التفعيل أدناه."
+
+msgid "This link is shown only once. Keep it in case the e-mail does not arrive."
+msgstr "يظهر هذا الرابط مرة واحدة فقط. احتفظ به في حال لم تصل رسالة البريد الإلكتروني."
+
+msgid "At least 8 characters. Avoid common and entirely numeric passwords."
+msgstr "8 أحرف على الأقل. تجنب كلمات المرور الشائعة أو المكونة من أرقام فقط."
+
+msgid "Set password"
+msgstr "تعيين كلمة المرور"
+
+msgid "Set your password"
+msgstr "تعيين كلمة المرور الخاصة بك"
+
+msgid "Choose a password to finish activating your account."
+msgstr "اختر كلمة مرور لإكمال تفعيل حسابك."
+
+msgid "This activation link is invalid or was already used."
+msgstr "رابط التفعيل هذا غير صالح أو تم استخدامه من قبل."
+
+msgid "They can choose their own password with the activation link."
+msgstr "يمكن للمستخدم اختيار كلمة المرور الخاصة به عبر رابط التفعيل."
+
+msgid "This password is too short. It must contain at least 8 characters."
+msgstr "كلمة المرور هذه قصيرة جدا. يجب أن تحتوي على 8 أحرف على الأقل."
+
+msgid "This password is too common."
+msgstr "كلمة المرور هذه شائعة جدا."
+
+msgid "This password is entirely numeric."
+msgstr "كلمة المرور هذه تتكون من أرقام فقط."
+
+msgid "The password is too similar to the username."
+msgstr "كلمة المرور مشابهة جدا لاسم المستخدم."
+
+msgid "The password is too similar to the first name."
+msgstr "كلمة المرور مشابهة جدا للاسم الأول."
+
+msgid "The password is too similar to the last name."
+msgstr "كلمة المرور مشابهة جدا لاسم العائلة."
+
+msgid "The password is too similar to the email address."
+msgstr "كلمة المرور مشابهة جدا لعنوان البريد الإلكتروني."
+
+msgid "Back to inbox"
+msgstr "العودة إلى صندوق الوارد"
+
+msgid "Analytics"
+msgstr "التحليلات"
+
+msgid "Export CSV"
+msgstr "تصدير CSV"
+
+msgid "Analytics could not be loaded."
+msgstr "تعذر تحميل التحليلات."
+
+msgid "No conversations in this period"
+msgstr "لا توجد محادثات في هذه الفترة"
+
+msgid "Nothing matches these filters. Try a longer period or fewer filters."
+msgstr "لا توجد نتائج تطابق عوامل التصفية هذه. جرب فترة أطول أو عوامل تصفية أقل."
+
+msgid "Try a longer period."
+msgstr "جرب فترة أطول."
+
+msgid "Show last 30 days"
+msgstr "عرض آخر 30 يوما"
+
+msgid "Reset filters"
+msgstr "إعادة تعيين عوامل التصفية"
+
+msgid "Last 7 days"
+msgstr "آخر 7 أيام"
+
+msgid "Last 30 days"
+msgstr "آخر 30 يوما"
+
+msgid "All agents"
+msgstr "جميع الوكلاء"
+
+msgid "%d agents"
+msgstr "الوكلاء: %d"
+
+msgid "All groups"
+msgstr "جميع المجموعات"
+
+msgid "%d groups"
+msgstr "المجموعات: %d"
+
+msgid "All tags"
+msgstr "جميع الوسوم"
+
+msgid "%d tags"
+msgstr "الوسوم: %d"
+
+msgid "All statuses"
+msgstr "جميع الحالات"
+
+msgid "Open only"
+msgstr "المفتوحة فقط"
+
+msgid "Resolved only"
+msgstr "المحلولة فقط"
+
+msgid "Custom range…"
+msgstr "نطاق مخصص…"
+
+msgid "Filtered by"
+msgstr "التصفية حسب"
+
+msgid "Clear all"
+msgstr "مسح الكل"
+
+msgid "Agent"
+msgstr "الوكيل"
+
+msgid "Conversations answered"
+msgstr "المحادثات التي تم الرد عليها"
+
+msgid "Conversations where an agent sent at least one reply"
+msgstr "المحادثات التي أرسل فيها وكيل ردا واحدا على الأقل"
+
+msgid "Split by"
+msgstr "التقسيم حسب"
+
+msgid "By agent"
+msgstr "حسب الوكيل"
+
+msgid "By group"
+msgstr "حسب المجموعة"
+
+msgid "By tag"
+msgstr "حسب الوسم"
+
+msgid "Conversations"
+msgstr "المحادثات"
+
+msgid "Share of total"
+msgstr "النسبة من الإجمالي"
+
+msgid "Avg. first response"
+msgstr "متوسط وقت الرد الأول"
+
+msgid "Avg. resolution"
+msgstr "متوسط وقت الحل"
+
+msgid "Click a row to filter the whole page."
+msgstr "انقر على صف لتصفية الصفحة بالكامل."
+
+msgid "No conversations were answered in this period."
+msgstr "لم يتم الرد على أي محادثات في هذه الفترة."
+
+msgid "No data for the previous period"
+msgstr "لا توجد بيانات للفترة السابقة"
+
+msgid "vs previous period"
+msgstr "مقارنة بالفترة السابقة"
+
+msgid "Messages sent"
+msgstr "الرسائل المرسلة"
+
+msgid "Outgoing messages, without the ones that failed"
+msgstr "الرسائل الصادرة، باستثناء التي فشل إرسالها"
+
+msgid "Time from the customer's first message to the first agent reply"
+msgstr "الوقت من أول رسالة من العميل حتى أول رد من الوكيل"
+
+msgid "Time from a conversation opening to it being resolved"
+msgstr "الوقت من فتح المحادثة حتى حلها"
+
+msgid "Marketing"
+msgstr "تسويقية"
+
+msgid "Utility"
+msgstr "خدمية"
+
+msgid "Authentication"
+msgstr "مصادقة"
+
+msgid "Service"
+msgstr "خدمة العملاء"
+
+msgid "Deleted templates"
+msgstr "القوالب المحذوفة"
+
+msgid "Messages sent by category"
+msgstr "الرسائل المرسلة حسب الفئة"
+
+msgid "Outgoing messages, by WhatsApp conversation category"
+msgstr "الرسائل الصادرة حسب فئة محادثة واتساب"
+
+msgid "Inbox only"
+msgstr "صندوق الوارد فقط"
+
+msgid "Marketing, Utility and Authentication messages are templates; Service messages are free-form replies within the 24-hour window."
+msgstr "الرسائل التسويقية والخدمية ورسائل المصادقة هي قوالب، أما رسائل خدمة العملاء فهي ردود حرة ضمن نافذة الـ 24 ساعة."
+
+msgid "Average"
+msgstr "المتوسط"
+
+msgid "Median"
+msgstr "الوسيط"
+
+msgid "First response time"
+msgstr "وقت الرد الأول"
+
+msgid "How long customers waited for the first reply"
+msgstr "مدة انتظار العملاء لأول رد"
+
+msgid "Waited %s"
+msgstr "مدة الانتظار: %s"
+
+msgid "Resolution time"
+msgstr "وقت الحل"
+
+msgid "Time from open to resolved, per hour"
+msgstr "الوقت من الفتح حتى الحل، لكل ساعة"
+
+msgid "Time from open to resolved, per day"
+msgstr "الوقت من الفتح حتى الحل، لكل يوم"
+
+msgid "Conversations per tag"
+msgstr "المحادثات حسب الوسم"
+
+msgid "Conversations in the period, by their current tags"
+msgstr "المحادثات في الفترة حسب وسومها الحالية"
+
+msgid "No group"
+msgstr "بدون مجموعة"
+
+msgid "Untagged"
+msgstr "بدون وسم"
+
+msgid "Find an inbox"
+msgstr "البحث عن صندوق وارد"
+
+msgid "No inboxes found"
+msgstr "لم يتم العثور على صناديق وارد"
+
+msgid "Current inbox"
+msgstr "صندوق الوارد الحالي"
+
+msgid "Switch inbox"
+msgstr "تبديل صندوق الوارد"
+
+msgid "Your inboxes"
+msgstr "صناديق الوارد الخاصة بك"
+
+msgid "Inbox ID"
+msgstr "معرف صندوق الوارد"
+
+msgid "Copy inbox ID"
+msgstr "نسخ معرف صندوق الوارد"
+
+msgid "Inbox ID copied"
+msgstr "تم نسخ معرف صندوق الوارد"
+
+msgid "Open %s"
+msgstr "فتح %s"
+
+msgid "Confirm it's you to open this inbox. You only need to do this once on this device."
+msgstr "أكد هويتك لفتح صندوق الوارد هذا. يلزمك ذلك مرة واحدة فقط على هذا الجهاز."
+
+msgid "Password of %s"
+msgstr "كلمة مرور %s"
+
+msgid "Incorrect password."
+msgstr "كلمة المرور غير صحيحة."
+
+msgid "Open inbox"
+msgstr "فتح صندوق الوارد"
+
+msgid "Choose an inbox"
+msgstr "اختر صندوق وارد"
+
+msgid "Your account has access to more than one inbox. You can switch between them at any time."
+msgstr "يمكن لحسابك الوصول إلى أكثر من صندوق وارد. يمكنك التبديل بينها في أي وقت."
+
+msgid "Log in with another account"
+msgstr "تسجيل الدخول بحساب آخر"
+
+msgid "Create your account"
+msgstr "أنشئ حسابك"
+
+msgid "Choose a username and a password to accept your invite."
+msgstr "اختر اسم مستخدم وكلمة مرور لقبول الدعوة."
+
+msgid "Repeat the password"
+msgstr "أعد إدخال كلمة المرور"
+
+msgid "Create account and join"
+msgstr "إنشاء حساب والانضمام"
+
+msgid "Log in and join"
+msgstr "تسجيل الدخول والانضمام"
+
+msgid "Already have an account?"
+msgstr "لديك حساب بالفعل؟"
+
+msgid "New here?"
+msgstr "جديد هنا؟"
+
+msgid "Create an account"
+msgstr "إنشاء حساب"
+
+msgid "Ignore the invite"
+msgstr "تجاهل الدعوة"
+
+msgid "You now have access to %s"
+msgstr "يمكنك الآن الوصول إلى %s"
+
+msgid "The passwords do not match."
+msgstr "كلمتا المرور غير متطابقتين."
+
+msgid "Not now"
+msgstr "ليس الآن"
+
+msgid "Accept invite"
+msgstr "قبول الدعوة"
+
+msgid "You're invited to an inbox"
+msgstr "تمت دعوتك إلى صندوق وارد"
+
+msgid "You've joined %s"
+msgstr "انضممت إلى %s"
+
+msgid "It is now next to your other inboxes, at the top of the sidebar."
+msgstr "يظهر الآن بجانب صناديق الوارد الأخرى، أعلى الشريط الجانبي."
+
+msgid "Accept to add it to your account. You can switch between your inboxes at any time."
+msgstr "اقبل الدعوة لإضافته إلى حسابك. يمكنك التبديل بين صناديق الوارد في أي وقت."
+
+msgid "Accepting as"
+msgstr "القبول باسم"
+
+msgid "Use another account"
+msgstr "استخدام حساب آخر"
+
+msgid "Stay in %s"
+msgstr "البقاء في %s"
+
+msgid "This invite link has expired or was already used. Ask the inbox admin for a new one."
+msgstr "انتهت صلاحية رابط الدعوة هذا أو تم استخدامه من قبل. يرجى طلب رابط جديد من مسؤول صندوق الوارد."
+
+msgid "This invite is for another account. Use that account to accept it."
+msgstr "هذه الدعوة مخصصة لحساب آخر. يرجى استخدام ذلك الحساب لقبولها."
+
+msgid "You already have access to this inbox."
+msgstr "لديك بالفعل إمكانية الوصول إلى صندوق الوارد هذا."
+
+msgid "Log in to accept it, or create an account if you are new."
+msgstr "سجل الدخول لقبولها، أو أنشئ حسابا إذا كنت جديدا."
+
+msgid "This username is taken. If it is yours, log in instead."
+msgstr "اسم المستخدم هذا محجوز. إذا كان لك، فسجل الدخول بدلا من ذلك."
+
+msgid "Utility messages are not available on this inbox yet."
+msgstr "الرسائل الخدمية غير متاحة في صندوق الوارد هذا بعد."
+
+msgid "The utility message was not sent: %s"
+msgstr "لم يتم إرسال الرسالة الخدمية: %s"
+
+msgid "The utility message was not sent."
+msgstr "لم يتم إرسال الرسالة الخدمية."
+
+msgid "Not utility"
+msgstr "غير خدمية"
+
+msgid "Send a utility message"
+msgstr "إرسال رسالة خدمية"
+
+msgid "The customer care window is closed, but you can still send a utility message: an update about something the customer did or asked for. No template is needed, WhatsApp creates one from your text."
+msgstr "نافذة الـ 24 ساعة مغلقة، لكن لا يزال بإمكانك إرسال رسالة خدمية: تحديث بشأن إجراء قام به العميل أو أمر طلبه. لا حاجة إلى قالب، إذ ينشئ واتساب قالبا من نصك."
+
+msgid "Order, delivery and booking updates"
+msgstr "تحديثات الطلبات والتوصيل والحجوزات"
+
+msgid "Payment, account and security notices"
+msgstr "إشعارات الدفع والحساب والأمان"
+
+msgid "Answers to something the customer asked for"
+msgstr "ردود على ما طلبه العميل"
+
+msgid "Offers, discounts and promotions"
+msgstr "العروض والخصومات والترويج"
+
+msgid "Newsletters and announcements"
+msgstr "النشرات الإخبارية والإعلانات"
+
+msgid "Asking the customer to buy or come back"
+msgstr "دعوة العميل إلى الشراء أو العودة"
+
+msgid "WhatsApp reviews utility messages. Promotional content can get them suspended for this whole inbox. Each one is billed at the utility rate."
+msgstr "يراجع واتساب الرسائل الخدمية. وقد يؤدي المحتوى الترويجي إلى إيقافها لصندوق الوارد هذا بالكامل. وتحتسب كل رسالة بسعر الرسائل الخدمية."
+
+msgid "Utility message"
+msgstr "رسالة خدمية"
+
+msgid "No promotions. Billed at the utility rate."
+msgstr "بدون محتوى ترويجي. تحتسب بسعر الرسائل الخدمية."
+
+msgid "Back to regular messages"
+msgstr "العودة إلى الرسائل العادية"
+
+msgid "Window closed. Reply with a template or a utility message."
+msgstr "نافذة الـ 24 ساعة مغلقة. يمكن الرد باستخدام قالب أو رسالة خدمية."
+
+msgid "Type an update, like an order or booking change"
+msgstr "اكتب تحديثا، مثل تغيير في طلب أو حجز"
+
+msgid "Send an update without a template"
+msgstr "إرسال تحديث بدون قالب"
+
+msgid "Send utility message"
+msgstr "إرسال الرسالة الخدمية"
+
+msgid "Sent as a utility message: keep it to an update the customer expects, with no promotions."
+msgstr "ترسل كرسالة خدمية: يرجى الاقتصار على تحديث يتوقعه العميل، دون أي محتوى ترويجي."
+
+msgid "Utility messages can be up to %s characters long."
+msgstr "يمكن أن يصل طول الرسائل الخدمية إلى %s حرفا."
+
+msgid "No marketing"
+msgstr "بدون رسائل تسويقية"
+
+msgid "This customer stopped marketing messages from your business in WhatsApp. Marketing templates are not delivered to them; other messages still are."
+msgstr "أوقف هذا العميل استلام الرسائل التسويقية من نشاطك التجاري في واتساب. لن يتم تسليم القوالب التسويقية إليه، بينما لا تزال الرسائل الأخرى تسلم إليه."
+
+msgid "This customer stopped marketing messages"
+msgstr "أوقف هذا العميل استلام الرسائل التسويقية"
+
+msgid "WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open."
+msgstr "لن يسلم واتساب هذا القالب التسويقي إلى العميل. يمكنك استخدام قالب خدمي، أو الرد أثناء فتح نافذة الـ 24 ساعة."
+
+msgid "The invites could not be sent."
+msgstr "تعذر إرسال الدعوات."
+
+msgid "Add participants"
+msgstr "إضافة مشاركين"
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Search contacts"
+msgstr "البحث في جهات الاتصال"
+
+msgid "No contacts found"
+msgstr "لم يتم العثور على جهات اتصال"
+
+msgid "Invite template"
+msgstr "قالب الدعوة"
+
+msgid "There is no approved group invite template yet. Add the \"Group invite link\" template from the template library first."
+msgstr "لا يوجد قالب دعوة معتمد للمجموعة بعد. يرجى أولا إضافة قالب \"Group invite link\" من مكتبة القوالب."
+
+msgid "Sent as a 1:1 template to each contact. They join the group once they tap its link."
+msgstr "يرسل كقالب فردي (1:1) إلى كل جهة اتصال. وتنضم جهة الاتصال إلى المجموعة بمجرد النقر على الرابط."
+
+msgid "These invites could not be sent:"
+msgstr "تعذر إرسال هذه الدعوات:"
+
+msgid "Send invite"
+msgstr "إرسال الدعوة"
+
+msgid "WhatsApp could not create the group."
+msgstr "تعذر على واتساب إنشاء المجموعة."
+
+msgid "The group could not be created. Please try again."
+msgstr "تعذر إنشاء المجموعة. يرجى المحاولة مرة أخرى."
+
+msgid "Create group"
+msgstr "إنشاء مجموعة"
+
+msgid "WhatsApp is taking longer than usual. The group will appear in your chats once it is ready."
+msgstr "يستغرق واتساب وقتا أطول من المعتاد. ستظهر المجموعة في محادثاتك بمجرد أن تصبح جاهزة."
+
+msgid "Creating group…"
+msgstr "جار إنشاء المجموعة…"
+
+msgid "Subject"
+msgstr "الموضوع"
+
+msgid "e.g. Acme onboarding"
+msgstr "مثال: تهيئة عملاء Acme"
+
+msgid "Optional"
+msgstr "اختياري"
+
+msgid "What is this group for?"
+msgstr "ما الغرض من هذه المجموعة؟"
+
+msgid "Who can join with the invite link?"
+msgstr "من يمكنه الانضمام عبر رابط الدعوة؟"
+
+msgid "Anyone with the link"
+msgstr "أي شخص لديه الرابط"
+
+msgid "People who open the link join right away."
+msgstr "ينضم من يفتح الرابط فورا."
+
+msgid "Approval required"
+msgstr "الموافقة مطلوبة"
+
+msgid "People who open the link send a join request that you approve or reject."
+msgstr "يرسل من يفتح الرابط طلب انضمام يمكنك قبوله أو رفضه."
+
+msgid "Up to %d participants. People can only join through the invite link: after creating the group, send the invite template to contacts."
+msgstr "حتى %d مشاركين. لا يمكن الانضمام إلا عبر رابط الدعوة: بعد إنشاء المجموعة، أرسل قالب الدعوة إلى جهات الاتصال."
+
+msgid "Groups are not available for this number."
+msgstr "المجموعات غير متاحة لهذا الرقم."
+
+msgid "Create new group"
+msgstr "إنشاء مجموعة جديدة"
+
+msgid "Up to %d participants, invited with a link"
+msgstr "حتى %d مشاركين، تتم دعوتهم عبر رابط"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "The group could not be updated."
+msgstr "تعذر تحديث المجموعة."
+
+msgid "The group picture was updated."
+msgstr "تم تحديث صورة المجموعة."
+
+msgid "The group picture could not be uploaded."
+msgstr "تعذر رفع صورة المجموعة."
+
+msgid "The join requests could not be answered."
+msgstr "تعذر الرد على طلبات الانضمام."
+
+msgid "Invite link copied"
+msgstr "تم نسخ رابط الدعوة"
+
+msgid "The group is being deleted. Its chat stays readable."
+msgstr "جار حذف المجموعة. ستظل محادثتها متاحة للقراءة."
+
+msgid "Something went wrong. Please try again."
+msgstr "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+
+msgid "Reject"
+msgstr "رفض"
+
+msgid "Approve"
+msgstr "قبول"
+
+msgid "The group is full"
+msgstr "المجموعة ممتلئة"
+
+msgid "Group info"
+msgstr "معلومات المجموعة"
+
+msgid "Change group picture"
+msgstr "تغيير صورة المجموعة"
+
+msgid "No description"
+msgstr "لا يوجد وصف"
+
+msgid "Join mode"
+msgstr "طريقة الانضمام"
+
+msgid "Created"
+msgstr "تاريخ الإنشاء"
+
+msgid "Participants could not be loaded from WhatsApp right now."
+msgstr "تعذر تحميل المشاركين من واتساب حاليا."
+
+msgid "Participants"
+msgstr "المشاركون"
+
+msgid "You"
+msgstr "أنت"
+
+msgid "Remove from group"
+msgstr "إزالة من المجموعة"
+
+msgid "Join requests"
+msgstr "طلبات الانضمام"
+
+msgid "No pending join requests"
+msgstr "لا توجد طلبات انضمام معلقة"
+
+msgid "Reject all"
+msgstr "رفض الكل"
+
+msgid "Not enough room in the group for all of them"
+msgstr "لا توجد أماكن كافية في المجموعة لهم جميعا"
+
+msgid "Approve all"
+msgstr "قبول الكل"
+
+msgid "Invite link"
+msgstr "رابط الدعوة"
+
+msgid "People who open this link send a join request."
+msgstr "يرسل من يفتح هذا الرابط طلب انضمام."
+
+msgid "People who open this link join the group right away."
+msgstr "ينضم من يفتح هذا الرابط إلى المجموعة فورا."
+
+msgid "Copy link"
+msgstr "نسخ الرابط"
+
+msgid "Reset link"
+msgstr "إعادة تعيين الرابط"
+
+msgid "Delete group"
+msgstr "حذف المجموعة"
+
+msgid "Remove participant?"
+msgstr "إزالة المشارك؟"
+
+msgid "Reset invite link?"
+msgstr "إعادة تعيين رابط الدعوة؟"
+
+msgid "Delete group?"
+msgstr "حذف المجموعة؟"
+
+msgid "%s will be removed from the group and cannot rejoin with the invite link."
+msgstr "ستتم إزالة %s من المجموعة، ولن يتمكن من الانضمام مجددا عبر رابط الدعوة."
+
+msgid "The current link stops working. Anyone you sent it to will need the new one."
+msgstr "سيتوقف الرابط الحالي عن العمل، وسيحتاج كل من أرسلته إليه إلى الرابط الجديد."
+
+msgid "All participants are removed and the group is deleted on WhatsApp. Its chat stays readable here."
+msgstr "ستتم إزالة جميع المشاركين وحذف المجموعة على واتساب. وستظل محادثتها متاحة للقراءة هنا."
+
+msgid "Creating"
+msgstr "جار الإنشاء"
+
+msgid "Failed"
+msgstr "فشل الإنشاء"
+
+msgid "Suspended"
+msgstr "موقوفة"
+
+msgid "Deleted"
+msgstr "محذوفة"
+
+msgid "The group is being created. You can write once it is ready."
+msgstr "جار إنشاء المجموعة. يمكنك الكتابة بمجرد أن تصبح جاهزة."
+
+msgid "This group could not be created, so messages cannot be sent."
+msgstr "تعذر إنشاء هذه المجموعة، لذا لا يمكن إرسال الرسائل."
+
+msgid "WhatsApp suspended this group, so messages cannot be sent."
+msgstr "أوقف واتساب هذه المجموعة، لذا لا يمكن إرسال الرسائل."
+
+msgid "This group was deleted, so messages cannot be sent."
+msgstr "تم حذف هذه المجموعة، لذا لا يمكن إرسال الرسائل."
+
+msgid "Groups are only available on the Cloud API."
+msgstr "المجموعات متاحة فقط على Cloud API."
+
+msgid "Groups are only available to Official Business Accounts (blue checkmark)."
+msgstr "المجموعات متاحة فقط للحسابات التجارية الرسمية (علامة التوثيق الزرقاء)."
+
+msgid "Groups are not available for numbers that also use the WhatsApp Business app (Coexistence)."
+msgstr "المجموعات غير متاحة للأرقام التي تستخدم أيضا تطبيق واتساب للأعمال (Coexistence)."
+
+msgid "This number has reached the limit of 10,000 groups."
+msgstr "وصل هذا الرقم إلى الحد الأقصى البالغ 10,000 مجموعة."
+
+msgid "The group picture must be a JPEG image."
+msgstr "يجب أن تكون صورة المجموعة بتنسيق JPEG."
+
+msgid "The group picture must be 5 MB or smaller."
+msgstr "يجب ألا يتجاوز حجم صورة المجموعة 5 ميغابايت."
+
+msgid "The group picture must be square."
+msgstr "يجب أن تكون صورة المجموعة مربعة."
+
+msgid "The group picture must be at least 192 × 192 pixels."
+msgstr "يجب ألا تقل أبعاد صورة المجموعة عن 192 × 192 بكسل."
+
+msgid "This image could not be read."
+msgstr "تعذرت قراءة هذه الصورة."
+
+msgid "Message the group"
+msgstr "مراسلة المجموعة"
+
+msgid "%d participant"
+msgid_plural "%d participants"
+msgstr[0] "لا يوجد مشاركون"
+msgstr[1] "مشارك واحد"
+msgstr[2] "مشاركان"
+msgstr[3] "%d مشاركين"
+msgstr[4] "%d مشاركا"
+msgstr[5] "%d مشارك"
+
+msgid "%d place left"
+msgid_plural "%d places left"
+msgstr[0] "لم يتبق أي مكان"
+msgstr[1] "يتبقى مكان واحد"
+msgstr[2] "يتبقى مكانان"
+msgstr[3] "تتبقى %d أماكن"
+msgstr[4] "يتبقى %d مكانا"
+msgstr[5] "يتبقى %d مكان"
+
+msgid "Invite sent to %d contact"
+msgid_plural "Invites sent to %d contacts"
+msgstr[0] "لم يتم إرسال أي دعوات"
+msgstr[1] "تم إرسال الدعوة إلى جهة اتصال واحدة"
+msgstr[2] "تم إرسال الدعوات إلى جهتي اتصال"
+msgstr[3] "تم إرسال الدعوات إلى %d جهات اتصال"
+msgstr[4] "تم إرسال الدعوات إلى %d جهة اتصال"
+msgstr[5] "تم إرسال الدعوات إلى %d جهة اتصال"
+
+msgid "Reason (optional)"
+msgstr "السبب (اختياري)"
+
+msgid "Why are you changing the assignment? It is shown in the chat."
+msgstr "ما سبب تغيير الإسناد؟ سيظهر في المحادثة."
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "Blocked"
+msgstr "محظورة"
+
+msgid "Block contact"
+msgstr "حظر جهة الاتصال"
+
+msgid "Unblock contact"
+msgstr "إلغاء حظر جهة الاتصال"
+
+msgid "Block %s?"
+msgstr "حظر %s؟"
+
+msgid "Unblock %s?"
+msgstr "إلغاء حظر %s؟"
+
+msgid "This contact will be able to message you again."
+msgstr "ستتمكن جهة الاتصال هذه من مراسلتك مجددا."
+
+msgid "This contact will no longer be able to message you. WhatsApp only allows blocking contacts who messaged you in the last 24 hours."
+msgstr "لن تتمكن جهة الاتصال هذه من مراسلتك بعد الآن. يسمح واتساب فقط بحظر جهات الاتصال التي راسلتك خلال آخر 24 ساعة."
+
+msgid "Block"
+msgstr "حظر"
+
+msgid "Unblock"
+msgstr "إلغاء الحظر"
+
+msgid "Contact blocked."
+msgstr "تم حظر جهة الاتصال."
+
+msgid "Contact unblocked."
+msgstr "تم إلغاء حظر جهة الاتصال."
+
+msgid "The contact could not be blocked."
+msgstr "تعذر حظر جهة الاتصال."
+
+msgid "The contact could not be unblocked."
+msgstr "تعذر إلغاء حظر جهة الاتصال."
+
+msgid "You blocked this contact, so messages cannot be sent."
+msgstr "تم حظر جهة الاتصال هذه، لذا لا يمكن إرسال الرسائل."
+
+msgid "<0>%s</0> handed the chat over to the AI agent."
+msgstr "أعاد <0>%s</0> المحادثة إلى الوكيل الذكي."
+
+msgid "The AI agent took over the chat."
+msgstr "تولى الوكيل الذكي المحادثة."
+
+msgid "<0>%s</0> took over the chat from the AI agent."
+msgstr "تولى <0>%s</0> المحادثة من الوكيل الذكي."
+
+msgid "The AI agent handed the chat over to the team."
+msgstr "أحال الوكيل الذكي المحادثة إلى الفريق."
+
+msgid "AI agent"
+msgstr "الوكيل الذكي"
+
+msgid "Hand back to AI agent"
+msgstr "إعادة إلى الوكيل الذكي"
+
+msgid "Wait until your messages are sent, then hand the chat back."
+msgstr "يرجى الانتظار حتى يتم إرسال رسائلك، ثم إعادة المحادثة إلى الوكيل الذكي."
+
+msgid "The chat could not be handed back to the AI agent."
+msgstr "تعذرت إعادة المحادثة إلى الوكيل الذكي."
+
+msgid "Take over from the AI agent?"
+msgstr "تولي المحادثة من الوكيل الذكي؟"
+
+msgid "The AI agent is answering. Reply to take over"
+msgstr "الوكيل الذكي يرد حاليا. أرسل ردا لتولي المحادثة"
+
+msgid "The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?"
+msgstr "الوكيل الذكي يرد على هذه المحادثة حاليا. سيؤدي إرسال هذه الرسالة إلى توليك المحادثة وتوقف الوكيل الذكي عن الرد. هل تريد الإرسال على أي حال؟"
+
+msgid "Last message before the AI agent handed over"
+msgstr "آخر رسالة قبل أن يحيل الوكيل الذكي المحادثة"
+
+msgid "Summary"
+msgstr "الملخص"
+
+msgid "Wait until your last message is sent, then try again."
+msgstr "يرجى الانتظار حتى يتم إرسال رسالتك الأخيرة، ثم المحاولة مرة أخرى."
+
+msgid "The AI agent could not take the chat back. It stays with the team."
+msgstr "تعذر على الوكيل الذكي استعادة المحادثة. ستبقى مع الفريق."
+
+msgid "Us"
+msgstr "نحن"
+
+msgid "Today at"
+msgstr "اليوم الساعة"
+
+msgid "Yesterday at"
+msgstr "أمس الساعة"
+
+msgid "at"
+msgstr "الساعة"
+
+msgid "Last message:"
+msgstr "آخر رسالة:"

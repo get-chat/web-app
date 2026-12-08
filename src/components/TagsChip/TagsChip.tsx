@@ -76,7 +76,7 @@ const TagsChip: React.FC<Props> = ({ waId, showChatTagsList, className }) => {
 									.slice(0, 3)
 									.map((tag) => tag.name)
 									.join(', ')
-							: 'Tags'}
+							: t('Tags')}
 					</ChatChipLabel>
 
 					<ChatChipChevron />

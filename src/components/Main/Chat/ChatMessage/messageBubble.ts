@@ -8,12 +8,13 @@ import { cn } from '@src/lib/utils';
  * bubbles keep exactly the same shape.
  *
  * The tail is a soft sweep with a rounded tip, leaving the bubble edge
- * tangentially so the junction stays smooth.
+ * tangentially so the junction stays smooth. Its path is drawn for left to
+ * right; right to left mirrors it, as it does the side it sits on.
  */
 export const messageBubbleTailClassName = (isOutgoing?: boolean) =>
 	isOutgoing
-		? "rounded-tr-none before:absolute before:top-0 before:-right-1.5 before:h-2.5 before:w-1.5 before:bg-inherit before:content-[''] before:[clip-path:path('M0_0_L0_10_C0_8_1.4_5.6_5.4_2.6_Q6_1_4.4_0_Z')]"
-		: "rounded-tl-none before:absolute before:top-0 before:-left-1.5 before:h-2.5 before:w-1.5 before:bg-inherit before:content-[''] before:[clip-path:path('M6_0_L6_10_C6_8_4.6_5.6_0.6_2.6_Q0_1_1.6_0_Z')]";
+		? "rounded-se-none before:absolute before:top-0 before:-inset-e-1.5 before:h-2.5 before:w-1.5 before:bg-inherit before:content-[''] rtl:before:-scale-x-100 before:[clip-path:path('M0_0_L0_10_C0_8_1.4_5.6_5.4_2.6_Q6_1_4.4_0_Z')]"
+		: "rounded-ss-none before:absolute before:top-0 before:-inset-s-1.5 before:h-2.5 before:w-1.5 before:bg-inherit before:content-[''] rtl:before:-scale-x-100 before:[clip-path:path('M6_0_L6_10_C6_8_4.6_5.6_0.6_2.6_Q0_1_1.6_0_Z')]";
 
 interface MessageBubbleOptions {
 	type?: MessageType;
@@ -48,7 +49,7 @@ export const messageBubbleClassName = ({
 		hasMedia || type === MessageType.location ? 'w-min' : 'w-fit',
 		isSenderHidden ? '-mt-5.5' : 'mt-0',
 		hasReaction && 'mb-10.5',
-		isOutgoing && 'ml-auto bg-[#dcf8c6]',
+		isOutgoing && 'ms-auto bg-[#dcf8c6]',
 		// Templates, interactive and utility messages are yellow on either side
 		(type === MessageType.template ||
 			type === MessageType.interactive ||
@@ -67,4 +68,4 @@ export const messageMediaClassName =
  * the icon.
  */
 export const statusIconClassName = (isAnimated = true) =>
-	cn('ml-1.25', isAnimated && 'motion-safe:animate-status-in');
+	cn('ms-1.25', isAnimated && 'motion-safe:animate-status-in');

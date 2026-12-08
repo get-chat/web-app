@@ -655,5 +655,10 @@
 	"Last message before the AI agent handed over": "Último mensaje antes de que el agente de IA pasara el chat",
 	"Summary": "Resumen",
 	"Wait until your last message is sent, then try again.": "Espera a que se envíe tu último mensaje y vuelve a intentarlo.",
-	"The AI agent could not take the chat back. It stays with the team.": "El agente de IA no pudo recuperar el chat. Sigue con el equipo."
+	"The AI agent could not take the chat back. It stays with the team.": "El agente de IA no pudo recuperar el chat. Sigue con el equipo.",
+	"Us": "Nosotros",
+	"Today at": "Hoy a las",
+	"Yesterday at": "Ayer a las",
+	"at": "a las",
+	"Last message:": "Último mensaje:"
 }

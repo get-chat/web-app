@@ -41,7 +41,7 @@ const Averages: React.FC<{
 }> = ({ average, median }) => {
 	const { t } = useTranslation();
 	return (
-		<CardAction className="gap-4 text-right">
+		<CardAction className="gap-4 text-end">
 			{[
 				{ label: t('Average'), value: average },
 				{ label: t('Median'), value: median },

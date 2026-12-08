@@ -479,7 +479,7 @@ const Login: React.FC = () => {
 	return (
 		<div
 			id="login"
-			className="absolute top-0 left-0 flex size-full overflow-y-auto bg-[radial-gradient(480px_320px_at_50%_16%,rgba(101,203,172,0.16),transparent_70%),linear-gradient(180deg,var(--gray-lighter),#e9ecf2)] p-6 max-md:bg-white max-md:bg-none max-md:p-0"
+			className="absolute top-0 inset-s-0 flex size-full overflow-y-auto bg-[radial-gradient(480px_320px_at_50%_16%,rgba(101,203,172,0.16),transparent_70%),linear-gradient(180deg,var(--gray-lighter),#e9ecf2)] p-6 max-md:bg-white max-md:bg-none max-md:p-0"
 		>
 			<div className="m-auto flex w-full max-w-[450px] animate-fade-in flex-col items-center">
 				<div className="mb-5 flex justify-center max-md:mt-10">
@@ -494,7 +494,7 @@ const Login: React.FC = () => {
 								{prepareURLForDisplay(api.defaults.baseURL ?? '')}
 								<a
 									href="#"
-									className="ml-1.25 text-(--color-secondary)"
+									className="ms-1.25 text-(--color-secondary)"
 									onClick={() => setInboxSelectorVisible(true)}
 								>
 									{t('Change')}
@@ -545,7 +545,7 @@ const Login: React.FC = () => {
 						<>
 							<button
 								type="button"
-								className="group/session m-0 flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-[rgba(101,203,172,0.5)] bg-white px-4 py-3 text-left [font:inherit] text-inherit shadow-[0_2px_10px_-4px_rgba(101,203,172,0.4)] transition-[border-color,background-color,box-shadow] duration-250 ease-[ease] [-webkit-tap-highlight-color:transparent] hover:border-primary hover:bg-(--color-primary-transparent) hover:shadow-[0_4px_16px_-6px_rgba(101,203,172,0.7)] focus-visible:outline-primary! motion-reduce:transition-none"
+								className="group/session m-0 flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-[rgba(101,203,172,0.5)] bg-white px-4 py-3 text-start [font:inherit] text-inherit shadow-[0_2px_10px_-4px_rgba(101,203,172,0.4)] transition-[border-color,background-color,box-shadow] duration-250 ease-[ease] [-webkit-tap-highlight-color:transparent] hover:border-primary hover:bg-(--color-primary-transparent) hover:shadow-[0_4px_16px_-6px_rgba(101,203,172,0.7)] focus-visible:outline-primary! motion-reduce:transition-none"
 								data-testid="continue-with-session"
 								onClick={continueWithSession}
 							>
@@ -570,7 +570,7 @@ const Login: React.FC = () => {
 									</div>
 								</div>
 								{/* Nudges right on hover; ! beats the icons' own fill transition */}
-								<ArrowForwardRoundedIcon className="shrink-0 text-primary! transition-transform! duration-350! ease-[cubic-bezier(0.34,1.56,0.64,1)]! group-hover/session:translate-x-1 motion-reduce:transition-none! motion-reduce:group-hover/session:translate-x-0" />
+								<ArrowForwardRoundedIcon className="shrink-0 text-primary! transition-transform! duration-350! ease-[cubic-bezier(0.34,1.56,0.64,1)]! group-hover/session:translate-x-1 rtl:group-hover/session:-translate-x-1 motion-reduce:transition-none! motion-reduce:group-hover/session:translate-x-0!" />
 							</button>
 
 							<div className={orDividerClassName}>
@@ -603,7 +603,7 @@ const Login: React.FC = () => {
 								className={cn(loginSubmitClassName, 'mt-0 py-[9px]')}
 								onClick={doLoginWith360dialog}
 							>
-								<img className="mr-2 size-[18px]" src={dialog360Icon} alt="" />
+								<img className="me-2 size-[18px]" src={dialog360Icon} alt="" />
 								{t('Login with 360dialog')}
 							</Button>
 							<div className={orDividerClassName}>{t('or')}</div>

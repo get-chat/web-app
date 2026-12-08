@@ -256,7 +256,7 @@ const PhoneNumberInput: React.FC<Props> = ({
 			return (
 				// A row of the countries list, like MUI's MenuItem
 				<button
-					className="flex min-h-9 w-full cursor-pointer items-center border-0 bg-transparent px-4 py-1.5 text-left [font:inherit] text-[1rem] text-inherit outline-none! hover:bg-black/4 focus-visible:bg-black/4 aria-selected:bg-(--color-primary-transparent) aria-selected:hover:bg-(--color-primary-transparent-darker) aria-selected:focus-visible:bg-(--color-primary-transparent-darker)"
+					className="flex min-h-9 w-full cursor-pointer items-center border-0 bg-transparent px-4 py-1.5 text-start [font:inherit] text-[1rem] text-inherit outline-none! hover:bg-black/4 focus-visible:bg-black/4 aria-selected:bg-(--color-primary-transparent) aria-selected:hover:bg-(--color-primary-transparent-darker) aria-selected:focus-visible:bg-(--color-primary-transparent-darker)"
 					key={option.country}
 					type="button"
 					role="option"

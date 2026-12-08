@@ -13,7 +13,7 @@ interface Props {
 const ContactProviderHeader: React.FC<Props> = ({ type }) => {
 	return (
 		// A badge with the provider's logo, on the corner of an avatar
-		<div className="absolute -right-0.75 -bottom-0.75 flex rounded-[10px] bg-white p-0.75 shadow-[0_1px_3px_var(--shadow-light)] [&>img]:size-[13px] [&>img]:align-middle">
+		<div className="absolute -inset-e-0.75 -bottom-0.75 flex rounded-[10px] bg-white p-0.75 shadow-[0_1px_3px_var(--shadow-light)] [&>img]:size-[13px] [&>img]:align-middle">
 			{type === 'whatsapp' && <img src={whatsappLogo} />}
 			{type === 'google' && <img src={googleLogo} />}
 			{type === 'hubspot' && <img src={hubspotLogo} />}

@@ -2501,8 +2501,8 @@ const ChatView: React.FC<Props> = (props) => {
 		<div
 			className={cn(
 				// The chat body's frame; ChatBodySkeleton mirrors it with these
-				'relative flex flex-[0.7] flex-col bg-chat-bg bg-(image:--chat-bg-image) bg-repeat [--chat-body-border-left:1px_solid_rgba(0,0,45,0.05)] [--chat-body-padding:10px_20px_0_20px]',
-				'max-md:absolute max-md:inset-0 max-md:[--chat-body-border-left:none] max-md:[--chat-body-padding:10px_10px_0_10px]',
+				'relative flex flex-[0.7] flex-col bg-chat-bg bg-(image:--chat-bg-image) bg-repeat [--chat-body-border-start:1px_solid_rgba(0,0,45,0.05)] [--chat-body-padding:10px_20px_0_20px]',
+				'max-md:absolute max-md:inset-0 max-md:[--chat-body-border-start:none] max-md:[--chat-body-padding:10px_10px_0_10px]',
 				props.isChatOnly && 'flex-1',
 				// Fades in when a chat is opened and out when it is closed;
 				// switching chats doesn't replay it. On phones only an open
@@ -2537,7 +2537,7 @@ const ChatView: React.FC<Props> = (props) => {
 
 			{/* FOR TESTING QUEUE */}
 			{isLocalHost() && pendingMessages.length > 0 && (
-				<div className="absolute top-[75px] left-5 z-5 rounded-[10px] bg-white px-2.5 py-1.5 text-[12px] shadow-md">
+				<div className="absolute top-[75px] inset-s-5 z-5 rounded-[10px] bg-white px-2.5 py-1.5 text-[12px] shadow-md">
 					<div>{isSendingPendingMessages.toString()}</div>
 					<div>{pendingMessages.length}</div>
 				</div>
@@ -2545,7 +2545,7 @@ const ChatView: React.FC<Props> = (props) => {
 
 			<div
 				className={cn(
-					'pointer-events-none absolute top-0 right-2.5 left-2.5 z-8 mt-12',
+					'pointer-events-none absolute top-0 inset-e-2.5 inset-s-2.5 z-8 mt-12',
 					zoomTransition(
 						isLoaded &&
 							!isLoadingMoreMessages &&
@@ -2563,7 +2563,7 @@ const ChatView: React.FC<Props> = (props) => {
 			{/* Stays mounted, so it can shrink away once loading has finished */}
 			<div
 				className={cn(
-					'absolute top-0 right-0 left-0 z-9 mt-[63px] flex justify-center',
+					'absolute top-0 inset-e-0 inset-s-0 z-9 mt-[63px] flex justify-center',
 					zoomTransition(isLoadingMoreMessages)
 				)}
 			>
@@ -2577,7 +2577,7 @@ const ChatView: React.FC<Props> = (props) => {
 					className={cn(
 						// The stable gutter keeps message widths from jumping when a
 						// scrollbar appears, and the skeleton aligned with the messages
-						'relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-(--chat-body-padding) [border-left:var(--chat-body-border-left)] [scrollbar-gutter:stable]',
+						'relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-(--chat-body-padding) [border-inline-start:var(--chat-body-border-start)] [scrollbar-gutter:stable]',
 						// Fades in under the skeleton as it fades out
 						skeletonTransition.isExiting &&
 							'motion-safe:animate-[fade-in_0.25s_ease-out]'
@@ -2826,7 +2826,7 @@ const ChatView: React.FC<Props> = (props) => {
 				)}
 
 			{!waId && (
-				<div className="absolute inset-0 z-100 flex flex-col items-center justify-center border-l border-ink/5 bg-gray-light p-7.5">
+				<div className="absolute inset-0 z-100 flex flex-col items-center justify-center border-s border-ink/5 bg-gray-light p-7.5">
 					<h2 className="text-[40px] text-muted-foreground">{t('Hey')}</h2>
 					<p className="mb-0 text-[18px] text-muted-foreground">
 						{t('Choose a contact to start a conversation')}

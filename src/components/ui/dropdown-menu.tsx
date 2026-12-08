@@ -17,7 +17,7 @@ const menuSurface =
 
 // Menu icons in the menu grey, unless they set their own text colour
 const menuItem =
-	"relative flex h-8 cursor-pointer items-center gap-3.5 px-4 text-sm outline-none! select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-menu-hover data-[inset]:pl-[49px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-menu-icon! [&_svg:not([class*='size-'])]:size-[19px]!";
+	"relative flex h-8 cursor-pointer items-center gap-3.5 px-4 text-sm outline-none! select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-menu-hover data-[inset]:ps-[49px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-menu-icon! [&_svg:not([class*='size-'])]:size-[19px]!";
 
 function DropdownMenu({
 	...props
@@ -227,7 +227,7 @@ function DropdownMenuLabel({
 			data-slot="dropdown-menu-label"
 			data-inset={inset}
 			className={cn(
-				'px-4 pt-2 pb-1 text-xs font-medium text-menu-muted data-[inset]:pl-[49px]',
+				'px-4 pt-2 pb-1 text-xs font-medium text-menu-muted data-[inset]:ps-[49px]',
 				className
 			)}
 			{...props}
@@ -255,7 +255,7 @@ function DropdownMenuShortcut({
 	return (
 		<span
 			data-slot="dropdown-menu-shortcut"
-			className={cn('ml-auto pl-4 text-xs text-menu-muted', className)}
+			className={cn('ms-auto ps-4 text-xs text-menu-muted', className)}
 			{...props}
 		/>
 	);
@@ -283,7 +283,7 @@ function DropdownMenuSubTrigger({
 			{...props}
 		>
 			{children}
-			<ChevronRightIcon className="ml-auto" />
+			<ChevronRightIcon className="ms-auto" />
 		</DropdownMenuPrimitive.SubTrigger>
 	);
 }

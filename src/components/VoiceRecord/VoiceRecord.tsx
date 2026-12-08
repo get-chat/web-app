@@ -209,7 +209,7 @@ const VoiceRecord: React.FC<Props> = ({
 					size="icon-sm"
 					className={cn(
 						actionClassName,
-						'mr-5 hover:bg-[rgba(255,0,0,0.2)] max-md:mr-2.5 [&_.app-icon]:text-[red]!'
+						'me-5 hover:bg-[rgba(255,0,0,0.2)] max-md:me-2.5 [&_.app-icon]:text-[red]!'
 					)}
 					onClick={stopVoiceRecord}
 				>
@@ -217,8 +217,8 @@ const VoiceRecord: React.FC<Props> = ({
 				</Button>
 			</SimpleTooltip>
 
-			<FiberManualRecordIcon className="mr-0.5 animate-blink text-[red]!" />
-			<span className="mr-5 min-w-12 text-center text-[14px] font-semibold text-ink/82 max-md:mr-2.5">
+			<FiberManualRecordIcon className="me-0.5 animate-blink text-[red]!" />
+			<span className="me-5 min-w-12 text-center text-[14px] font-semibold text-ink/82 max-md:me-2.5">
 				{displaySeconds(timer)}
 			</span>
 

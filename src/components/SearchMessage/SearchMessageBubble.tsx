@@ -1,4 +1,5 @@
 import React from 'react';
+import BidiText from '@src/components/BidiText';
 import { useTranslation } from 'react-i18next';
 import Moment from 'react-moment';
 import { DoneAll, Check as Done } from '@src/components/icons';
@@ -50,15 +51,19 @@ const SearchMessageBubble: React.FC<Props> = ({
 			<div
 				className={cn(
 					'mx-2.5 mt-0 mb-0.5 block text-[length:x-small] font-semibold text-ink/75 [&_.emoji-mart-emoji]:size-3! [&_.emoji-mart-emoji]:align-middle',
-					message.from_us && 'text-right'
+					message.from_us && 'text-end'
 				)}
 			>
-				{message.from_us
-					? echoOriginLabel
-						? t(echoOriginLabel)
-						: getSenderName(message)
-					: contactProvidersData?.[message.waba_payload?.wa_id ?? '']?.[0]
-							?.name ?? getSenderName(message)}
+				{message.from_us && echoOriginLabel ? (
+					t(echoOriginLabel)
+				) : (
+					<BidiText>
+						{message.from_us
+							? getSenderName(message)
+							: contactProvidersData?.[message.waba_payload?.wa_id ?? '']?.[0]
+									?.name ?? getSenderName(message)}
+					</BidiText>
+				)}
 			</div>
 
 			<div
@@ -72,7 +77,7 @@ const SearchMessageBubble: React.FC<Props> = ({
 					}),
 					// Tighter than in the chat, and a hint that it opens
 					'mb-2 max-w-[85%] cursor-pointer outline-none! transition-[filter,box-shadow] hover:brightness-[0.97] focus-visible:ring-2 focus-visible:ring-primary/60',
-					!message.from_us && 'mr-auto'
+					!message.from_us && 'me-auto'
 				)}
 				onClick={() => onClick(message)}
 				onKeyDown={(event) => {
@@ -82,7 +87,7 @@ const SearchMessageBubble: React.FC<Props> = ({
 					}
 				}}
 			>
-				<span className="[&_.app-icon]:mr-1 [&_.app-icon]:size-[0.9em]! [&_.app-icon]:align-[-0.1em] [&_.app-icon]:text-ink/45!">
+				<span className="[&_.app-icon]:me-1 [&_.app-icon]:size-[0.9em]! [&_.app-icon]:align-[-0.1em] [&_.app-icon]:text-ink/45!">
 					<ChatMessageTypeIcon type={type} />
 				</span>
 				{text ? (
@@ -94,7 +99,7 @@ const SearchMessageBubble: React.FC<Props> = ({
 				) : null}
 
 				{/* The time (and ticks for sent messages), as in the chat */}
-				<span className="float-right mt-1 ml-2.5 flex items-center text-[length:x-small] text-ink/60">
+				<span className="float-end mt-1 ms-2.5 flex items-center text-[length:x-small] text-ink/60">
 					<Moment date={getMessageTimestamp(message)} format="H:mm" unix />
 					{message.from_us &&
 						(isDeliveredOrRead(message) ? (
