@@ -189,7 +189,9 @@ describe('UI components', () => {
 		const indicators = container.querySelectorAll(
 			'[data-slot="progress-indicator"]'
 		);
-		expect(indicators[0]).toHaveStyle({ transform: 'translateX(-60%)' });
+		expect(indicators[0]).toHaveStyle({
+			transform: 'translateX(calc(-60% * var(--inline-sign)))',
+		});
 		expect(indicators[1].className).toContain('animate-progress-indeterminate');
 	});
 

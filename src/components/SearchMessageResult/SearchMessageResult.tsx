@@ -1,9 +1,11 @@
 import React from 'react';
+import BidiText from '@src/components/BidiText/BidiText';
+import { getCalendarNormal } from '@src/helpers/DateHelper';
 import { DoneAll, Check as Done } from '@src/components/icons';
 import { cn } from '@src/lib/utils';
 import { statusIconClassName } from '@src/components/Main/Chat/ChatMessage/messageBubble';
 import Moment from 'react-moment';
-import { CALENDAR_NORMAL } from '@src/Constants';
+
 import ChatMessageTypeIcon from '../Main/Chat/ChatMessage/ChatMessageTypeIcon';
 import PrintMessage from '../PrintMessage';
 import {
@@ -34,7 +36,7 @@ const SearchMessageResult: React.FC<Props> = ({
 		<div
 			role="button"
 			tabIndex={0}
-			className="relative flex w-full cursor-pointer items-center justify-start text-left text-[14px] outline-none! transition-[background-color] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] select-none [-webkit-tap-highlight-color:transparent] hover:bg-black/4 focus-visible:bg-black/12"
+			className="relative flex w-full cursor-pointer items-center justify-start text-start text-[14px] outline-none! transition-[background-color] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] select-none [-webkit-tap-highlight-color:transparent] hover:bg-black/4 focus-visible:bg-black/12"
 			onClick={() => onClick(data)}
 			onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
 				// Activate with the keyboard, as MUI's ListItem button did
@@ -49,18 +51,18 @@ const SearchMessageResult: React.FC<Props> = ({
 				<div className="text-[12px] text-ink/45">
 					<Moment
 						unix
-						calendar={CALENDAR_NORMAL}
+						calendar={getCalendarNormal()}
 						date={getMessageTimestamp(data)}
 					/>
 
 					{displaySender && (
 						<h3 className="mt-1.25 mb-0.5 px-3.75 py-2.5 text-[14px] font-normal text-primary">
-							{getSenderName(data)}
+							<BidiText>{getSenderName(data)}</BidiText>
 						</h3>
 					)}
 				</div>
 				<div className="text-[14px] break-all text-ink/60">
-					<span className="[&_.app-icon]:mr-1.25 [&_.app-icon]:ml-0! [&_.app-icon]:size-[0.75em]!">
+					<span className="[&_.app-icon]:me-1.25 [&_.app-icon]:ms-0! [&_.app-icon]:size-[0.75em]!">
 						{data.from_us && data.waba_payload?.type === MessageType.text && (
 							<span>
 								{isDeliveredOrRead(data) ? (

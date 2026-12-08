@@ -18,20 +18,20 @@ export interface PanelTransitionProps {
  * animation; useUnmountTransition then unmounts after its fallback delay.
  */
 
-/** Panels over the sidebar (contacts, profile...) slide in from the left */
+/** Panels over the sidebar (contacts, profile...) slide in from its start edge */
 export const overlayPanelAnimation = (isExiting?: boolean) =>
 	isExiting
-		? 'pointer-events-none motion-safe:animate-slide-out-left'
-		: 'motion-safe:animate-slide-in-left';
+		? 'pointer-events-none motion-safe:animate-slide-out-start'
+		: 'motion-safe:animate-slide-in-start';
 
 /**
  * Side panels next to the chat (contact details, search...) grow into place;
- * on phones, where they cover the chat, they slide in from the right
+ * on phones, where they cover the chat, they slide in from the end edge
  */
 export const sidePanelAnimation = (isExiting?: boolean) =>
 	isExiting
-		? 'pointer-events-none motion-safe:animate-side-panel-out motion-safe:max-md:animate-slide-out-right'
-		: 'motion-safe:animate-side-panel-in motion-safe:max-md:animate-slide-in-right';
+		? 'pointer-events-none motion-safe:animate-side-panel-out motion-safe:max-md:animate-slide-out-end'
+		: 'motion-safe:animate-side-panel-in motion-safe:max-md:animate-slide-in-end';
 
 /* Panels above the chat footer (templates, saved responses, interactive
 messages) currently appear and disappear without animation, by choice.

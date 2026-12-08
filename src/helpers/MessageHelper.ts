@@ -1,6 +1,7 @@
 import { replaceEmojis } from './EmojiHelper';
 // @ts-ignore
 import { sanitize } from 'dompurify';
+import i18next from 'i18next';
 import ChatMessageList from '@src/interfaces/ChatMessageList';
 import {
 	ChatTagging,
@@ -201,7 +202,7 @@ export const getSenderName = (message: Message) => {
 		}
 	}
 
-	return !message.from_us ? getPersonName(message.contact) : 'Us';
+	return !message.from_us ? getPersonName(message.contact) : i18next.t('Us');
 };
 
 // echo_origin only exists on messages delivered via echo webhook events; a

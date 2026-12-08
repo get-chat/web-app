@@ -2268,3 +2268,15 @@ msgstr ""
 
 msgid "The AI agent could not take the chat back. It stays with the team."
 msgstr ""
+
+msgid "Us"
+msgstr ""
+
+msgid "Today at"
+msgstr ""
+
+msgid "Yesterday at"
+msgstr ""
+
+msgid "at"
+msgstr ""

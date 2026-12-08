@@ -11,7 +11,7 @@ const ChatFooterNotice: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => (
 	<div
 		className={cn(
-			'border-l border-[lightgray] bg-[#f2edea] px-5 py-3.75 text-center text-[14px] text-[#736054]',
+			'border-s border-[lightgray] bg-[#f2edea] px-5 py-3.75 text-center text-[14px] text-[#736054]',
 			className
 		)}
 		{...props}

@@ -103,7 +103,7 @@ const MessagesCard: React.FC<Props> = ({
 								</div>
 								<div className="text-[15px] font-semibold tabular-nums">
 									{formatNumber(totals[category], i18n.language)}
-									<span className="ml-1.5 text-xs font-normal text-muted-foreground">
+									<span className="ms-1.5 text-xs font-normal text-muted-foreground">
 										{total
 											? formatPercent(totals[category] / total, i18n.language)
 											: ''}

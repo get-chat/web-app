@@ -1,4 +1,5 @@
 import React from 'react';
+import BidiText from '@src/components/BidiText/BidiText';
 import DoneIcon from '@src/components/icons/Check';
 import ErrorIcon from '@src/components/icons/Error';
 import AccessTimeIcon from '@src/components/icons/Schedule';
@@ -19,6 +20,7 @@ import ChatHandoverEventView from '../../../ChatHandoverEventView';
 import SmartToyIcon from '@src/components/icons/SmartToy';
 import ChatMessageLocation from './ChatMessageLocation';
 import { useTranslation } from 'react-i18next';
+import i18next from 'i18next';
 import InteractiveMessage from './InteractiveMessage';
 import OrderMessage from './OrderMessage';
 import ContactsMessage from './ContactsMessage';
@@ -69,6 +71,7 @@ import {
 	statusIconClassName,
 } from './messageBubble';
 import { cn } from '@src/lib/utils';
+import { getTextDirection } from '@src/helpers/TextDirectionHelper';
 
 // The round buttons beside a message, shown while it is hovered
 const actionClassName =
@@ -144,6 +147,12 @@ const ChatMessage: React.FC<Props> = ({
 		? getGroupParticipantName(groupParticipant)
 		: getSenderName(data);
 
+	const messageText =
+		data.waba_payload?.text?.body ??
+		getMessageCaption(data) ??
+		data.waba_payload?.button?.text ??
+		data.waba_payload?.interactive?.button_reply?.title;
+
 	// Error details show only while the message has no delivery status
 	const hasErrorDetails =
 		!hasAnyStatus(data) && Boolean(data.waba_payload?.errors?.length);
@@ -190,7 +199,7 @@ const ChatMessage: React.FC<Props> = ({
 						<div
 							className={cn(
 								'chat__name mx-2.5 mt-0 mb-0.5 block text-[length:x-small] font-semibold text-ink/75 [&_.emoji-mart-emoji]:size-3! [&_.emoji-mart-emoji]:align-middle',
-								data.from_us && 'text-right'
+								data.from_us && 'text-end'
 							)}
 						>
 							{groupParticipant ? (
@@ -201,13 +210,13 @@ const ChatMessage: React.FC<Props> = ({
 											color: getGroupParticipantColor(groupParticipant),
 										}}
 									>
-										{senderName}
+										<BidiText>{senderName}</BidiText>
 									</span>
 									{groupParticipant.name &&
 										groupParticipant.wa_id &&
 										!isUserActionsRestricted && (
-											<span className="ml-1.5 text-ink/45 tabular-nums">
-												{addPlus(groupParticipant.wa_id)}
+											<span className="ms-1.5 text-ink/45 tabular-nums">
+												<bdi dir="ltr">{addPlus(groupParticipant.wa_id)}</bdi>
 											</span>
 										)}
 								</>
@@ -221,11 +230,13 @@ const ChatMessage: React.FC<Props> = ({
 								echoOriginLabel ? (
 									t(echoOriginLabel)
 								) : (
-									getSenderName(data)
+									<BidiText>{getSenderName(data)}</BidiText>
 								)
 							) : (
-								contactProvidersData?.[data.waba_payload?.wa_id ?? '']?.[0]
-									?.name ?? getSenderName(data)
+								<BidiText>
+									{contactProvidersData?.[data.waba_payload?.wa_id ?? '']?.[0]
+										?.name ?? getSenderName(data)}
+								</BidiText>
 							)}
 						</div>
 					)}
@@ -271,8 +282,8 @@ const ChatMessage: React.FC<Props> = ({
 								className={cn(
 									'absolute top-1 -mx-2.5 flex gap-1.25 opacity-0 transition-all duration-500 group-hover/message:opacity-100',
 									data.from_us
-										? 'left-0 -translate-x-full'
-										: 'right-0 translate-x-full'
+										? 'inset-s-0 -translate-x-full rtl:translate-x-full'
+										: 'inset-e-0 translate-x-full rtl:-translate-x-full'
 								)}
 							>
 								{!isExpired && onQuickReactionsClick && (
@@ -299,7 +310,7 @@ const ChatMessage: React.FC<Props> = ({
 
 						{data.context?.forwarded && (
 							<div className="mb-1.25 flex justify-center text-[12px] text-ink/50">
-								<ReplyIcon className="mr-1.25 size-[0.7em]! -scale-x-100 text-ink/30!" />
+								<ReplyIcon className="me-1.25 size-[0.7em]! -scale-x-100 text-ink/30!" />
 								<span>{t('Forwarded')}</span>
 							</div>
 						)}
@@ -394,106 +405,104 @@ const ChatMessage: React.FC<Props> = ({
 							<MissingContent>{t('Unsupported message')}</MissingContent>
 						)}
 
-						{data.waba_payload?.text?.body ??
-						getMessageCaption(data) ??
-						data.waba_payload?.button?.text ??
-						data.waba_payload?.interactive?.button_reply?.title ? (
-							<PrintMessage
-								className="[word-break:break-word]"
-								message={
-									data.waba_payload?.text?.body ??
-									getMessageCaption(data) ??
-									data.waba_payload?.button?.text ??
-									data.waba_payload?.interactive?.button_reply?.title ??
-									''
-								}
-								linkify={true}
-							/>
-						) : (
-							// An empty line for the time to sit on, unless the error
-							// details below take that place
-							!hasErrorDetails && '\u00A0'
-						)}
-
-						{hasErrorDetails && (
-							<ChatMessageErrors data={data} retryMessage={retryMessage} />
-						)}
-
-						<span
-							// The time and status, floating at the bubble's bottom right
-							className={cn('float-right', data.from_us && 'cursor-pointer')}
-							onClick={() => {
-								if (data.from_us && isInfoClickable) {
-									const clonedMessage = clone(data) as Message;
-									// Injecting reactions
-									clonedMessage.reactions = reactions;
-									setMessageWithStatuses?.(clonedMessage);
-									dispatch(setState({ isMessageStatusesVisible: true }));
-								}
-							}}
-						>
-							<span className="ml-2.5 text-[length:x-small] text-ink/60">
-								<Moment
-									date={getMessageTimestamp(data)}
-									format={dateFormat}
-									unix
+						{/* The text in its own direction, the time at its end; without
+						letters, the layout's direction */}
+						<div dir={getTextDirection(messageText)}>
+							{messageText ? (
+								<PrintMessage
+									className="[word-break:break-word]"
+									message={messageText}
+									linkify={true}
 								/>
-							</span>
+							) : (
+								// An empty line for the time to sit on, unless the error
+								// details below take that place
+								!hasErrorDetails && '\u00A0'
+							)}
 
-							{(!data.is_failed || hasAnyStatus(data)) && data.from_us && (
-								<>
-									{/* The agent's messages are sent by another app: their
+							{hasErrorDetails && (
+								// The interface's text, in its direction
+								<div dir={i18next.dir()}>
+									<ChatMessageErrors data={data} retryMessage={retryMessage} />
+								</div>
+							)}
+
+							<span
+								// The time and status, floating at the end of the text's last line
+								className={cn('float-end', data.from_us && 'cursor-pointer')}
+								onClick={() => {
+									if (data.from_us && isInfoClickable) {
+										const clonedMessage = clone(data) as Message;
+										// Injecting reactions
+										clonedMessage.reactions = reactions;
+										setMessageWithStatuses?.(clonedMessage);
+										dispatch(setState({ isMessageStatusesVisible: true }));
+									}
+								}}
+							>
+								<span className="ms-2.5 text-[length:x-small] text-ink/60">
+									<Moment
+										date={getMessageTimestamp(data)}
+										format={dateFormat}
+										unix
+									/>
+								</span>
+
+								{(!data.is_failed || hasAnyStatus(data)) && data.from_us && (
+									<>
+										{/* The agent's messages are sent by another app: their
 									statuses may never reach the inbox, so no clock */}
-									{isPending(data) && !data.sent_by_mba && (
-										<AccessTimeIcon
-											className={statusIconClassName(false)}
-											color="inherit"
-											style={iconStyles}
-										/>
-									)}
+										{isPending(data) && !data.sent_by_mba && (
+											<AccessTimeIcon
+												className={statusIconClassName(false)}
+												color="inherit"
+												style={iconStyles}
+											/>
+										)}
 
-									{isJustSent(data) && (
-										<DoneIcon
-											className={statusIconClassName()}
-											color="inherit"
-											style={iconStyles}
-										/>
-									)}
+										{isJustSent(data) && (
+											<DoneIcon
+												className={statusIconClassName()}
+												color="inherit"
+												style={iconStyles}
+											/>
+										)}
 
-									{isDeliveredOrRead(data) && (
-										<DoneAllIcon
-											// Grey, light blue once read
-											className={cn(
-												statusIconClassName(),
-												'fill-[#8990b4]! transition-[fill] duration-300 ease-[ease]',
-												isRead(data) && 'fill-light-blue!'
-											)}
-											color="inherit"
-											style={iconStyles}
-										/>
-									)}
-								</>
-							)}
+										{isDeliveredOrRead(data) && (
+											<DoneAllIcon
+												// Grey, light blue once read
+												className={cn(
+													statusIconClassName(),
+													'fill-[#8990b4]! transition-[fill] duration-300 ease-[ease]',
+													isRead(data) && 'fill-light-blue!'
+												)}
+												color="inherit"
+												style={iconStyles}
+											/>
+										)}
+									</>
+								)}
 
-							{data.is_failed && !hasAnyStatus(data) && (
-								<ErrorIcon
-									className={cn(statusIconClassName(), '[&_*]:fill-[red]')}
-									color="inherit"
-									style={iconStyles}
-								/>
-							)}
-						</span>
+								{data.is_failed && !hasAnyStatus(data) && (
+									<ErrorIcon
+										className={cn(statusIconClassName(), '[&_*]:fill-[red]')}
+										color="inherit"
+										style={iconStyles}
+									/>
+								)}
+							</span>
+						</div>
 
 						{reactionsWithCount && reactionsWithCount.length > 0 && (
 							<div
-								className="absolute left-1.25 flex h-[23px] cursor-pointer items-center gap-1.25 rounded-[12px] border border-chat-bg bg-white px-1.25 text-[15px] shadow-[0_3px_5px_-6px_rgba(0,0,45,0.4)]"
+								className="absolute inset-s-1.25 flex h-[23px] cursor-pointer items-center gap-1.25 rounded-[12px] border border-chat-bg bg-white px-1.25 text-[15px] shadow-[0_3px_5px_-6px_rgba(0,0,45,0.4)]"
 								onClick={(event) => onReactionDetailsClick?.(event, data)}
 							>
 								{reactionsWithCount.map((item) => (
 									<div
 										className={cn(
 											reactionClassName,
-											'[&_.emoji-mart-emoji]:size-[15px]! [&_.printMessage>span]:flex'
+											'[&_.emoji-mart-emoji]:size-[15px]! [&_.printMessage>bdi>span]:flex'
 										)}
 										key={item.emoji}
 									>

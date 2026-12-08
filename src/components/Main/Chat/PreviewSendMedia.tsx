@@ -255,7 +255,7 @@ const PreviewSendMedia: React.FC<Props> = ({
 
 	return (
 		<div
-			className="absolute top-14 right-0 bottom-0 left-0 z-150 flex flex-col overflow-hidden bg-gray-light"
+			className="absolute top-14 inset-e-0 bottom-0 inset-s-0 z-150 flex flex-col overflow-hidden bg-gray-light"
 			onDragEnter={() => setDragOverlayVisible(true)}
 			onDrop={(event) => {
 				setDragOverlayVisible(false);
@@ -288,7 +288,7 @@ const PreviewSendMedia: React.FC<Props> = ({
 					</div>
 				)}
 				{fileCount > 1 && chosenIndex >= 0 && (
-					<span className="mr-3 shrink-0 text-[12px] font-medium text-muted-foreground tabular-nums">
+					<span className="me-3 shrink-0 text-[12px] font-medium text-muted-foreground tabular-nums">
 						{chosenIndex + 1} / {fileCount}
 					</span>
 				)}
@@ -367,7 +367,7 @@ const PreviewSendMedia: React.FC<Props> = ({
 			)}
 
 			{/* All selected files, more files, and send */}
-			<div className="flex flex-none items-center gap-3 border-t border-ink/6 bg-white py-3 pr-4 pl-3 max-md:pr-3">
+			<div className="flex flex-none items-center gap-3 border-t border-ink/6 bg-white py-3 pe-4 ps-3 max-md:pe-3">
 				<div className="min-w-0 flex-1 overflow-x-auto">
 					<div className="mx-auto flex w-max items-center gap-2 p-1.5">
 						{files.map((file) => (
@@ -422,7 +422,7 @@ const PreviewSendMedia: React.FC<Props> = ({
 								<button
 									type="button"
 									aria-label={t('Remove')}
-									className="absolute -top-1 -right-1 flex size-5.5 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-ink/75 p-0 opacity-0 transition-opacity group-hover/thumb:opacity-100 hover:bg-ink focus-visible:opacity-100 max-md:opacity-100 [&_.app-icon]:size-3! [&_.app-icon]:text-white!"
+									className="absolute -top-1 -inset-e-1 flex size-5.5 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-ink/75 p-0 opacity-0 transition-opacity group-hover/thumb:opacity-100 hover:bg-ink focus-visible:opacity-100 max-md:opacity-100 [&_.app-icon]:size-3! [&_.app-icon]:text-white!"
 									onClick={() => deleteByIndex(parseInt(file.key))}
 								>
 									<CloseIcon />
@@ -460,7 +460,7 @@ const PreviewSendMedia: React.FC<Props> = ({
 					>
 						<SendIcon />
 						{fileCount > 1 && (
-							<span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-ink px-1 text-[10px] font-semibold text-white tabular-nums">
+							<span className="absolute -top-1 -inset-e-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-ink px-1 text-[10px] font-semibold text-white tabular-nums">
 								{fileCount}
 							</span>
 						)}

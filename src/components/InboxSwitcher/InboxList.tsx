@@ -1,4 +1,5 @@
 import React from 'react';
+import BidiText from '@src/components/BidiText/BidiText';
 import { useTranslation } from 'react-i18next';
 import CheckIcon from '@src/components/icons/Check';
 import {
@@ -58,9 +59,13 @@ export const InboxLabel: React.FC<{ tenant: Tenant; className?: string }> = ({
 	const subtitle = getInboxSubtitle(tenant);
 	return (
 		<span className={cn('flex min-w-0 flex-1 flex-col', className)}>
-			<span className="truncate font-medium">{getInboxTitle(tenant)}</span>
+			<span className="truncate font-medium">
+				<BidiText>{getInboxTitle(tenant)}</BidiText>
+			</span>
 			{subtitle && (
-				<span className="truncate text-[12px] text-menu-muted">{subtitle}</span>
+				<span className="truncate text-[12px] text-menu-muted">
+					<bdi dir="ltr">{subtitle}</bdi>
+				</span>
 			)}
 		</span>
 	);

@@ -1,8 +1,10 @@
 import React, { KeyboardEvent, MouseEvent, TouchEvent, useMemo } from 'react';
+import BidiText from '@src/components/BidiText/BidiText';
+import { getCalendarShort } from '@src/helpers/DateHelper';
 import HourglassBottomIcon from '@src/components/icons/HourglassBottom';
 import { extractAvatarFromContactProviderData } from '@src/helpers/Helpers';
 import { handleDragOver } from '@src/helpers/FileHelper';
-import { CALENDAR_SHORT } from '@src/Constants';
+
 import ChatMessageShortContent from '../Main/Chat/ChatMessage/ChatMessageShortContent';
 import { addPlus } from '@src/helpers/PhoneNumberHelper';
 import { useIsUserActionsRestricted } from '@src/hooks/useIsUserActionsRestricted';
@@ -40,8 +42,8 @@ const nameClassName = 'line-clamp-1 text-ellipsis break-all';
 // The last message, cut to one line, with its dimmed type and reply icons.
 // The reply arrow keeps its own smaller size.
 const lastMessageClassName = cn(
-	'mr-1.25 line-clamp-1 text-ellipsis break-all',
-	'[&_.app-icon]:mr-1.25 [&_.app-icon]:-ml-0.5 [&_.app-icon]:text-ink/30! [&_.app-icon:not(.replyIcon)]:size-[0.8em]!',
+	'me-1.25 line-clamp-1 text-ellipsis break-all',
+	'[&_.app-icon]:me-1.25 [&_.app-icon]:-ms-0.5 [&_.app-icon]:text-ink/30! [&_.app-icon:not(.replyIcon)]:size-[0.8em]!',
 	'[&_.chatMessageTypeLabel]:font-semibold [&_.emoji-mart-emoji]:size-4.5!'
 );
 
@@ -153,7 +155,7 @@ const ChatListItem = (props: any) => {
 		<div
 			role="button"
 			tabIndex={0}
-			className="group/chat relative flex w-full cursor-pointer items-center p-0 text-left outline-none! select-none"
+			className="group/chat relative flex w-full cursor-pointer items-center p-0 text-start outline-none! select-none"
 			onClick={handleClick}
 			onKeyDown={handleKeyDown}
 		>
@@ -176,7 +178,7 @@ const ChatListItem = (props: any) => {
 						// Takes the room of MUI's 42px checkbox (and its margins)
 						// around an 18px box
 						<Checkbox
-							className="mr-4.25 ml-0.5"
+							className="me-4.25 ms-0.5"
 							checked={isSelected}
 							color="primary"
 							disabled={isDisabled}
@@ -207,13 +209,13 @@ const ChatListItem = (props: any) => {
 						</CustomAvatar>
 
 						{newMessagesForChat > 0 && (
-							<div className="absolute -bottom-0.75 left-8.25 flex min-w-4.5 items-center justify-center rounded-[10px] border border-[red] bg-[red] px-1.25 py-px text-[10px] font-semibold text-white">
+							<div className="absolute -bottom-0.75 inset-s-8.25 flex min-w-4.5 items-center justify-center rounded-[10px] border border-[red] bg-[red] px-1.25 py-px text-[10px] font-semibold text-white">
 								{newMessagesForChat > 99 ? '99+' : newMessagesForChat}
 							</div>
 						)}
 					</div>
 
-					<div className="ml-3.75 flex-1">
+					<div className="ms-3.75 flex-1">
 						<div className="flex items-center justify-between gap-1.25">
 							<h2 className="flex-1 text-[14px] font-semibold [&_.emoji-mart-emoji]:size-3.5!">
 								{props.keyword && props.keyword.trim().length > 0 ? (
@@ -224,8 +226,10 @@ const ChatListItem = (props: any) => {
 									/>
 								) : (
 									<span className={nameClassName}>
-										{props.contactProvidersData[data.wa_id]?.[0]?.name ??
-											getChatContactName(data)}
+										<BidiText>
+											{props.contactProvidersData[data.wa_id]?.[0]?.name ??
+												getChatContactName(data)}
+										</BidiText>
 									</span>
 								)}
 							</h2>
@@ -267,8 +271,8 @@ const ChatListItem = (props: any) => {
 									side="top"
 									disableHoverableContent
 								>
-									<div className="flex h-4.75 items-center justify-center rounded-[10px] bg-primary pr-1.25 text-[12px] font-semibold text-white transition-[background-color] duration-800 ease-in">
-										<div className="mr-0.75 flex size-4.75 items-center justify-center rounded-[15px] bg-black/20 [&_.app-icon]:size-[11px]! [&_.app-icon]:text-white!">
+									<div className="flex h-4.75 items-center justify-center rounded-[10px] bg-primary pe-1.25 text-[12px] font-semibold text-white transition-[background-color] duration-800 ease-in">
+										<div className="me-0.75 flex size-4.75 items-center justify-center rounded-[15px] bg-black/20 [&_.app-icon]:size-[11px]! [&_.app-icon]:text-white!">
 											<HourglassBottomIcon />
 										</div>
 										<span>{timeLeft}</span>
@@ -299,8 +303,11 @@ const ChatListItem = (props: any) => {
 							<div className="min-w-0 flex-1">
 								{lastMessageParticipant && (
 									// Who wrote last in the group, before what they wrote
-									<span className="float-left mr-1 max-w-[45%] truncate font-semibold text-ink/80">
-										{getGroupParticipantName(lastMessageParticipant)}:
+									<span className="float-start me-1 max-w-[45%] truncate font-semibold text-ink/80">
+										<BidiText>
+											{getGroupParticipantName(lastMessageParticipant)}
+										</BidiText>
+										:
 									</span>
 								)}
 								<ChatMessageShortContent
@@ -323,7 +330,7 @@ const ChatListItem = (props: any) => {
 
 							<div className="flex items-baseline">
 								{data.tags?.length > 0 && (
-									<div className="mr-1.25 ml-1.75 flex w-max">
+									<div className="me-1.25 ms-1.75 flex w-max">
 										<SimpleTooltip
 											title={generateTagNames()}
 											disableHoverableContent
@@ -331,7 +338,7 @@ const ChatListItem = (props: any) => {
 											<div>
 												{data.tags.slice(0, 3).map((tagItem, tagIndex) => (
 													<SellIcon
-														className="-ml-1.75 size-[0.7em]!"
+														className="-ms-1.75 size-[0.7em]!"
 														key={tagIndex.toString()}
 														style={{
 															fill: tagItem.web_inbox_color,
@@ -347,7 +354,7 @@ const ChatListItem = (props: any) => {
 									<Moment
 										className="text-[10px] font-normal text-ink/60"
 										date={getLastMessageTimestamp(data)}
-										calendar={CALENDAR_SHORT}
+										calendar={getCalendarShort()}
 										unix
 									/>
 								)}
@@ -358,13 +365,13 @@ const ChatListItem = (props: any) => {
 
 				{!isUserActionsRestricted && !isWhatsAppGroup && (
 					// Shown while the row is hovered, except on narrow screens
-					<span className="absolute right-3.75 bottom-px ml-1.25 text-[10px] text-ink/65 opacity-0 transition-opacity duration-100 ease-[ease] group-hover/chat:opacity-100 max-md:group-hover/chat:hidden">
-						{addPlus(data.wa_id)}
+					<span className="absolute inset-e-3.75 bottom-px ms-1.25 text-[10px] text-ink/65 opacity-0 transition-opacity duration-100 ease-[ease] group-hover/chat:opacity-100 max-md:group-hover/chat:hidden">
+						<bdi dir="ltr">{addPlus(data.wa_id)}</bdi>
 					</span>
 				)}
 
 				{hasFailedMessages() && (
-					<div className="absolute top-0.75 left-2 [&_.app-icon]:size-5.5! [&_.app-icon]:text-[red]!">
+					<div className="absolute top-0.75 inset-s-2 [&_.app-icon]:size-5.5! [&_.app-icon]:text-[red]!">
 						<SimpleTooltip
 							title={t('This chat has failed messages!')}
 							disableHoverableContent

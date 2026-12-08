@@ -2,6 +2,8 @@ import * as React from 'react';
 import * as RechartsPrimitive from 'recharts';
 import type { TooltipValueType } from 'recharts';
 import { cn } from '@src/lib/utils';
+import i18next from 'i18next';
+import { getIntlLocale } from '@src/helpers/LocaleHelper';
 
 /*
  * shadcn's chart: Recharts inside a ChartContainer whose `config` names each
@@ -242,7 +244,9 @@ function ChartTooltipContent({
 												<span className="font-medium tabular-nums">
 													{typeof item.value === 'number'
 														? valueFormatter?.(item.value) ??
-														  item.value.toLocaleString()
+														  item.value.toLocaleString(
+																getIntlLocale(i18next.language)
+														  )
 														: String(item.value)}
 												</span>
 											)}

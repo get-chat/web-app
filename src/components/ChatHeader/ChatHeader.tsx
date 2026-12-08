@@ -181,7 +181,7 @@ const ChatHeader: React.FC<Props> = ({
 
 	return (
 		<div
-			className="flex h-(--header-height) items-center border-l border-[lightgray] bg-[#6843301f] px-[15px] max-md:z-1 max-md:border-l-0 max-md:px-2.5 max-md:py-1 max-md:shadow-[0_4px_5px_-6px_rgba(0,0,45,0.4)]"
+			className="flex h-(--header-height) items-center border-s border-[lightgray] bg-[#6843301f] px-[15px] max-md:z-1 max-md:border-s-0 max-md:px-2.5 max-md:py-1 max-md:shadow-[0_4px_5px_-6px_rgba(0,0,45,0.4)]"
 			onDrop={(event) => event.preventDefault()}
 		>
 			{!isChatOnly && (
@@ -190,7 +190,7 @@ const ChatHeader: React.FC<Props> = ({
 						variant="ghost"
 						color="neutral"
 						size="icon-xl"
-						className={cn(headerIconButton, 'mr-[5px]')}
+						className={cn(headerIconButton, 'me-[5px]')}
 						onClick={closeChat}
 					>
 						<ArrowBack />
@@ -208,7 +208,7 @@ const ChatHeader: React.FC<Props> = ({
 				{!person ? (
 					<>
 						<Skeleton variant="circular" className="size-10" />
-						<div className="pl-[15px]">
+						<div className="ps-[15px]">
 							<Skeleton className="w-[140px] text-[16px]" />
 							<Skeleton className="w-[100px] text-[12px]" />
 						</div>
@@ -235,7 +235,7 @@ const ChatHeader: React.FC<Props> = ({
 							)}
 						</CustomAvatar>
 
-						<div className="pl-[15px]">
+						<div className="ps-[15px]">
 							<PrintMessage
 								as="h3"
 								className="mb-0 text-base text-chat-icon-dark [&_.emoji-mart-emoji]:size-4!"
@@ -274,7 +274,7 @@ const ChatHeader: React.FC<Props> = ({
 									person.wa_id &&
 									!isUserActionsRestricted && (
 										<span className="text-chat-icon max-sm:hidden">
-											{addPlus(person.wa_id)}
+											<bdi dir="ltr">{addPlus(person.wa_id)}</bdi>
 										</span>
 									)}
 
@@ -321,7 +321,7 @@ const ChatHeader: React.FC<Props> = ({
 
 			<div className="flex justify-between">
 				{chat && (
-					<div className="mr-[5px] flex items-center justify-center gap-2.5 max-sm:hidden">
+					<div className="me-[5px] flex items-center justify-center gap-2.5 max-sm:hidden">
 						<TagsChip
 							className="bg-chat-bg"
 							waId={waId}

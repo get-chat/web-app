@@ -124,8 +124,8 @@ const ChatBodySkeleton: React.FC<PanelTransitionProps> = ({
 			// The body's border, invisible: a shorthand set by ChatView, so the
 			// colour has to follow it, which classes can't guarantee
 			style={{
-				borderLeft: 'var(--chat-body-border-left)',
-				borderLeftColor: 'transparent',
+				borderInlineStart: 'var(--chat-body-border-start)',
+				borderInlineStartColor: 'transparent',
 			}}
 			onAnimationEnd={onAnimationEnd}
 		>
@@ -179,7 +179,7 @@ const ChatBodySkeleton: React.FC<PanelTransitionProps> = ({
 										variant="rounded"
 										className={cn(
 											'relative mb-6.25 max-w-[70%] rounded-[12px]',
-											row.isOutgoing && 'ml-auto',
+											row.isOutgoing && 'ms-auto',
 											bubbleIndex === 0
 												? messageBubbleTailClassName(row.isOutgoing)
 												: '-mt-5.5'

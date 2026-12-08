@@ -161,7 +161,7 @@ const AcceptInviteDialog: React.FC = () => {
 							className="mb-5"
 						/>
 
-						<DialogTitle className="pr-0 text-[20px]/[1.3] font-semibold tracking-[-0.01em] max-md:text-[18px]">
+						<DialogTitle className="pe-0 text-[20px]/[1.3] font-semibold tracking-[-0.01em] max-md:text-[18px]">
 							{joinedTenant
 								? t("You've joined %s", {
 										postProcess: 'sprintf',
@@ -180,7 +180,7 @@ const AcceptInviteDialog: React.FC = () => {
 						</DialogDescription>
 
 						{!joinedTenant && (
-							<div className="mt-6 flex w-full items-center gap-3 rounded-[12px] bg-gray-lighter px-4 py-3 text-left">
+							<div className="mt-6 flex w-full items-center gap-3 rounded-[12px] bg-gray-lighter px-4 py-3 text-start">
 								<div className="min-w-0 flex-1">
 									<div className="text-[12px] text-muted-foreground">
 										{t('Accepting as')}
@@ -209,7 +209,7 @@ const AcceptInviteDialog: React.FC = () => {
 						)}
 
 						{error && (
-							<Alert className="mt-3 w-full text-left" severity="error">
+							<Alert className="mt-3 w-full text-start" severity="error">
 								{t(error)}
 							</Alert>
 						)}

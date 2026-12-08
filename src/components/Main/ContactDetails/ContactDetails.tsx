@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { getCalendarNormal } from '@src/helpers/DateHelper';
 import PersonIcon from '@src/components/icons/Person';
 import GroupIcon from '@src/components/icons/Group';
-import { CALENDAR_NORMAL, CHAT_KEY_PREFIX } from '@src/Constants';
+import { CHAT_KEY_PREFIX } from '@src/Constants';
 import Moment from 'react-moment';
 // @ts-ignore
 import googleLogo from '../../../assets/images/ic-google.png';
@@ -25,7 +26,7 @@ import SidePanel from '@src/components/SidePanel';
 import { ProfileSection } from '@src/components/ProfilePanel';
 
 // The icons in front of the assignees
-const assigneeIconClassName = 'mr-2.5 size-[0.8em]! align-middle';
+const assigneeIconClassName = 'me-2.5 size-[0.8em]! align-middle';
 
 interface Props extends PanelTransitionProps {
 	contactProvidersData: { [key: string]: any };
@@ -124,7 +125,7 @@ const ContactDetails: React.FC<Props> = ({
 							Last message:{' '}
 							{contactData.last_message_timestamp &&
 							contactData.last_message_timestamp > 0 ? (
-								<Moment unix calendar={CALENDAR_NORMAL}>
+								<Moment unix calendar={getCalendarNormal()}>
 									{contactData.last_message_timestamp}
 								</Moment>
 							) : (
@@ -142,12 +143,12 @@ const ContactDetails: React.FC<Props> = ({
 							<div className="mt-3">
 								{currentChatTags.map((tag, index) => (
 									<div
-										className="mr-2.5 inline-block cursor-pointer"
+										className="me-2.5 inline-block cursor-pointer"
 										key={index}
 										onClick={() => dispatch(setFilterTagId(tag.id))}
 									>
 										<SellIcon
-											className="mr-1.25 align-baseline"
+											className="me-1.25 align-baseline"
 											style={{ fill: tag.web_inbox_color }}
 										/>
 										<span className="font-semibold inline-block max-w-[150px] truncate">
@@ -195,7 +196,7 @@ const ContactDetails: React.FC<Props> = ({
 						<ProfileSection>
 							<div className="text-[16px]">{t('WhatsApp Phone Number')}</div>
 							<a className="text-light-blue" href={'tel:+' + contactData.wa_id}>
-								{addPlus(contactData.wa_id)}
+								<bdi dir="ltr">{addPlus(contactData.wa_id)}</bdi>
 							</a>
 						</ProfileSection>
 					)}
@@ -207,7 +208,7 @@ const ContactDetails: React.FC<Props> = ({
 									key={index + '_' + providerData.contact_provider.id}
 								>
 									<div className="text-[16px]">
-										<div className="mb-3 inline-block rounded-[16px] bg-gray-light px-2.5 py-1.25 text-ink/80 [&_img]:mr-1 [&_img]:size-4 [&_img]:align-middle">
+										<div className="mb-3 inline-block rounded-[16px] bg-gray-light px-2.5 py-1.25 text-ink/80 [&_img]:me-1 [&_img]:size-4 [&_img]:align-middle">
 											{providerData.contact_provider.type === 'google' && (
 												<img
 													src={googleLogo}
@@ -235,10 +236,12 @@ const ContactDetails: React.FC<Props> = ({
 															className="text-light-blue"
 															href={'tel:' + addPlus(phoneNumber.phone_number)}
 														>
-															<span>{addPlus(phoneNumber.phone_number)}</span>
+															<bdi dir="ltr">
+																{addPlus(phoneNumber.phone_number)}
+															</bdi>
 														</a>
 														{phoneNumber.description && (
-															<span className="ml-1.25">
+															<span className="ms-1.25">
 																({phoneNumber.description})
 															</span>
 														)}
@@ -262,7 +265,7 @@ const ContactDetails: React.FC<Props> = ({
 																{emailAddress.email_address}
 															</a>
 															{emailAddress.description && (
-																<span className="ml-1.25">
+																<span className="ms-1.25">
 																	({emailAddress.description})
 																</span>
 															)}

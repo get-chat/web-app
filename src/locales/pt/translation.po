@@ -1984,3 +1984,15 @@ msgstr "Aguarde até que sua última mensagem seja enviada e tente novamente."
 
 msgid "The AI agent could not take the chat back. It stays with the team."
 msgstr "O agente de IA não conseguiu retomar o chat. Ele continua com a equipe."
+
+msgid "Us"
+msgstr "Nós"
+
+msgid "Today at"
+msgstr "Hoje às"
+
+msgid "Yesterday at"
+msgstr "Ontem às"
+
+msgid "at"
+msgstr "às"

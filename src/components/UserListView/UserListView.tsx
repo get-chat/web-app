@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import BidiText from '@src/components/BidiText/BidiText';
 import React, { useEffect, useState } from 'react';
 import PersonAddAltIcon from '@src/components/icons/PersonAdd';
 import InfoOutlinedIcon from '@src/components/icons/Info';
@@ -204,7 +205,7 @@ const UserListView: React.FC<Props> = ({
 										// Presence dot on the avatar's corner
 										<span
 											className={cn(
-												'absolute right-0 bottom-0 size-3 rounded-full ring-2 ring-white transition-[background-color] duration-200',
+												'absolute inset-e-0 bottom-0 size-3 rounded-full ring-2 ring-white transition-[background-color] duration-200',
 												isAvailable ? 'bg-success' : 'bg-warning-strong'
 											)}
 										/>
@@ -213,7 +214,7 @@ const UserListView: React.FC<Props> = ({
 
 								<div className="flex min-w-0 flex-1 flex-col">
 									<div className="truncate text-[14px] font-semibold text-foreground">
-										{user.username}
+										<BidiText>{user.username}</BidiText>
 									</div>
 									<div
 										className="truncate text-[12px] text-muted-foreground"

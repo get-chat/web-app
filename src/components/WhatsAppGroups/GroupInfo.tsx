@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import BidiText from '@src/components/BidiText/BidiText';
 import { useTranslation } from 'react-i18next';
 import Moment from 'react-moment';
 import SidePanel from '@src/components/SidePanel';
@@ -75,7 +76,7 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({
 }) => (
 	<div className="flex items-baseline justify-between gap-4 py-1 text-[14px]">
 		<span className="shrink-0 text-ink/60">{label}</span>
-		<span className="min-w-0 text-right">{children}</span>
+		<span className="min-w-0 text-end">{children}</span>
 	</div>
 );
 
@@ -242,10 +243,12 @@ const PersonRow: React.FC<{
 					.toUpperCase()}
 			</CustomAvatar>
 			<div className="flex min-w-0 flex-1 flex-col">
-				<span className="truncate text-[13.5px]/5 font-medium">{name}</span>
+				<span className="truncate text-[13.5px]/5 font-medium">
+					<BidiText>{name}</BidiText>
+				</span>
 				{(number || detail) && (
 					<span className="truncate text-[12px]/4 text-ink/50 tabular-nums">
-						{number}
+						{number && <bdi dir="ltr">{number}</bdi>}
 						{number && detail ? ' · ' : null}
 						{detail}
 					</span>
@@ -489,7 +492,7 @@ const GroupInfo: React.FC<PanelTransitionProps> = ({
 								<Button
 									variant="unstyled"
 									size="none"
-									className="absolute -right-0.5 -bottom-0.5 size-8 rounded-full bg-ink text-white shadow-[0_0_0_3px_#fff] hover:bg-ink/85 [&_.app-icon]:size-4.5! [&_.app-icon]:text-white!"
+									className="absolute -inset-e-0.5 -bottom-0.5 size-8 rounded-full bg-ink text-white shadow-[0_0_0_3px_#fff] hover:bg-ink/85 [&_.app-icon]:size-4.5! [&_.app-icon]:text-white!"
 									aria-label={t('Change group picture')}
 									loading={isUploadingPicture}
 									onClick={() => pictureInput.current?.click()}

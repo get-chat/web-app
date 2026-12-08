@@ -139,14 +139,14 @@ function SelectItem({
 		<SelectPrimitive.Item
 			data-slot="select-item"
 			className={cn(
-				"relative flex h-8 w-full cursor-pointer items-center gap-3.5 pr-10 pl-4 text-sm outline-none! select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-menu-hover data-[state=checked]:font-medium [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-menu-icon! [&_svg:not([class*='size-'])]:size-[19px]! *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+				"relative flex h-8 w-full cursor-pointer items-center gap-3.5 pe-10 ps-4 text-sm outline-none! select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-menu-hover data-[state=checked]:font-medium [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-menu-icon! [&_svg:not([class*='size-'])]:size-[19px]! *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
 				className
 			)}
 			{...props}
 		>
 			<span
 				data-slot="select-item-indicator"
-				className="absolute right-4 flex items-center justify-center"
+				className="absolute inset-e-4 flex items-center justify-center"
 			>
 				<SelectPrimitive.ItemIndicator>
 					<CheckIcon className="size-[18px]! text-selection!" />

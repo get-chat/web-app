@@ -1,8 +1,10 @@
 import React from 'react';
+import BidiText from '@src/components/BidiText/BidiText';
+import { getCalendarShort } from '@src/helpers/DateHelper';
 import useReactions from '@src/hooks/useReactions';
 import PrintMessage from '@src/components/PrintMessage';
 import Moment from 'react-moment';
-import { CALENDAR_SHORT } from '@src/Constants';
+
 import { Message } from '@src/types/messages';
 import { getSenderName } from '@src/helpers/MessageHelper';
 import {
@@ -63,12 +65,12 @@ const ReactionDetails: React.FC<Props> = ({
 						.map((reaction) => (
 							<div className="flex flex-col justify-start" key={reaction.id}>
 								<div className="truncate text-[12px]">
-									{getSenderName(reaction)}
+									<BidiText>{getSenderName(reaction)}</BidiText>
 								</div>
 								<div className="mb-1.25 text-[length:x-small] text-ink/60">
 									<Moment
 										date={reaction.waba_payload?.timestamp}
-										calendar={CALENDAR_SHORT}
+										calendar={getCalendarShort()}
 										unix
 									/>
 								</div>

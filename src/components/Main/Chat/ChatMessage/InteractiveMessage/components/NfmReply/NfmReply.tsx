@@ -73,7 +73,10 @@ const NfmReply: React.FC<Props> = ({ data, messageId }) => {
 					)}
 
 					{response && (
-						<ul className="[word-break:break-word]" style={{ paddingLeft: 15 }}>
+						<ul
+							className="[word-break:break-word]"
+							style={{ paddingInlineStart: 15 }}
+						>
 							{fields.map(([key, value]) => (
 								<li key={key}>
 									{key}: {formatValue(value)}

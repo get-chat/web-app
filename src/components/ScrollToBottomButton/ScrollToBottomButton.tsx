@@ -26,7 +26,7 @@ const ScrollToBottomButton: React.FC<Props> = ({
 	// Holds the button and its badge, as MUI's Badge did
 	<span
 		className={cn(
-			'absolute right-5 bottom-[22px] z-10 inline-flex',
+			'absolute inset-e-5 bottom-[22px] z-10 inline-flex',
 			zoomTransition(isVisible)
 		)}
 	>
@@ -45,7 +45,7 @@ const ScrollToBottomButton: React.FC<Props> = ({
 				variant="solid"
 				color="primary"
 				size="sm"
-				className="absolute top-[3px] left-[3px] z-1 min-w-5 -translate-x-1/2 -translate-y-1/2"
+				className="absolute top-[3px] inset-s-[3px] z-1 min-w-5 -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2"
 			>
 				{newMessageCount > 99 ? '99+' : newMessageCount}
 			</Badge>

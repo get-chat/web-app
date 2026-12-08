@@ -149,10 +149,10 @@ const StartChat: React.FC<Props> = ({ onHide, isExiting, onAnimationEnd }) => {
 				>
 					<button
 						type="button"
-						className="relative flex w-full cursor-pointer items-center border-0 bg-transparent p-0 text-left text-[14px] text-inherit transition-[background-color] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] outline-none! hover:bg-(--color-primary-transparent-darker) focus-visible:bg-(--color-primary-transparent-darker)"
+						className="relative flex w-full cursor-pointer items-center border-0 bg-transparent p-0 text-start text-[14px] text-inherit transition-[background-color] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] outline-none! hover:bg-(--color-primary-transparent-darker) focus-visible:bg-(--color-primary-transparent-darker)"
 					>
 						<div
-							className="flex-1 px-3.75 py-5 [&_.app-icon]:mr-2.5 [&_.app-icon]:size-[0.8em]! [&_.app-icon]:text-primary!"
+							className="flex-1 px-3.75 py-5 [&_.app-icon]:me-2.5 [&_.app-icon]:size-[0.8em]! [&_.app-icon]:text-primary!"
 							data-test-id="start-new-chat"
 						>
 							<DialpadIcon />

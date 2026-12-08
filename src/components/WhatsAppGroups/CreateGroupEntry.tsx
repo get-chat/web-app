@@ -63,7 +63,7 @@ const CreateGroupEntry: React.FC<Props> = ({ onCreated, className }) => {
 				>
 					<button
 						type="button"
-						className="relative flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-3.75 py-3.5 text-left text-[14px] text-primary transition-[background-color] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] outline-none! hover:bg-(--color-primary-transparent-darker) focus-visible:bg-(--color-primary-transparent-darker) disabled:pointer-events-none disabled:opacity-55 [&_.app-icon]:size-[1.1em]! [&_.app-icon]:text-primary!"
+						className="relative flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-3.75 py-3.5 text-start text-[14px] text-primary transition-[background-color] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] outline-none! hover:bg-(--color-primary-transparent-darker) focus-visible:bg-(--color-primary-transparent-darker) disabled:pointer-events-none disabled:opacity-55 [&_.app-icon]:size-[1.1em]! [&_.app-icon]:text-primary!"
 						disabled={isDisabled}
 						onClick={() => setDialogOpen(true)}
 						data-test-id="create-group"
