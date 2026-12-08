@@ -89,5 +89,6 @@
 	"group_add",
 	"groups",
 	"person_remove",
-	"block"
+	"block",
+	"language"
 ]

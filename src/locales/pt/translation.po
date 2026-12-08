@@ -1999,3 +1999,9 @@ msgstr "às"
 
 msgid "Last message:"
 msgstr "Última mensagem:"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Current language"
+msgstr "Idioma atual"

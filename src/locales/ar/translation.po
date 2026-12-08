@@ -2286,3 +2286,9 @@ msgstr "الساعة"
 
 msgid "Last message:"
 msgstr "آخر رسالة:"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Current language"
+msgstr "اللغة الحالية"

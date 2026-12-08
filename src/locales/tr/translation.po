@@ -2043,3 +2043,9 @@ msgstr "saat"
 
 msgid "Last message:"
 msgstr "Son mesaj:"
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "Current language"
+msgstr "Şu anki dil"

@@ -131,7 +131,11 @@ You can find the full list of languages codes in 639-1 at https://en.wikipedia.o
 - Run the following command by changing `en` to the new language code:
 `lang="en";i18next-conv --compatibilityJSON v4 -l $lang -s ./src/locales/${lang}/translation.po -t ./src/locales/${lang}/translation.json`
 
-- Open `/src/i18n.js` and add the new language to `resources` object in `init` options by importing the JSON translation output.
+- Open `/src/i18n.ts` and add the new language to `resources` object in `init` options by importing the JSON translation output.
+
+- In the same file, import moment's locale for the language (`import 'moment/locale/<code>';`) so dates are shown in it. If moment names that locale differently (as `pt-br` for our Brazilian `pt`), add it to `MOMENT_LOCALES` there too. Without the import, dates stay in English.
+
+- Add the language to `APP_LANGUAGES` in `/src/helpers/LanguageHelper.ts`, with its name in its own language. That list is also the app's `supportedLngs`: a language missing from it is neither offered in the language selector nor picked from the browser's language. A right-to-left language lays out right to left by itself (`<html dir>` follows the language), as long as views use logical classes (`pnpm lint:direction`).
 
 ## Styling
 
@@ -182,7 +186,7 @@ Use the theme tokens instead of raw values:
 
 ## Query Parameters
 
-- `lng`: Changes the language of the page. The value used must be Alpha-2 code. Please see the following directory for currently supported languages: https://github.com/get-chat/web-app/tree/master/src/locales
+- `lng`: Changes the language of the page. The value used must be Alpha-2 code. Please see the following directory for currently supported languages: https://github.com/get-chat/web-app/tree/master/src/locales. It wins over a language picked in the language selector, but isn't stored: without it, the page goes back to the picked language, or else the browser's.
 
 - `chat_only` or `chatonly`: Hides the sidebar. It is only used to view a single chat. Expected values are `1` and `0`.
 

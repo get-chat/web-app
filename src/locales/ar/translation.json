@@ -774,5 +774,7 @@
 	"Today at": "اليوم الساعة",
 	"Yesterday at": "أمس الساعة",
 	"at": "الساعة",
-	"Last message:": "آخر رسالة:"
+	"Last message:": "آخر رسالة:",
+	"Language": "اللغة",
+	"Current language": "اللغة الحالية"
 }

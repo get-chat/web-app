@@ -750,5 +750,7 @@
 	"Today at": "",
 	"Yesterday at": "",
 	"at": "",
-	"Last message:": ""
+	"Last message:": "",
+	"Language": "",
+	"Current language": ""
 }

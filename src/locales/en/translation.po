@@ -2282,4 +2282,9 @@ msgid "at"
 msgstr ""
 
 msgid "Last message:"
+
+msgid "Language"
+msgstr ""
+
+msgid "Current language"
 msgstr ""

@@ -660,5 +660,7 @@
 	"Today at": "Bugün saat",
 	"Yesterday at": "Dün saat",
 	"at": "saat",
-	"Last message:": "Son mesaj:"
+	"Last message:": "Son mesaj:",
+	"Language": "Dil",
+	"Current language": "Şu anki dil"
 }

@@ -55,5 +55,9 @@ export const initializeSentry = (config: AppConfig) => {
 
 		Sentry.setTag('browser_locale', navigator.language);
 		Sentry.setTag('page_locale', i18next.resolvedLanguage);
+		// The language can be changed from the sidebar menu
+		i18next.on('languageChanged', () => {
+			Sentry.setTag('page_locale', i18next.resolvedLanguage);
+		});
 	}
 };

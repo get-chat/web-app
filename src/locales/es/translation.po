@@ -2043,3 +2043,9 @@ msgstr "a las"
 
 msgid "Last message:"
 msgstr "Último mensaje:"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Current language"
+msgstr "Idioma actual"

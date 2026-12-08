@@ -21,7 +21,10 @@ jest.mock('@src/helpers/InboxHelper', () => ({
 }));
 // The password dialog renders <Trans>, which the shared mock lacks
 jest.mock('react-i18next', () => ({
-	useTranslation: () => ({ t: (key: string) => key }),
+	useTranslation: () => ({
+		t: (key: string) => key,
+		i18n: { language: 'en', resolvedLanguage: 'en' },
+	}),
 	Trans: ({ children }: { children: React.ReactNode }) => children,
 }));
 

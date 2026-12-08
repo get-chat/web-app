@@ -660,5 +660,7 @@
 	"Today at": "Hoy a las",
 	"Yesterday at": "Ayer a las",
 	"at": "a las",
-	"Last message:": "Último mensaje:"
+	"Last message:": "Último mensaje:",
+	"Language": "Idioma",
+	"Current language": "Idioma actual"
 }

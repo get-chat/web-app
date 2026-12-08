@@ -2044,3 +2044,9 @@ msgstr "o"
 
 msgid "Last message:"
 msgstr "Ostatnia wiadomość:"
+
+msgid "Language"
+msgstr "Język"
+
+msgid "Current language"
+msgstr "Bieżący język"
