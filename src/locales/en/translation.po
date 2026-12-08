@@ -2280,3 +2280,6 @@ msgstr ""
 
 msgid "at"
 msgstr ""
+
+msgid "Last message:"
+msgstr ""

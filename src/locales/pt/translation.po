@@ -1996,3 +1996,6 @@ msgstr "Ontem às"
 
 msgid "at"
 msgstr "às"
+
+msgid "Last message:"
+msgstr "Última mensagem:"

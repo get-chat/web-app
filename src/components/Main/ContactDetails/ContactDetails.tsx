@@ -122,7 +122,7 @@ const ContactDetails: React.FC<Props> = ({
 						)}
 
 						<div className="text-center text-[14px]">
-							Last message:{' '}
+							{t('Last message:')}{' '}
 							{contactData.last_message_timestamp &&
 							contactData.last_message_timestamp > 0 ? (
 								<Moment unix calendar={getCalendarNormal()}>

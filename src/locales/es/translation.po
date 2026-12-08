@@ -2040,3 +2040,6 @@ msgstr "Ayer a las"
 
 msgid "at"
 msgstr "a las"
+
+msgid "Last message:"
+msgstr "Último mensaje:"

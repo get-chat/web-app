@@ -86,7 +86,7 @@ msgid "Incorrect username or password."
 msgstr "اسم المستخدم أو كلمة المرور غير صحيحة."
 
 msgid "An error has occurred. Please try again later."
-msgstr "حدث خطأ. حاول مرة أخرى لاحقا."
+msgstr "حدث خطأ. يرجى المحاولة مرة أخرى لاحقا."
 
 msgid "Username"
 msgstr "اسم المستخدم"
@@ -104,7 +104,7 @@ msgid "We are validating your session, please wait."
 msgstr "جار التحقق من جلستك، يرجى الانتظار."
 
 msgid "Please log in to start"
-msgstr "سجل الدخول للبدء"
+msgstr "يرجى تسجيل الدخول للبدء"
 
 msgid "Search for messages in this chat"
 msgstr "ابحث عن رسائل في هذه المحادثة"
@@ -119,7 +119,7 @@ msgid "This contact has no phone number."
 msgstr "لا يوجد رقم هاتف لجهة الاتصال هذه."
 
 msgid "This chat is already assigned to another user. You can change the assignment of this chat only if the current person will unassign themselves or someone with admin access will clear the assignment."
-msgstr "هذه المحادثة مسندة بالفعل إلى مستخدم آخر. لا يمكنك تغيير إسنادها إلا إذا ألغى المستخدم الحالي إسنادها إلى نفسه أو أزال أحد المسؤولين الإسناد."
+msgstr "هذه المحادثة مسندة بالفعل إلى مستخدم آخر. لا يمكن تغيير إسنادها إلا إذا ألغى المستخدم الحالي إسنادها عن نفسه أو أزال أحد المسؤولين الإسناد."
 
 msgid "You can assign this chat to a user or a group."
 msgstr "يمكنك إسناد هذه المحادثة إلى مستخدم أو مجموعة."
@@ -209,7 +209,7 @@ msgid "Expired"
 msgstr "منتهية"
 
 msgid "Failed to send some messages!"
-msgstr "تعذر إرسال بعض الرسائل!"
+msgstr "تعذر إرسال بعض الرسائل."
 
 msgid "Assign chat"
 msgstr "إسناد المحادثة"
@@ -251,7 +251,7 @@ msgid "No"
 msgstr "لا"
 
 msgid "This chat has expired. You need to answer with template messages."
-msgstr "انتهت صلاحية هذه المحادثة. يجب عليك الرد باستخدام رسائل القوالب."
+msgstr "انتهت صلاحية هذه المحادثة. يمكن الرد باستخدام رسائل القوالب فقط."
 
 msgid "Type a message"
 msgstr "اكتب رسالة"
@@ -260,13 +260,13 @@ msgid "Send a message"
 msgstr "أرسل رسالة"
 
 msgid "You must grant microphone permission."
-msgstr "يجب منح إذن الوصول إلى الميكروفون."
+msgstr "يرجى منح إذن الوصول إلى الميكروفون."
 
 msgid "This feature is not supported on your browser."
 msgstr "هذه الميزة غير مدعومة في متصفحك."
 
 msgid "You must open the inbox in a new tab to access this feature."
-msgstr "يجب فتح صندوق الوارد في علامة تبويب جديدة للوصول إلى هذه الميزة."
+msgstr "يرجى فتح صندوق الوارد في علامة تبويب جديدة للوصول إلى هذه الميزة."
 
 msgid "Go to inbox"
 msgstr "الانتقال إلى صندوق الوارد"
@@ -281,10 +281,10 @@ msgid "Save this response"
 msgstr "حفظ هذا الرد"
 
 msgid "Your template was sent to the user successfully, however we couldn't load templates at this moment. Please check again in a while, sorry!"
-msgstr "تم إرسال القالب إلى المستخدم بنجاح، لكن تعذر تحميل القوالب في الوقت الحالي. يرجى التحقق مرة أخرى بعد قليل، نعتذر عن ذلك!"
+msgstr "تم إرسال القالب إلى جهة الاتصال بنجاح، لكن تعذر تحميل القوالب في الوقت الحالي. يرجى التحقق مرة أخرى بعد قليل، نعتذر عن ذلك!"
 
 msgid "Missing template"
-msgstr "القالب مفقود"
+msgstr "القالب غير متوفر"
 
 msgid "Template message"
 msgstr "رسالة قالب"
@@ -422,10 +422,10 @@ msgid "Vertical"
 msgstr "القطاع"
 
 msgid "You must fill all fields!"
-msgstr "يجب ملء جميع الحقول!"
+msgstr "يرجى ملء جميع الحقول."
 
 msgid "Passwords must match!"
-msgstr "يجب أن تتطابق كلمتا المرور!"
+msgstr "يجب أن تتطابق كلمتا المرور."
 
 msgid "Changed password successfully"
 msgstr "تم تغيير كلمة المرور بنجاح"
@@ -551,7 +551,7 @@ msgid "Missing parameters"
 msgstr "معلمات ناقصة"
 
 msgid "You need to fill the parameters!"
-msgstr "يجب ملء المعلمات!"
+msgstr "يرجى ملء المعلمات."
 
 msgid "Enter a link to file"
 msgstr "أدخل رابط الملف"
@@ -611,7 +611,7 @@ msgid "You can assign this chat to a group."
 msgstr "يمكنك إسناد هذه المحادثة إلى مجموعة."
 
 msgid "This chat is already assigned to a group. You can change the assignment of this chat only if someone with admin access will clear the assignment."
-msgstr "هذه المحادثة مسندة بالفعل إلى مجموعة. لا يمكنك تغيير إسنادها إلا إذا أزال أحد المسؤولين الإسناد."
+msgstr "هذه المحادثة مسندة بالفعل إلى مجموعة. لا يمكن تغيير إسنادها إلا إذا أزال أحد المسؤولين الإسناد."
 
 msgid "Click here to refresh"
 msgstr "انقر هنا للتحديث"
@@ -629,16 +629,16 @@ msgid "Refreshing..."
 msgstr "جار التحديث..."
 
 msgid "Too many attempts to refresh templates! Please try again in a while."
-msgstr "محاولات كثيرة جدا لتحديث القوالب! حاول مرة أخرى بعد قليل."
+msgstr "تم إجراء محاولات كثيرة لتحديث القوالب. يرجى المحاولة مرة أخرى بعد قليل."
 
 msgid "Failed to load templates. Please try again in a while."
-msgstr "تعذر تحميل القوالب. حاول مرة أخرى بعد قليل."
+msgstr "تعذر تحميل القوالب. يرجى المحاولة مرة أخرى بعد قليل."
 
 msgid "Failed to issue a template refresh request. Please try again in a while."
-msgstr "تعذر إرسال طلب تحديث القوالب. حاول مرة أخرى بعد قليل."
+msgstr "تعذر إرسال طلب تحديث القوالب. يرجى المحاولة مرة أخرى بعد قليل."
 
 msgid "Please enter a valid username and password!"
-msgstr "يرجى إدخال اسم مستخدم وكلمة مرور صالحين!"
+msgstr "يرجى إدخال اسم مستخدم وكلمة مرور صالحين."
 
 msgid "Please choose a supported image type (png, jpg)"
 msgstr "يرجى اختيار نوع صورة مدعوم (png, jpg)"
@@ -665,7 +665,7 @@ msgid "Emoji"
 msgstr "الرموز التعبيرية"
 
 msgid "You can only send voice messages to users who wrote to you in last 24h."
-msgstr "يمكنك إرسال الرسائل الصوتية فقط إلى المستخدمين الذين راسلوك خلال آخر 24 ساعة."
+msgstr "يمكن إرسال الرسائل الصوتية فقط إلى جهات الاتصال التي راسلتك خلال آخر 24 ساعة."
 
 msgid "You don't have any chats yet."
 msgstr "ليست لديك أي محادثات بعد."
@@ -674,13 +674,13 @@ msgid "Images & Videos"
 msgstr "الصور ومقاطع الفيديو"
 
 msgid "Not seeing your new templates?"
-msgstr "لا تظهر قوالبك الجديدة؟"
+msgstr "ألا تظهر قوالبك الجديدة؟"
 
 msgid "Chats"
 msgstr "المحادثات"
 
 msgid "To be able to share contacts, you need to use one of our Contact Providers. <1>Click here</1> to go to our integrations page."
-msgstr "لمشاركة جهات الاتصال، يجب استخدام أحد مزودي جهات الاتصال لدينا. <1>انقر هنا</1> للانتقال إلى صفحة عمليات التكامل."
+msgstr "لمشاركة جهات الاتصال، يلزم استخدام أحد مزودي جهات الاتصال لدينا. <1>انقر هنا</1> للانتقال إلى صفحة عمليات التكامل."
 
 msgid "Send contacts"
 msgstr "إرسال جهات الاتصال"
@@ -995,7 +995,7 @@ msgid "View catalog"
 msgstr "عرض الكتالوج"
 
 msgid "This field is required!"
-msgstr "هذا الحقل مطلوب!"
+msgstr "هذا الحقل مطلوب."
 
 msgid "This image isn't available anymore."
 msgstr "هذه الصورة لم تعد متاحة."
@@ -1244,7 +1244,7 @@ msgid "Order number:"
 msgstr "رقم الطلب:"
 
 msgid "Parameters cannot have new-line/tab characters or more than 3 consecutive spaces!"
-msgstr "لا يمكن أن تحتوي المعلمات على أسطر جديدة أو علامات جدولة أو أكثر من 3 مسافات متتالية!"
+msgstr "لا يمكن أن تحتوي المعلمات على أسطر جديدة أو علامات جدولة أو أكثر من 3 مسافات متتالية."
 
 msgid "Pick up where you left off"
 msgstr "تابع من حيث توقفت"
@@ -1274,7 +1274,7 @@ msgid "Remove section"
 msgstr "إزالة القسم"
 
 msgid "Retrieving your location took too long. Please try again."
-msgstr "استغرق تحديد موقعك وقتا طويلا. حاول مرة أخرى."
+msgstr "استغرق تحديد موقعك وقتا طويلا. يرجى المحاولة مرة أخرى."
 
 msgid "Search country"
 msgstr "البحث عن دولة"
@@ -1298,10 +1298,10 @@ msgid "Tag name"
 msgstr "اسم الوسم"
 
 msgid "The map could not be loaded. Please try again later."
-msgstr "تعذر تحميل الخريطة. حاول مرة أخرى لاحقا."
+msgstr "تعذر تحميل الخريطة. يرجى المحاولة مرة أخرى لاحقا."
 
 msgid "This chat has failed messages!"
-msgstr "تحتوي هذه المحادثة على رسائل فشل إرسالها!"
+msgstr "تحتوي هذه المحادثة على رسائل فشل إرسالها."
 
 msgid "This file type is not supported, however you can still download it."
 msgstr "نوع الملف هذا غير مدعوم، لكن لا يزال بإمكانك تنزيله."
@@ -1355,7 +1355,7 @@ msgid "Action URL"
 msgstr "رابط URL للإجراء"
 
 msgid "Action Display Text"
-msgstr "نص عرض الإجراء"
+msgstr "النص المعروض للإجراء"
 
 msgid "Country ISO Code"
 msgstr "رمز ISO للدولة"
@@ -1805,10 +1805,10 @@ msgid "Stay in %s"
 msgstr "البقاء في %s"
 
 msgid "This invite link has expired or was already used. Ask the inbox admin for a new one."
-msgstr "انتهت صلاحية رابط الدعوة هذا أو تم استخدامه من قبل. اطلب رابطا جديدا من مسؤول صندوق الوارد."
+msgstr "انتهت صلاحية رابط الدعوة هذا أو تم استخدامه من قبل. يرجى طلب رابط جديد من مسؤول صندوق الوارد."
 
 msgid "This invite is for another account. Use that account to accept it."
-msgstr "هذه الدعوة مخصصة لحساب آخر. استخدم ذلك الحساب لقبولها."
+msgstr "هذه الدعوة مخصصة لحساب آخر. يرجى استخدام ذلك الحساب لقبولها."
 
 msgid "You already have access to this inbox."
 msgstr "لديك بالفعل إمكانية الوصول إلى صندوق الوارد هذا."
@@ -1868,7 +1868,7 @@ msgid "Back to regular messages"
 msgstr "العودة إلى الرسائل العادية"
 
 msgid "Window closed. Reply with a template or a utility message."
-msgstr "النافذة مغلقة. رد باستخدام قالب أو رسالة خدمية."
+msgstr "نافذة الـ 24 ساعة مغلقة. يمكن الرد باستخدام قالب أو رسالة خدمية."
 
 msgid "Type an update, like an order or booking change"
 msgstr "اكتب تحديثا، مثل تغيير في طلب أو حجز"
@@ -1880,10 +1880,10 @@ msgid "Send utility message"
 msgstr "إرسال الرسالة الخدمية"
 
 msgid "Sent as a utility message: keep it to an update the customer expects, with no promotions."
-msgstr "ترسل كرسالة خدمية: اقتصر على تحديث يتوقعه العميل، دون أي محتوى ترويجي."
+msgstr "ترسل كرسالة خدمية: يرجى الاقتصار على تحديث يتوقعه العميل، دون أي محتوى ترويجي."
 
 msgid "Utility messages can be up to %s characters long."
-msgstr "يمكن أن يصل طول الرسائل الخدمية إلى %s حرف."
+msgstr "يمكن أن يصل طول الرسائل الخدمية إلى %s حرفا."
 
 msgid "No marketing"
 msgstr "بدون رسائل تسويقية"
@@ -1895,7 +1895,7 @@ msgid "This customer stopped marketing messages"
 msgstr "أوقف هذا العميل استلام الرسائل التسويقية"
 
 msgid "WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open."
-msgstr "لن يسلم واتساب هذا القالب التسويقي إلى العميل. استخدم قالبا خدميا، أو رد أثناء فتح نافذة الـ 24 ساعة."
+msgstr "لن يسلم واتساب هذا القالب التسويقي إلى العميل. يمكنك استخدام قالب خدمي، أو الرد أثناء فتح نافذة الـ 24 ساعة."
 
 msgid "The invites could not be sent."
 msgstr "تعذر إرسال الدعوات."
@@ -1916,7 +1916,7 @@ msgid "Invite template"
 msgstr "قالب الدعوة"
 
 msgid "There is no approved group invite template yet. Add the \"Group invite link\" template from the template library first."
-msgstr "لا يوجد قالب دعوة معتمد للمجموعة بعد. أضف أولا قالب \"Group invite link\" من مكتبة القوالب."
+msgstr "لا يوجد قالب دعوة معتمد للمجموعة بعد. يرجى أولا إضافة قالب \"Group invite link\" من مكتبة القوالب."
 
 msgid "Sent as a 1:1 template to each contact. They join the group once they tap its link."
 msgstr "يرسل كقالب فردي (1:1) إلى كل جهة اتصال. وتنضم جهة الاتصال إلى المجموعة بمجرد النقر على الرابط."
@@ -1931,7 +1931,7 @@ msgid "WhatsApp could not create the group."
 msgstr "تعذر على واتساب إنشاء المجموعة."
 
 msgid "The group could not be created. Please try again."
-msgstr "تعذر إنشاء المجموعة. حاول مرة أخرى."
+msgstr "تعذر إنشاء المجموعة. يرجى المحاولة مرة أخرى."
 
 msgid "Create group"
 msgstr "إنشاء مجموعة"
@@ -2006,7 +2006,7 @@ msgid "The group is being deleted. Its chat stays readable."
 msgstr "جار حذف المجموعة. ستظل محادثتها متاحة للقراءة."
 
 msgid "Something went wrong. Please try again."
-msgstr "حدث خطأ ما. حاول مرة أخرى."
+msgstr "حدث خطأ ما. يرجى المحاولة مرة أخرى."
 
 msgid "Reject"
 msgstr "رفض"
@@ -2225,7 +2225,7 @@ msgid "The contact could not be unblocked."
 msgstr "تعذر إلغاء حظر جهة الاتصال."
 
 msgid "You blocked this contact, so messages cannot be sent."
-msgstr "لقد حظرت جهة الاتصال هذه، لذا لا يمكن إرسال الرسائل."
+msgstr "تم حظر جهة الاتصال هذه، لذا لا يمكن إرسال الرسائل."
 
 msgid "<0>%s</0> handed the chat over to the AI agent."
 msgstr "أعاد <0>%s</0> المحادثة إلى الوكيل الذكي."
@@ -2246,7 +2246,7 @@ msgid "Hand back to AI agent"
 msgstr "إعادة إلى الوكيل الذكي"
 
 msgid "Wait until your messages are sent, then hand the chat back."
-msgstr "انتظر حتى يتم إرسال رسائلك، ثم أعد المحادثة."
+msgstr "يرجى الانتظار حتى يتم إرسال رسائلك، ثم إعادة المحادثة إلى الوكيل الذكي."
 
 msgid "The chat could not be handed back to the AI agent."
 msgstr "تعذرت إعادة المحادثة إلى الوكيل الذكي."
@@ -2258,7 +2258,7 @@ msgid "The AI agent is answering. Reply to take over"
 msgstr "الوكيل الذكي يرد حاليا. أرسل ردا لتولي المحادثة"
 
 msgid "The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?"
-msgstr "الوكيل الذكي يرد على هذه المحادثة حاليا. سيؤدي إرسال هذه الرسالة إلى توليك المحادثة وتوقف الوكيل عن الرد. هل تريد الإرسال على أي حال؟"
+msgstr "الوكيل الذكي يرد على هذه المحادثة حاليا. سيؤدي إرسال هذه الرسالة إلى توليك المحادثة وتوقف الوكيل الذكي عن الرد. هل تريد الإرسال على أي حال؟"
 
 msgid "Last message before the AI agent handed over"
 msgstr "آخر رسالة قبل أن يحيل الوكيل الذكي المحادثة"
@@ -2267,7 +2267,7 @@ msgid "Summary"
 msgstr "الملخص"
 
 msgid "Wait until your last message is sent, then try again."
-msgstr "انتظر حتى يتم إرسال رسالتك الأخيرة، ثم حاول مرة أخرى."
+msgstr "يرجى الانتظار حتى يتم إرسال رسالتك الأخيرة، ثم المحاولة مرة أخرى."
 
 msgid "The AI agent could not take the chat back. It stays with the team."
 msgstr "تعذر على الوكيل الذكي استعادة المحادثة. ستبقى مع الفريق."
@@ -2283,3 +2283,6 @@ msgstr "أمس الساعة"
 
 msgid "at"
 msgstr "الساعة"
+
+msgid "Last message:"
+msgstr "آخر رسالة:"

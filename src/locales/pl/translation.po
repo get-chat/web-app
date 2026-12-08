@@ -2041,3 +2041,6 @@ msgstr "Wczoraj o"
 
 msgid "at"
 msgstr "o"
+
+msgid "Last message:"
+msgstr "Ostatnia wiadomość:"
