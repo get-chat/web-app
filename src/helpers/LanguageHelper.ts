@@ -26,7 +26,7 @@ export const SUPPORTED_LANGUAGE_CODES = APP_LANGUAGES.map(({ code }) => code);
  * Where a language picked by hand is kept. Only that choice is stored, so
  * without one the browser's language still decides (see i18n.ts).
  */
-export const LANGUAGE_STORAGE_KEY = 'language';
+export const LANGUAGE_STORAGE_KEY = 'interface_language';
 
 /** The language the interface is shown in, as one of APP_LANGUAGES */
 export const getCurrentLanguage = (language?: string): AppLanguage =>

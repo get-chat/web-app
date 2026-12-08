@@ -1,3 +1,6 @@
+import i18next from 'i18next';
+import moment, { CalendarSpec, CalendarSpecVal, Moment } from 'moment';
+
 export const BreakException = {};
 export const InvalidTemplateParamException = {};
 
@@ -58,25 +61,58 @@ export const ATTACHMENT_TYPE_DOCUMENT = 'document';
 export const EMPTY_IMAGE_BASE64 =
 	'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-export const CALENDAR_NORMAL = {
-	lastDay: '[Yesterday at] H:mm', // LT
-	sameDay: '[Today at] H:mm',
-	lastWeek: 'dddd [at] H:mm',
-	sameElse: 'MMMM D, yyyy',
+/*
+ * Calendar formats for moment (and react-moment's `calendar` prop). Moment
+ * calls the functions when it formats, so they follow the interface language
+ * (i18n.ts keeps moment's locale in step with it). "ll" and "LL" are each
+ * locale's own "Jan 2, 2026" and "January 2, 2026".
+ */
+
+// "Yesterday" or "Today" in the interface language, as moment literal text
+const calendarWord = (word: string) => () =>
+	`[${i18next.isInitialized ? String(i18next.t(word)) : word}]`;
+
+// Our English wording, with a 24-hour clock. In other languages moment's own
+// phrasing for the language ("hoy a las 15:45", "dün 15:45"), whose grammar a
+// translated "at" could not follow, starting with a capital as ours does.
+// Moment calls these with the date as `this` (Spanish picks "a la" or "a las"
+// by its hour), which its CalendarSpec type leaves out.
+const calendarPhrase = (
+	key: 'sameDay' | 'lastDay' | 'lastWeek',
+	english: string
+): CalendarSpecVal =>
+	function (this: Moment, now?: Moment) {
+		const locale = this.locale();
+		if (locale === 'en') {
+			return english;
+		}
+		return this.localeData()
+			.calendar(key, this, now ?? moment())
+			.replace(
+				/^\[(.)/,
+				(_match, first: string) => '[' + first.toLocaleUpperCase(locale)
+			);
+	} as unknown as CalendarSpecVal;
+
+export const CALENDAR_NORMAL: CalendarSpec = {
+	lastDay: calendarPhrase('lastDay', '[Yesterday at] H:mm'),
+	sameDay: calendarPhrase('sameDay', '[Today at] H:mm'),
+	lastWeek: calendarPhrase('lastWeek', 'dddd [at] H:mm'),
+	sameElse: 'LL',
 };
 
-export const CALENDAR_SHORT = {
-	lastDay: '[Yesterday]',
+export const CALENDAR_SHORT: CalendarSpec = {
+	lastDay: calendarWord('Yesterday'),
 	sameDay: 'H:mm',
 	lastWeek: 'dddd',
-	sameElse: 'MMM D, yyyy',
+	sameElse: 'll',
 };
 
-export const CALENDAR_SHORT_DAYS = {
-	lastDay: '[Yesterday]',
-	sameDay: '[Today]',
+export const CALENDAR_SHORT_DAYS: CalendarSpec = {
+	lastDay: calendarWord('Yesterday'),
+	sameDay: calendarWord('Today'),
 	lastWeek: 'dddd',
-	sameElse: 'MMMM D, yyyy',
+	sameElse: 'LL',
 };
 
 export const AXIOS_ERROR_CODE_TIMEOUT = 'ECONNABORTED';

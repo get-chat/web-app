@@ -11,11 +11,20 @@ import TRANSLATION_PT from './locales/pt/translation.json';
 import TRANSLATION_TR from './locales/tr/translation.json';
 import sprintf from 'i18next-sprintf-postprocessor';
 import { LANGUAGE_STORAGE_KEY } from '@src/helpers/LanguageHelper';
+import moment from 'moment';
+// Moment's own wording for each language in src/locales but English
+import 'moment/locale/es';
+import 'moment/locale/pl';
+import 'moment/locale/pt';
+import 'moment/locale/tr';
 
-// Keeps <html lang> in step, for screen readers, hyphenation and the
-// browser's own controls. Set before init, which picks the first language.
+// Keeps dates (moment) and <html lang> (for screen readers, hyphenation and
+// the browser's own controls) in the interface language. Set before init,
+// which picks the first language.
 i18n.on('languageChanged', () => {
-	document.documentElement.lang = i18n.resolvedLanguage ?? 'en';
+	const language = i18n.resolvedLanguage ?? 'en';
+	moment.locale(language);
+	document.documentElement.lang = language;
 });
 
 i18n
