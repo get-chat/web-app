@@ -70,6 +70,9 @@ import { Input } from '@src/components/ui/input';
 import { Spinner } from '@src/components/ui/spinner';
 import LanguageSelector from '@src/components/LanguageSelector';
 
+// sessionStorage key of the partner a Hub link opens this Inbox as
+const HUB_PARTNER_ID_KEY = 'hub_partner_id';
+
 const Login: React.FC = () => {
 	const config = useContext(AppConfigContext);
 
@@ -272,6 +275,7 @@ const Login: React.FC = () => {
 	) => {
 		// Store token in local storage
 		storeToken(token);
+		sessionStorage.removeItem(HUB_PARTNER_ID_KEY);
 
 		if (tenant) {
 			storeCurrentTenantId(tenant.id);
@@ -446,6 +450,17 @@ const Login: React.FC = () => {
 		}
 	};
 
+	// The Hub opens a partner user's Inbox with ?partner_id=. Kept for the
+	// tab, so a retry after a failed 360dialog login (which comes back
+	// without it) still logs in as the partner.
+	const hubPartnerId = () => {
+		const partnerId =
+			searchParams.get('partner_id') ??
+			sessionStorage.getItem(HUB_PARTNER_ID_KEY);
+		if (partnerId) sessionStorage.setItem(HUB_PARTNER_ID_KEY, partnerId);
+		return partnerId;
+	};
+
 	const doLoginWith360dialog = () => {
 		// Display the loading animation until the browser navigates away
 		setLoggingIn(true);
@@ -464,7 +479,8 @@ const Login: React.FC = () => {
 			redirectUrl,
 			// A backend session already offers "Continue as": using the button
 			// anyway means logging in with a different 360dialog account
-			!!sessionUser
+			!!sessionUser,
+			hubPartnerId()
 		);
 	};
 

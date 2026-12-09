@@ -126,6 +126,54 @@ describe('Login Component - Login with 360dialog', () => {
 		spy.mockRestore();
 	});
 
+	it("passes the Hub link's partner_id on to the SSO flow", () => {
+		const spy = jest
+			.spyOn(URLHelper, 'get360dialogLoginPageURL')
+			.mockReturnValue('http://backend/api/v1/auth/login/?sso=360dialog');
+
+		renderWithConfig(
+			{
+				API_BASE_URL: 'http://test-api.com',
+				APP_IS_360DIALOG_LOGIN_ENABLED: 'true',
+			},
+			['/?sso=360dialog&partner_id=NXRdnAPA']
+		);
+
+		expect(spy).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.any(String),
+			false,
+			'NXRdnAPA'
+		);
+
+		spy.mockRestore();
+	});
+
+	it('keeps the partner for a retry that comes back without it', () => {
+		sessionStorage.setItem('hub_partner_id', 'NXRdnAPA');
+		const spy = jest
+			.spyOn(URLHelper, 'get360dialogLoginPageURL')
+			.mockReturnValue('http://backend/api/v1/auth/login/?sso=360dialog');
+
+		renderWithConfig(
+			{
+				API_BASE_URL: 'http://test-api.com',
+				APP_IS_360DIALOG_LOGIN_ENABLED: 'true',
+			},
+			['/?sso=360dialog']
+		);
+
+		expect(spy).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.any(String),
+			false,
+			'NXRdnAPA'
+		);
+
+		spy.mockRestore();
+		sessionStorage.clear();
+	});
+
 	it('does not auto-start the flow without the query param', () => {
 		const spy = jest.spyOn(URLHelper, 'get360dialogLoginPageURL');
 
