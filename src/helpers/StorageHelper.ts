@@ -399,11 +399,36 @@ export const clearMessageDrafts = () => {
 // the Hub link this tab was opened with.
 const SESSION_TAG_HUB_PARTNER_ID = 'hub_partner_id';
 
-export const getHubPartnerId = (): string | null =>
-	window.sessionStorage.getItem(SESSION_TAG_HUB_PARTNER_ID);
+// A browser that blocks storage throws on window.sessionStorage: the hint is
+// then simply not kept
+const getSessionStorage = (): Storage | null => {
+	try {
+		return window.sessionStorage;
+	} catch (e) {
+		return null;
+	}
+};
 
-export const storeHubPartnerId = (partnerId: string) =>
-	window.sessionStorage.setItem(SESSION_TAG_HUB_PARTNER_ID, partnerId);
+export const getHubPartnerId = (): string | null => {
+	try {
+		return getSessionStorage()?.getItem(SESSION_TAG_HUB_PARTNER_ID) ?? null;
+	} catch (e) {
+		return null;
+	}
+};
 
-export const clearHubPartnerId = () =>
-	window.sessionStorage.removeItem(SESSION_TAG_HUB_PARTNER_ID);
+export const storeHubPartnerId = (partnerId: string) => {
+	try {
+		getSessionStorage()?.setItem(SESSION_TAG_HUB_PARTNER_ID, partnerId);
+	} catch (e) {
+		// Not kept
+	}
+};
+
+export const clearHubPartnerId = () => {
+	try {
+		getSessionStorage()?.removeItem(SESSION_TAG_HUB_PARTNER_ID);
+	} catch (e) {
+		// Nothing kept
+	}
+};

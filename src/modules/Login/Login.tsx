@@ -202,7 +202,11 @@ const Login: React.FC = () => {
 		// tab, as a failed 360dialog login comes back here without it.
 		if (params['partner_id']) {
 			storeHubPartnerId(params['partner_id']);
-		} else if ('client_id' in params || params['sso'] === '360dialog') {
+		} else if (
+			'partner_id' in params ||
+			'client_id' in params ||
+			params['sso'] === '360dialog'
+		) {
 			clearHubPartnerId();
 		}
 
@@ -231,6 +235,9 @@ const Login: React.FC = () => {
 
 			try {
 				await fetchBase();
+
+				// Signed in already: a Hub link's partner has nothing left to do
+				clearHubPartnerId();
 
 				// Redirect to main route
 				navigate('/main');
