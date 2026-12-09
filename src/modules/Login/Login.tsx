@@ -16,6 +16,9 @@ import {
 	storeLastTenantId,
 	storeTenantToken,
 	storeToken,
+	clearHubPartnerId,
+	getHubPartnerId,
+	storeHubPartnerId,
 } from '@src/helpers/StorageHelper';
 import { useTranslation } from 'react-i18next';
 import packageJson from '../../../package.json';
@@ -194,6 +197,19 @@ const Login: React.FC = () => {
 			}
 		}
 
+		// A Hub link decides whom "Login with 360dialog" signs in as: a partner
+		// user's carries partner_id, a client user's client_id. Kept for the
+		// tab, as a failed 360dialog login comes back here without it.
+		if (params['partner_id']) {
+			storeHubPartnerId(params['partner_id']);
+		} else if (
+			'partner_id' in params ||
+			'client_id' in params ||
+			params['sso'] === '360dialog'
+		) {
+			clearHubPartnerId();
+		}
+
 		// Start the "Login with 360dialog" flow automatically when requested via
 		// ?sso=360dialog, so it can be linked to directly without clicking the
 		// button. Skipped when already logged in (doFetchBase handles that). The
@@ -219,6 +235,9 @@ const Login: React.FC = () => {
 
 			try {
 				await fetchBase();
+
+				// Signed in already: a Hub link's partner has nothing left to do
+				clearHubPartnerId();
 
 				// Redirect to main route
 				navigate('/main');
@@ -272,6 +291,7 @@ const Login: React.FC = () => {
 	) => {
 		// Store token in local storage
 		storeToken(token);
+		clearHubPartnerId();
 
 		if (tenant) {
 			storeCurrentTenantId(tenant.id);
@@ -464,7 +484,8 @@ const Login: React.FC = () => {
 			redirectUrl,
 			// A backend session already offers "Continue as": using the button
 			// anyway means logging in with a different 360dialog account
-			!!sessionUser
+			!!sessionUser,
+			getHubPartnerId()
 		);
 	};
 

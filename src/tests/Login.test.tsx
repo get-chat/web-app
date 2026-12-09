@@ -59,6 +59,8 @@ describe('Login Component - Successful Login', () => {
 });
 
 describe('Login Component - Login with 360dialog', () => {
+	afterEach(() => sessionStorage.clear());
+
 	const renderWithConfig = (config: object, initialEntries = ['/']) =>
 		render(
 			<TooltipProvider>
@@ -122,6 +124,82 @@ describe('Login Component - Login with 360dialog', () => {
 		);
 
 		expect(spy).toHaveBeenCalled();
+
+		spy.mockRestore();
+	});
+
+	it("passes the Hub link's partner_id on to the SSO flow", () => {
+		const spy = jest
+			.spyOn(URLHelper, 'get360dialogLoginPageURL')
+			.mockReturnValue('http://backend/api/v1/auth/login/?sso=360dialog');
+
+		renderWithConfig(
+			{
+				API_BASE_URL: 'http://test-api.com',
+				APP_IS_360DIALOG_LOGIN_ENABLED: 'true',
+			},
+			['/?sso=360dialog&partner_id=NXRdnAPA']
+		);
+
+		expect(spy).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.any(String),
+			false,
+			'NXRdnAPA'
+		);
+
+		spy.mockRestore();
+	});
+
+	it('keeps the partner for the retry after a failed 360dialog login', async () => {
+		// The Hub link stored it; the failed login comes back without it
+		sessionStorage.setItem('hub_partner_id', 'NXRdnAPA');
+		const spy = jest
+			.spyOn(URLHelper, 'get360dialogLoginPageURL')
+			.mockReturnValue('http://backend/api/v1/auth/login/?sso=360dialog');
+
+		renderWithConfig(
+			{
+				API_BASE_URL: 'http://test-api.com',
+				APP_IS_360DIALOG_LOGIN_ENABLED: 'true',
+			},
+			['/?360dialog_login_error=unauthorized']
+		);
+		expect(spy).not.toHaveBeenCalled();
+
+		await userEvent.click(screen.getByTestId('login-with-360dialog'));
+
+		expect(spy).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.any(String),
+			false,
+			'NXRdnAPA'
+		);
+
+		spy.mockRestore();
+	});
+
+	it("a client's Hub link forgets a partner from an earlier link", () => {
+		sessionStorage.setItem('hub_partner_id', 'NXRdnAPA');
+		const spy = jest
+			.spyOn(URLHelper, 'get360dialogLoginPageURL')
+			.mockReturnValue('http://backend/api/v1/auth/login/?sso=360dialog');
+
+		renderWithConfig(
+			{
+				API_BASE_URL: 'http://test-api.com',
+				APP_IS_360DIALOG_LOGIN_ENABLED: 'true',
+			},
+			['/?sso=360dialog&client_id=13OuzorkCL']
+		);
+
+		expect(spy).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.any(String),
+			false,
+			null
+		);
+		expect(sessionStorage.getItem('hub_partner_id')).toBeNull();
 
 		spy.mockRestore();
 	});

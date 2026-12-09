@@ -393,3 +393,42 @@ export const clearMessageDrafts = () => {
 			tenantId && getStorage()?.removeItem(getMessageDraftsTag(tenantId))
 	);
 };
+
+// The partner a Hub link opens this Inbox as (GC-86): "Login with 360dialog"
+// signs in to 360dialog as that partner. sessionStorage, as it belongs to
+// the Hub link this tab was opened with.
+const SESSION_TAG_HUB_PARTNER_ID = 'hub_partner_id';
+
+// A browser that blocks storage throws on window.sessionStorage: the hint is
+// then simply not kept
+const getSessionStorage = (): Storage | null => {
+	try {
+		return window.sessionStorage;
+	} catch (e) {
+		return null;
+	}
+};
+
+export const getHubPartnerId = (): string | null => {
+	try {
+		return getSessionStorage()?.getItem(SESSION_TAG_HUB_PARTNER_ID) ?? null;
+	} catch (e) {
+		return null;
+	}
+};
+
+export const storeHubPartnerId = (partnerId: string) => {
+	try {
+		getSessionStorage()?.setItem(SESSION_TAG_HUB_PARTNER_ID, partnerId);
+	} catch (e) {
+		// Not kept
+	}
+};
+
+export const clearHubPartnerId = () => {
+	try {
+		getSessionStorage()?.removeItem(SESSION_TAG_HUB_PARTNER_ID);
+	} catch (e) {
+		// Nothing kept
+	}
+};

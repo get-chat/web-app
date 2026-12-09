@@ -1,7 +1,7 @@
 import { getURLParams } from '@src/helpers/URLHelper';
 import { clearUserSession } from '@src/helpers/ApiHelper';
 import { AxiosError } from 'axios';
-import { storeToken } from '@src/helpers/StorageHelper';
+import { clearHubPartnerId, storeToken } from '@src/helpers/StorageHelper';
 import { convertRefreshToken } from '@src/api/authApi';
 
 const useRefreshToken = () => {
@@ -20,6 +20,9 @@ const useRefreshToken = () => {
 				});
 				// Store token in local storage
 				storeToken(data.token);
+				// The Hub link's partner did its job; a failed conversion keeps
+				// it for the retry
+				clearHubPartnerId();
 			} catch (error: any | AxiosError) {
 				const reason = btoa(error.response?.data?.reason ?? '');
 
