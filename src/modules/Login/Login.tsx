@@ -16,6 +16,9 @@ import {
 	storeLastTenantId,
 	storeTenantToken,
 	storeToken,
+	clearHubPartnerId,
+	getHubPartnerId,
+	storeHubPartnerId,
 } from '@src/helpers/StorageHelper';
 import { useTranslation } from 'react-i18next';
 import packageJson from '../../../package.json';
@@ -69,9 +72,6 @@ import { Field, FieldLabel } from '@src/components/ui/field';
 import { Input } from '@src/components/ui/input';
 import { Spinner } from '@src/components/ui/spinner';
 import LanguageSelector from '@src/components/LanguageSelector';
-
-// sessionStorage key of the partner a Hub link opens this Inbox as
-const HUB_PARTNER_ID_KEY = 'hub_partner_id';
 
 const Login: React.FC = () => {
 	const config = useContext(AppConfigContext);
@@ -197,6 +197,15 @@ const Login: React.FC = () => {
 			}
 		}
 
+		// A Hub link decides whom "Login with 360dialog" signs in as: a partner
+		// user's carries partner_id, a client user's client_id. Kept for the
+		// tab, as a failed 360dialog login comes back here without it.
+		if (params['partner_id']) {
+			storeHubPartnerId(params['partner_id']);
+		} else if ('client_id' in params || params['sso'] === '360dialog') {
+			clearHubPartnerId();
+		}
+
 		// Start the "Login with 360dialog" flow automatically when requested via
 		// ?sso=360dialog, so it can be linked to directly without clicking the
 		// button. Skipped when already logged in (doFetchBase handles that). The
@@ -275,7 +284,7 @@ const Login: React.FC = () => {
 	) => {
 		// Store token in local storage
 		storeToken(token);
-		sessionStorage.removeItem(HUB_PARTNER_ID_KEY);
+		clearHubPartnerId();
 
 		if (tenant) {
 			storeCurrentTenantId(tenant.id);
@@ -450,17 +459,6 @@ const Login: React.FC = () => {
 		}
 	};
 
-	// The Hub opens a partner user's Inbox with ?partner_id=. Kept for the
-	// tab, so a retry after a failed 360dialog login (which comes back
-	// without it) still logs in as the partner.
-	const hubPartnerId = () => {
-		const partnerId =
-			searchParams.get('partner_id') ??
-			sessionStorage.getItem(HUB_PARTNER_ID_KEY);
-		if (partnerId) sessionStorage.setItem(HUB_PARTNER_ID_KEY, partnerId);
-		return partnerId;
-	};
-
 	const doLoginWith360dialog = () => {
 		// Display the loading animation until the browser navigates away
 		setLoggingIn(true);
@@ -480,7 +478,7 @@ const Login: React.FC = () => {
 			// A backend session already offers "Continue as": using the button
 			// anyway means logging in with a different 360dialog account
 			!!sessionUser,
-			hubPartnerId()
+			getHubPartnerId()
 		);
 	};
 

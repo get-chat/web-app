@@ -393,3 +393,17 @@ export const clearMessageDrafts = () => {
 			tenantId && getStorage()?.removeItem(getMessageDraftsTag(tenantId))
 	);
 };
+
+// The partner a Hub link opens this Inbox as (GC-86): "Login with 360dialog"
+// signs in to 360dialog as that partner. sessionStorage, as it belongs to
+// the Hub link this tab was opened with.
+const SESSION_TAG_HUB_PARTNER_ID = 'hub_partner_id';
+
+export const getHubPartnerId = (): string | null =>
+	window.sessionStorage.getItem(SESSION_TAG_HUB_PARTNER_ID);
+
+export const storeHubPartnerId = (partnerId: string) =>
+	window.sessionStorage.setItem(SESSION_TAG_HUB_PARTNER_ID, partnerId);
+
+export const clearHubPartnerId = () =>
+	window.sessionStorage.removeItem(SESSION_TAG_HUB_PARTNER_ID);

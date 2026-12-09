@@ -59,6 +59,8 @@ describe('Login Component - Successful Login', () => {
 });
 
 describe('Login Component - Login with 360dialog', () => {
+	afterEach(() => sessionStorage.clear());
+
 	const renderWithConfig = (config: object, initialEntries = ['/']) =>
 		render(
 			<TooltipProvider>
@@ -149,7 +151,8 @@ describe('Login Component - Login with 360dialog', () => {
 		spy.mockRestore();
 	});
 
-	it('keeps the partner for a retry that comes back without it', () => {
+	it('keeps the partner for the retry after a failed 360dialog login', async () => {
+		// The Hub link stored it; the failed login comes back without it
 		sessionStorage.setItem('hub_partner_id', 'NXRdnAPA');
 		const spy = jest
 			.spyOn(URLHelper, 'get360dialogLoginPageURL')
@@ -160,8 +163,11 @@ describe('Login Component - Login with 360dialog', () => {
 				API_BASE_URL: 'http://test-api.com',
 				APP_IS_360DIALOG_LOGIN_ENABLED: 'true',
 			},
-			['/?sso=360dialog']
+			['/?360dialog_login_error=unauthorized']
 		);
+		expect(spy).not.toHaveBeenCalled();
+
+		await userEvent.click(screen.getByTestId('login-with-360dialog'));
 
 		expect(spy).toHaveBeenCalledWith(
 			expect.any(String),
@@ -171,7 +177,31 @@ describe('Login Component - Login with 360dialog', () => {
 		);
 
 		spy.mockRestore();
-		sessionStorage.clear();
+	});
+
+	it("a client's Hub link forgets a partner from an earlier link", () => {
+		sessionStorage.setItem('hub_partner_id', 'NXRdnAPA');
+		const spy = jest
+			.spyOn(URLHelper, 'get360dialogLoginPageURL')
+			.mockReturnValue('http://backend/api/v1/auth/login/?sso=360dialog');
+
+		renderWithConfig(
+			{
+				API_BASE_URL: 'http://test-api.com',
+				APP_IS_360DIALOG_LOGIN_ENABLED: 'true',
+			},
+			['/?sso=360dialog&client_id=13OuzorkCL']
+		);
+
+		expect(spy).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.any(String),
+			false,
+			null
+		);
+		expect(sessionStorage.getItem('hub_partner_id')).toBeNull();
+
+		spy.mockRestore();
 	});
 
 	it('does not auto-start the flow without the query param', () => {
