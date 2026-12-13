@@ -5,7 +5,10 @@ import { fetchMessages } from '@src/api/messagesApi';
 import { fromIncomingMessageWabaPayload } from '@src/helpers/MessageHelper';
 import { TestProviders } from '@src/__mocks__/test-utils';
 import ChatView from '@src/components/Main/Chat/ChatView/ChatView';
-import { EVENT_TOPIC_NEW_CHAT_MESSAGES } from '@src/Constants';
+import {
+	EVENT_TOPIC_GO_TO_MSG_ID,
+	EVENT_TOPIC_NEW_CHAT_MESSAGES,
+} from '@src/Constants';
 import { Message, MessageType } from '@src/types/messages';
 import ChatMessageList from '@src/interfaces/ChatMessageList';
 
@@ -111,9 +114,13 @@ describe('ChatView - Message Receiving', () => {
 		);
 	});
 
-	it.each([true, false])(
-		'positions a search result when opening a chat (on first page: %s)',
-		async (onFirstPage) => {
+	it.each([
+		{ onFirstPage: true, changeSelection: false },
+		{ onFirstPage: false, changeSelection: false },
+		{ onFirstPage: false, changeSelection: true },
+	])(
+		'positions the selected message (on first page: $onFirstPage, selection changed: $changeSelection)',
+		async ({ onFirstPage, changeSelection }) => {
 			const target = { id: 'msg-123', timestamp: 1700000000 };
 			const message = (id: string, timestamp: number) => ({
 				...fromIncomingMessageWabaPayload({
@@ -128,7 +135,12 @@ describe('ChatView - Message Receiving', () => {
 			const match = message(target.id, target.timestamp);
 			const latest = message('latest', target.timestamp + 60);
 			const requests = jest.mocked(fetchMessages);
+			let release!: () => void;
+			const pending = new Promise<void>((resolve) => {
+				release = resolve;
+			});
 			requests.mockImplementation(async ({ before_time, since_time }) => {
+				if (changeSelection && since_time) await pending;
 				const page = onFirstPage || since_time ? [match, latest] : [latest];
 				const results = before_time ? [] : page;
 				return { results, count: results.length, next: null, previous: null };
@@ -147,6 +159,23 @@ describe('ChatView - Message Receiving', () => {
 			);
 			const body = container.querySelector('#chat-body')!;
 			body.scroll = jest.fn();
+			if (changeSelection) {
+				await waitFor(() =>
+					expect(
+						requests.mock.calls.some(([params]) => params.since_time)
+					).toBe(true)
+				);
+				const handler = mockSubscribe.mock.calls
+					.filter(([topic]: [string]) => topic === EVENT_TOPIC_GO_TO_MSG_ID)
+					.pop()[1];
+				await act(async () => {
+					handler(EVENT_TOPIC_GO_TO_MSG_ID, latest);
+					release();
+				});
+				expect(body.querySelector('[data-blink]')?.id).toBe('message_latest');
+				expect(body.querySelector('#message_msg-123')).toBeNull();
+				return;
+			}
 			await waitFor(() =>
 				expect(body.querySelector('[data-blink]')?.id).toBe(
 					'message_' + target.id

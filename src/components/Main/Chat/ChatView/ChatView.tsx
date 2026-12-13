@@ -338,6 +338,10 @@ const ChatView: React.FC<Props> = (props) => {
 
 	const messagesContainer = useRef<HTMLDivElement>(null);
 	const abortControllerRef = useRef<AbortController | null>(null);
+	const messagePageRef = useRef<AbortController | null>(null);
+	const initialPageRef = useRef<{
+		target?: { id: string; timestamp?: number };
+	}>();
 
 	const { partialUpdateChatAssignment } = useChatAssignmentAPI();
 
@@ -600,6 +604,8 @@ const ChatView: React.FC<Props> = (props) => {
 
 	useEffect(() => {
 		setLoaded(false);
+		setLoadingMoreMessages(false);
+		initialPageRef.current = { target: location.state?.goToMessage };
 		setInitialMessagesRendered(false);
 
 		// Clear values for next route
@@ -639,6 +645,7 @@ const ChatView: React.FC<Props> = (props) => {
 
 		return () => {
 			// Cancelling ongoing requests
+			messagePageRef.current?.abort();
 			abortControllerRef.current?.abort();
 
 			// Generate a new abort controller, because component is not destroyed
@@ -1355,7 +1362,6 @@ const ChatView: React.FC<Props> = (props) => {
 	const loadMessagePage = (msgId: string, timestamp?: number) => {
 		if (!timestamp || !Number.isSafeInteger(timestamp) || timestamp < 1) return;
 
-		setLoadingMoreMessages(true);
 		listMessages(
 			false,
 			() => scrollToChild(msgId, 'auto'),
@@ -1368,7 +1374,17 @@ const ChatView: React.FC<Props> = (props) => {
 	};
 
 	const goToMessageId = (msgId: string, timestamp: number) => {
-		if (msgId && messagesContainer.current && !scrollToChild(msgId, 'smooth')) {
+		if (!msgId) return;
+		if (initialPageRef.current) {
+			// Another match was selected while the first page was loading.
+			initialPageRef.current.target = { id: msgId, timestamp };
+			return;
+		}
+
+		if (scrollToChild(msgId, 'smooth')) {
+			messagePageRef.current?.abort();
+			setLoadingMoreMessages(false);
+		} else {
 			loadMessagePage(msgId, timestamp);
 		}
 	};
@@ -1388,7 +1404,7 @@ const ChatView: React.FC<Props> = (props) => {
 			// Unsubscribe
 			PubSub.unsubscribe(token);
 		};
-	}, [messages, isAtBottom]);
+	}, [messages, waId]);
 
 	const handleChosenFiles = () => {
 		if (selectedFiles && getObjLength(selectedFiles) > 0) {
@@ -1578,6 +1594,7 @@ const ChatView: React.FC<Props> = (props) => {
 		setPerson(preparedPerson);
 
 		setExpired(true);
+		initialPageRef.current = undefined;
 		setLoaded(true);
 		setLoadingMoreMessages(false);
 		setAtBottom(true);
@@ -1595,10 +1612,13 @@ const ChatView: React.FC<Props> = (props) => {
 		isInitialWithSinceTime?: boolean,
 		replaceAll?: boolean
 	) => {
-		console.log('Loading messages...');
+		// A replacement page must not arrive after a more recent selection.
+		messagePageRef.current?.abort();
+		const request = new AbortController();
+		messagePageRef.current = request;
 
 		if (replaceAll) {
-			setHasOlderMessagesToLoad(true);
+			setLoadingMoreMessages(true);
 		} else {
 			// If loading older messages
 			if (beforeTime && getObjLength(messages) > 0) {
@@ -1622,13 +1642,13 @@ const ChatView: React.FC<Props> = (props) => {
 					before_time: beforeTime,
 					since_time: sinceTime,
 				},
-				abortControllerRef.current?.signal
+				request.signal
 			);
+			if (request.signal.aborted) return;
 
 			if (sinceTime && isInitialWithSinceTime === true) {
 				if (data.next) {
 					/*count > limit*/
-					setAtBottom(false);
 					await listMessages(
 						false,
 						callback,
@@ -1692,6 +1712,9 @@ const ChatView: React.FC<Props> = (props) => {
 						: listChatHandoverEvents(beforeTimeForEvents, sinceTimeForEvents),
 				]);
 
+			if (request.signal.aborted) return;
+			messagePageRef.current = null;
+			if (replaceAll) setHasOlderMessagesToLoad(true);
 			await finishLoadingMessages(
 				{
 					...preparedMessages,
@@ -1707,9 +1730,12 @@ const ChatView: React.FC<Props> = (props) => {
 				sinceTime
 			);
 		} catch (error: any | AxiosError) {
+			if (request.signal.aborted) return;
+			messagePageRef.current = null;
 			setLoadingMoreMessages(false);
 
 			if (isInitial && !axios.isCancel(error)) {
+				initialPageRef.current = undefined;
 				window.displayCustomError('Failed to load messages!');
 			}
 		}
@@ -1809,9 +1835,8 @@ const ChatView: React.FC<Props> = (props) => {
 			PubSub.publish(EVENT_TOPIC_FOCUS_MESSAGE_INPUT);
 
 			// Check the page mounted by flushSync before fetching older history. A late response must not repeat the jump.
-			const target = location.state?.goToMessage as
-				| { id: string; timestamp?: number }
-				| undefined;
+			const target = initialPageRef.current?.target;
+			initialPageRef.current = undefined;
 			if (target && !scrollToChild(target.id, 'auto')) {
 				loadMessagePage(target.id, target.timestamp);
 				return;
@@ -2624,7 +2649,10 @@ const ChatView: React.FC<Props> = (props) => {
 				</div>
 
 				<ScrollToBottomButton
-					isVisible={isScrollButtonVisible}
+					isVisible={
+						isScrollButtonVisible ||
+						(isLoaded && !isAtBottom && getObjLength(messages) > 0)
+					}
 					newMessageCount={currentNewMessages}
 					onClick={handleScrollButtonClick}
 				/>
