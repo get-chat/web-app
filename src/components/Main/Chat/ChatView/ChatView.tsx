@@ -1337,67 +1337,39 @@ const ChatView: React.FC<Props> = (props) => {
 		}
 	};
 
-	const scrollToChild = (msgId: string) => {
-		setTimeout(function () {
-			const child: HTMLElement | undefined | null =
-				messagesContainer.current?.querySelector('#message_' + msgId);
-			let _offset = 25;
-			if (child) {
-				let targetOffsetTop = child.offsetTop - _offset;
-				if (targetOffsetTop < SCROLL_OFFSET) targetOffsetTop = SCROLL_OFFSET;
-				messagesContainer.current?.scroll({
-					top: targetOffsetTop,
-					behavior: 'smooth',
-				});
+	const scrollToChild = (msgId: string, behavior: ScrollBehavior) => {
+		const container = messagesContainer.current;
+		const child = document.getElementById('message_' + msgId);
+		if (!container || !child || !container.contains(child)) return false;
 
-				// Dims its bubble for a moment (see ChatMessage)
-				child.setAttribute('data-blink', '');
+		container.scroll({
+			top: Math.max(SCROLL_OFFSET, child.offsetTop - 25),
+			behavior,
+		});
 
-				setTimeout(function () {
-					if (child) {
-						child.removeAttribute('data-blink');
-					}
-				}, 1000);
-			}
-		}, 100);
+		child.setAttribute('data-blink', '');
+		setTimeout(() => child.removeAttribute('data-blink'), 1000);
+		return true;
 	};
 
-	const goToMessageId = (
-		msgId: string | undefined | null,
-		timestamp: number
-	) => {
-		if (messagesContainer.current) {
-			if (msgId) {
-				// Messages are keyed by their WhatsApp id, but contexts and
-				// search results refer to messages by their getchat id
-				const isLoaded =
-					msgId in messages ||
-					Object.values(messages).some((message) => message.id === msgId);
+	const loadMessagePage = (msgId: string, timestamp?: number) => {
+		if (!timestamp || !Number.isSafeInteger(timestamp) || timestamp < 1) return;
 
-				if (isLoaded) {
-					console.log('This message is already loaded.');
-					scrollToChild(msgId);
-				} else {
-					console.log('This message will be loaded.');
+		setLoadingMoreMessages(true);
+		listMessages(
+			false,
+			() => scrollToChild(msgId, 'auto'),
+			undefined,
+			undefined,
+			timestamp - 1,
+			true,
+			true
+		);
+	};
 
-					// TODO: Cancel other messages requests first
-
-					// Load messages since clicked results
-					setLoadingMoreMessages(true);
-					const callback = () => {
-						scrollToChild(msgId);
-					};
-					listMessages(
-						false,
-						callback,
-						undefined,
-						undefined,
-						timestamp - 1, // That calculation fixes loading message
-						true,
-						true
-					);
-				}
-			}
+	const goToMessageId = (msgId: string, timestamp: number) => {
+		if (msgId && messagesContainer.current && !scrollToChild(msgId, 'smooth')) {
+			loadMessagePage(msgId, timestamp);
 		}
 	};
 
@@ -1566,28 +1538,7 @@ const ChatView: React.FC<Props> = (props) => {
 			setExpired(isPersonExpired(data));
 
 			// PersonView information is loaded, now load messages
-			if (loadMessages) {
-				listMessages(true, function (preparedMessages: ChatMessageList) {
-					const lastPreparedMessage = getLastObject(
-						preparedMessages
-					) as Message;
-					setLastMessageId(
-						lastPreparedMessage?.waba_payload?.id ??
-							generateMessageInternalId(lastPreparedMessage?.id)
-					);
-
-					// Scroll to message if goToMessageId is defined
-					const goToMessage = location.state?.goToMessage as
-						| Message
-						| undefined;
-					if (goToMessage !== undefined) {
-						goToMessageId(
-							goToMessage.id,
-							getMessageTimestamp(goToMessage) ?? -1
-						);
-					}
-				});
-			}
+			if (loadMessages) listMessages(true);
 		} catch (error: any | AxiosError) {
 			if (error.response?.status === 404) {
 				if (location.state?.person) {
@@ -1847,11 +1798,24 @@ const ChatView: React.FC<Props> = (props) => {
 			// beforeTime is not passed only for initial request
 			// Mark messages as received
 			const lastMessage = getLastObject(preparedMessages);
+			setLastMessageId(
+				lastMessage?.waba_payload?.id ??
+					generateMessageInternalId(lastMessage?.id)
+			);
 			const lastMessageTimestamp = getMessageTimestamp(lastMessage);
 			doMarkAsReceived(lastMessageTimestamp ?? -1);
 
 			// Auto focus
 			PubSub.publish(EVENT_TOPIC_FOCUS_MESSAGE_INPUT);
+
+			// Check the page mounted by flushSync before fetching older history. A late response must not repeat the jump.
+			const target = location.state?.goToMessage as
+				| { id: string; timestamp?: number }
+				| undefined;
+			if (target && !scrollToChild(target.id, 'auto')) {
+				loadMessagePage(target.id, target.timestamp);
+				return;
+			}
 
 			// Workaround to fix pagination with too many reactions in response
 			// Check number of non-reaction messages loaded initially
@@ -1872,12 +1836,7 @@ const ChatView: React.FC<Props> = (props) => {
 			}
 		}
 
-		// Promise
-		if (callback) {
-			setTimeout(function () {
-				callback(preparedMessages);
-			}, 50);
-		}
+		callback?.(preparedMessages);
 	};
 
 	const listChatAssignmentEvents = async (

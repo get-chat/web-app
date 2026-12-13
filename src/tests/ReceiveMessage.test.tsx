@@ -1,5 +1,8 @@
 import React from 'react';
-import { act, render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { fetchMessages } from '@src/api/messagesApi';
+import { fromIncomingMessageWabaPayload } from '@src/helpers/MessageHelper';
 import { TestProviders } from '@src/__mocks__/test-utils';
 import ChatView from '@src/components/Main/Chat/ChatView/ChatView';
 import { EVENT_TOPIC_NEW_CHAT_MESSAGES } from '@src/Constants';
@@ -9,8 +12,11 @@ import ChatMessageList from '@src/interfaces/ChatMessageList';
 jest.mock('pubsub-js');
 const { mockSubscribe } = require('pubsub-js');
 
-// Mock VoiceRecord component
+// Keep the test focused on the message list.
 jest.mock('@src/components/VoiceRecord/VoiceRecord');
+jest.mock('@src/components/ChatHeader', () => () => null);
+jest.mock('@src/components/ChatFooter', () => () => null);
+jest.mock('@src/hooks/useMBAStatus');
 
 // Mock API
 jest.mock('@src/api/chatsApi');
@@ -18,6 +24,11 @@ jest.mock('@src/api/messagesApi');
 jest.mock('@src/api/personsApi');
 jest.mock('@src/api/chatTaggingApi');
 jest.mock('@src/api/chatAssignmentApi');
+jest.mock('@src/helpers/StorageHelper', () => ({
+	...jest.requireActual('@src/helpers/StorageHelper'),
+	getMessageDraft: jest.fn(),
+	getDisplayAssignmentAndTaggingHistory: () => false,
+}));
 
 // Mock Redux
 jest.mock('@src/store/hooks');
@@ -99,4 +110,55 @@ describe('ChatView - Message Receiving', () => {
 			expect.any(Function)
 		);
 	});
+
+	it.each([true, false])(
+		'positions a search result when opening a chat (on first page: %s)',
+		async (onFirstPage) => {
+			const target = { id: 'msg-123', timestamp: 1700000000 };
+			const message = (id: string, timestamp: number) => ({
+				...fromIncomingMessageWabaPayload({
+					id: 'waba-' + id,
+					from: '1234567890',
+					timestamp: String(timestamp),
+					type: MessageType.text,
+					text: { body: 'Search result' },
+				}),
+				id,
+			});
+			const match = message(target.id, target.timestamp);
+			const latest = message('latest', target.timestamp + 60);
+			const requests = jest.mocked(fetchMessages);
+			requests.mockImplementation(async ({ before_time, since_time }) => {
+				const page = onFirstPage || since_time ? [match, latest] : [latest];
+				const results = before_time ? [] : page;
+				return { results, count: results.length, next: null, previous: null };
+			});
+
+			const entry = (
+				<Navigate to="/chat/1234567890" state={{ goToMessage: target }} />
+			);
+			const { container } = render(
+				<TestProviders>
+					<Routes>
+						<Route path="/" element={entry} />
+						<Route path="/chat/:waId" element={<ChatView {...mockProps} />} />
+					</Routes>
+				</TestProviders>
+			);
+			const body = container.querySelector('#chat-body')!;
+			body.scroll = jest.fn();
+			await waitFor(() =>
+				expect(body.querySelector('[data-blink]')?.id).toBe(
+					'message_' + target.id
+				)
+			);
+			const jumps = requests.mock.calls
+				.map(([params]) => params.since_time)
+				.filter((time) => time !== undefined);
+			expect(jumps).toEqual(onFirstPage ? [] : [target.timestamp - 1]);
+			expect(body.scroll).toHaveBeenLastCalledWith(
+				expect.objectContaining({ behavior: 'auto' })
+			);
+		}
+	);
 });
