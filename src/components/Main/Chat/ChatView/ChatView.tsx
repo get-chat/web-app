@@ -1722,7 +1722,15 @@ const ChatView: React.FC<Props> = (props) => {
 			if (replaceAll) setHasOlderMessagesToLoad(true);
 			if (isInitial || (replaceAll && !sinceTime)) {
 				// Messages arrive newest first. History events get new IDs on every fetch.
-				setLastMessageId(Object.keys(preparedMessages)[0]);
+				const newestId = Object.keys(preparedMessages)[0];
+				// A live arrival may be newer than the page we just fetched.
+				setLastMessageId((current) =>
+					isInitial ||
+					current === lastMessageId ||
+					(current && current in preparedMessages)
+						? newestId
+						: current
+				);
 				setScrollButtonVisible(false);
 			}
 			await finishLoadingMessages(

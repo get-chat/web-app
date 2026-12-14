@@ -195,7 +195,7 @@ describe('ChatView - Message Receiving', () => {
 		);
 	});
 
-	it.each([false, true])(
+	it.each(['none', 'before return', 'during return'])(
 		'returns from older history when a handover follows the newest message (live arrival: %s)',
 		async (liveArrival) => {
 			const incoming = message('incoming', target.timestamp + 120);
@@ -238,7 +238,25 @@ describe('ChatView - Message Receiving', () => {
 			);
 			expect(body.querySelector('#message_latest')).toBeNull();
 			expect(arrow).toHaveClass('visible');
-			if (liveArrival) {
+			if (liveArrival === 'during return') {
+				let release!: () => void;
+				const pending = new Promise<void>((resolve) => {
+					release = resolve;
+				});
+				requests.mockImplementationOnce(async () => {
+					await pending;
+					return { results: [latest], count: 1, next: null, previous: null };
+				});
+				fireEvent.click(arrow.querySelector('button')!);
+				newest = incoming;
+				await act(async () =>
+					publish(EVENT_TOPIC_NEW_CHAT_MESSAGES, { 'waba-incoming': incoming })
+				);
+				await act(async () => release());
+				expect(body.querySelector('#message_latest')).toBeInTheDocument();
+				expect(body.querySelector('#message_incoming')).toBeNull();
+				expect(arrow).toHaveClass('visible');
+			} else if (liveArrival === 'before return') {
 				const edit = {
 					...match,
 					waba_payload: {
