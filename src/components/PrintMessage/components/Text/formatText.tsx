@@ -1,4 +1,5 @@
 import React from 'react';
+import { find } from 'linkifyjs';
 
 type Delimiter = '*' | '_' | '~';
 type Frame = {
@@ -11,10 +12,27 @@ const tags = { '*': 'strong', _: 'i', '~': 's' } as const;
 const isWord = (character: string | undefined) => /\w/.test(character ?? '');
 const isLineBreak = (character: string) => /[\r\n\u2028\u2029]/.test(character);
 
+// WhatsApp keeps /_quote_/ intact, but leaves the last underscore of /_quote_ outside the link.
+function findUnderscoredUrls(text: string) {
+	const urls = new Map<number, string>();
+	if (!/\W_/.test(text)) return urls;
+
+	for (const { start, value } of find(text, 'url')) {
+		const opening = value.search(/\W_/);
+		if (opening === -1) continue;
+		const rest = value.slice(opening + 2);
+		const closing = rest.search(/_(?!\w)/);
+		if (closing === -1) continue;
+		urls.set(start, closing === rest.length - 1 ? value.slice(0, -1) : value);
+	}
+	return urls;
+}
+
 // Match emphasis in text order so an inner format cannot split its outer delimiters.
 export default function formatText(text: string = ''): React.ReactNode[] {
 	const result: React.ReactNode[] = [];
 	const stack: Frame[] = [];
+	const urls = findUnderscoredUrls(text);
 	let lastDelimiter = -1;
 	const children = () => stack[stack.length - 1]?.children ?? result;
 	const append = (value: React.ReactNode) => {
@@ -44,6 +62,30 @@ export default function formatText(text: string = ''): React.ReactNode[] {
 	};
 
 	for (let index = 0; index < text.length; index++) {
+		let url = urls.get(index);
+		if (url) {
+			// Linkify can include closing emphasis and punctuation in the URL.
+			const suffix = url.match(/[*~][._]*$/)?.[0] ?? '';
+			const enclosing = stack.find((frame) => frame.delimiter === suffix[0]);
+			if (enclosing) url = url.slice(0, -suffix.length);
+
+			// An underscore inside the link cannot close surrounding italics.
+			const italic = stack.findIndex((frame) => frame.delimiter === '_');
+			if (italic !== -1 && text[index + url.length] !== '_') {
+				preserveUnclosed(italic);
+			}
+
+			// A separate text node keeps the renderer from reattaching the suffix.
+			append(<React.Fragment key={index}>{url}</React.Fragment>);
+			index += url.length - 1;
+			if (enclosing && !stack.includes(enclosing)) {
+				// The matching opener is literal too. Do not start a new span here.
+				append(suffix);
+				index += suffix.length;
+			}
+			continue;
+		}
+
 		const character = text[index];
 		if (isLineBreak(character)) {
 			preserveUnclosed();
