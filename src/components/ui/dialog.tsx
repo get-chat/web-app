@@ -108,7 +108,7 @@ function DialogContent({
 							variant="ghost"
 							color="neutral"
 							size="icon-sm"
-							className="absolute top-3 right-3 text-muted-foreground"
+							className="absolute top-3 inset-e-3 text-muted-foreground"
 						>
 							<CloseIcon />
 							<span className="sr-only">Close</span>
@@ -125,7 +125,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
 		<div
 			data-slot="dialog-header"
 			className={cn(
-				'flex shrink-0 flex-col gap-1.5 px-5 pt-[15px] pb-2.5 text-left max-md:px-[15px]',
+				'flex shrink-0 flex-col gap-1.5 px-5 pt-[15px] pb-2.5 text-start max-md:px-[15px]',
 				className
 			)}
 			{...props}
@@ -184,7 +184,7 @@ function DialogTitle({
 		<DialogPrimitive.Title
 			data-slot="dialog-title"
 			className={cn(
-				'pr-8 text-lg leading-snug font-semibold max-md:text-base',
+				'pe-8 text-lg leading-snug font-semibold max-md:text-base',
 				className
 			)}
 			{...props}

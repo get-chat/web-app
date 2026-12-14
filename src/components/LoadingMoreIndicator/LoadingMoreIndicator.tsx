@@ -19,7 +19,7 @@ const LoadingMoreIndicator: React.FC<Props> = ({ className }) => {
 		<div
 			role="status"
 			className={cn(
-				'inline-flex h-8 items-center gap-2 rounded-full bg-white py-1.5 pr-3.5 pl-2.5 text-[13px] font-medium text-muted-foreground shadow-md ring-1 ring-ink/5',
+				'inline-flex h-8 items-center gap-2 rounded-full bg-white py-1.5 pe-3.5 ps-2.5 text-[13px] font-medium text-muted-foreground shadow-md ring-1 ring-ink/5',
 				className
 			)}
 		>

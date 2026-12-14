@@ -57,7 +57,7 @@ const JoinModeOption: React.FC<{
 		role="radio"
 		aria-checked={isSelected}
 		className={cn(
-			'flex w-full cursor-pointer items-start gap-3 rounded-[12px] border bg-white px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow] duration-150 outline-none! focus-visible:ring-[3px] focus-visible:ring-primary/25',
+			'flex w-full cursor-pointer items-start gap-3 rounded-[12px] border bg-white px-3.5 py-3 text-start transition-[border-color,background-color,box-shadow] duration-150 outline-none! focus-visible:ring-[3px] focus-visible:ring-primary/25',
 			isSelected
 				? 'border-primary bg-primary/5 shadow-[0_0_0_1px_var(--color-primary)]'
 				: 'border-ink/10 hover:border-ink/25'

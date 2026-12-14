@@ -69,7 +69,7 @@ const InboxSwitcher: React.FC = () => {
 				<PopoverTrigger asChild>
 					<button
 						type="button"
-						className="flex w-full cursor-pointer items-center gap-3 rounded-[12px] border border-[rgba(0,0,45,0.08)] bg-white/65 py-[7px] pr-[7px] pl-[9px] text-left [font:inherit] text-inherit shadow-[0_1px_2px_rgba(0,0,45,0.05)] transition-colors duration-150 outline-none! hover:bg-white focus-visible:shadow-[0_0_0_2px_var(--primary)]"
+						className="flex w-full cursor-pointer items-center gap-3 rounded-[12px] border border-[rgba(0,0,45,0.08)] bg-white/65 py-[7px] pe-[7px] ps-[9px] text-start [font:inherit] text-inherit shadow-[0_1px_2px_rgba(0,0,45,0.05)] transition-colors duration-150 outline-none! hover:bg-white focus-visible:shadow-[0_0_0_2px_var(--primary)]"
 						aria-label={t('Switch inbox')}
 						data-testid="inbox-switcher"
 					>
@@ -100,7 +100,7 @@ const InboxSwitcher: React.FC = () => {
 						onSelect={onSelect}
 					/>
 					{current && (
-						<div className="flex items-center gap-2 border-t border-menu-divider py-1.5 pr-2 pl-4 text-[12px] text-menu-muted">
+						<div className="flex items-center gap-2 border-t border-menu-divider py-1.5 pe-2 ps-4 text-[12px] text-menu-muted">
 							<span className="shrink-0">{t('Inbox ID')}</span>
 							<code
 								className="min-w-0 flex-1 truncate font-mono text-[11.5px]"

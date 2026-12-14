@@ -21,7 +21,8 @@ export type Props = {
 };
 
 // The leading search icon or spinner, laid over the input's left padding
-const leadingIconClass = 'pointer-events-none absolute left-2.5 size-5! p-0!';
+const leadingIconClass =
+	'pointer-events-none absolute inset-s-2.5 size-5! p-0!';
 
 const SearchBar: React.FC<Props> = ({
 	value,
@@ -64,7 +65,7 @@ const SearchBar: React.FC<Props> = ({
 					<SearchOutlined className={leadingIconClass} />
 				)}
 				<input
-					className="flex-1 border-none bg-transparent py-0 pr-2.5 pl-10 text-[14px] outline-none!"
+					className="flex-1 border-none bg-transparent py-0 pe-2.5 ps-10 text-[14px] outline-none!"
 					placeholder={placeholder ?? t('Search')}
 					type="text"
 					autoComplete="off"

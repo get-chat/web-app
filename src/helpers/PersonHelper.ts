@@ -125,3 +125,35 @@ export const mergeMessagingWindow = <T extends Partial<Person>>(
 		messaging_window_origin: source.messaging_window_origin ?? null,
 	};
 };
+
+/**
+ * Whether WhatsApp's block and unblock can target the contact: they take a
+ * phone number, which username-only (BSUID) contacts and groups do not have.
+ * Like the API, falls back to a numeric wa_id when phone_number is unset.
+ */
+export const canBlockPerson = (
+	person: Partial<Person> | undefined | null,
+	isGroup = false
+) =>
+	Boolean(person) &&
+	!isGroup &&
+	(Boolean(person?.phone_number) || /^\d+$/.test(person?.wa_id ?? ''));
+
+/**
+ * Why a block or unblock failed, from the API's answer: WhatsApp's reason for
+ * the contact (e.g. that it has not messaged in the last 24 hours), else the
+ * API's own, else `fallback`.
+ */
+export const getBlockErrorMessage = (error: any, fallback: string): string => {
+	const data = error?.response?.data;
+	const failed = data?.block_users?.failed_users?.[0]?.errors?.[0];
+	// The API's own reason, or its first field error on `reason`
+	const reason = Array.isArray(data?.reason) ? data.reason[0] : data?.reason;
+	// `||`: an empty reason gives way to the next one
+	const message =
+		failed?.error_data?.details ||
+		reason ||
+		data?.error?.error_data?.details ||
+		data?.detail;
+	return typeof message === 'string' && message.length > 0 ? message : fallback;
+};

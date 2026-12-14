@@ -17,6 +17,7 @@
     "lint:staged": "lint-staged --allow-empty",
     "lint:prettier": "prettier --check --ignore-unknown  src",
     "lint:prettier:fix": "prettier --write --ignore-unknown src",
+    "lint:direction": "node scripts/check-logical-direction.mjs",
     "format": "prettier --write --ignore-unknown src"
   },
   "lint-staged": {

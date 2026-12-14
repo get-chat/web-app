@@ -35,17 +35,22 @@ export const getHubURL = (apiBaseURL: string) => {
  * with a refresh_token query parameter appended after a successful login.
  * With switchAccount, the current 360dialog session is logged out first so
  * that 360dialog offers picking an account instead of silently reusing it.
+ * partnerId, from the Hub's link for a partner user, makes 360dialog log in
+ * as that partner; the backend still decides whether it may enter.
  */
 export const get360dialogLoginPageURL = (
 	apiBaseURL: string,
 	redirectUrl: string,
-	switchAccount = false
+	switchAccount = false,
+	partnerId: string | null = null
 ) => {
 	// apiBaseURL can be relative (same-origin deployments, e.g. "/api/v1/")
 	const origin = new URL(apiBaseURL, window.location.origin).origin;
 	return `${origin}/api/v1/auth/login/?sso=360dialog&next=${encodeURIComponent(
 		redirectUrl
-	)}${switchAccount ? '&sso_switch=1' : ''}`;
+	)}${switchAccount ? '&sso_switch=1' : ''}${
+		partnerId ? `&partner_id=${encodeURIComponent(partnerId)}` : ''
+	}`;
 };
 
 export const getBaseURL = () => {

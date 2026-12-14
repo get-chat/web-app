@@ -3,6 +3,7 @@ import { Message } from '@src/types/messages';
 import { User } from '@src/types/users';
 import { Person } from '@src/types/persons';
 import { WhatsAppGroup } from '@src/types/whatsappGroups';
+import { ThreadController } from '@src/types/chatHandover';
 
 export interface Chat {
 	contact: Person;
@@ -19,6 +20,9 @@ export interface Chat {
 	// A WhatsApp group chat: wa_id is the group id, the contact's name its subject
 	is_group?: boolean;
 	whatsapp_group?: WhatsAppGroup | null;
+	// Who answers the chat on a number with Meta Business Agent; null when
+	// the agent was never involved in it
+	thread_controller?: ThreadController | null;
 }
 
 export interface FetchChatsParams {

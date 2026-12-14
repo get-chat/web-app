@@ -1,6 +1,7 @@
 import React from 'react';
 import cn from 'classnames';
 import Text from './components/Text';
+import { getTextDirection } from '@src/helpers/TextDirectionHelper';
 
 interface PrintMessageProps {
 	message: string;
@@ -21,11 +22,14 @@ const PrintMessage: React.FC<PrintMessageProps> = ({
 }) => (
 	// @ts-ignore
 	<Tag className={cn('printMessage', className)}>
-		<Text
-			data={{ text: message || '', single: !smallEmoji }}
-			linkify={linkify}
-			highlightText={highlightText}
-		/>
+		{/* Keep the message direction independent of the surrounding layout. */}
+		<bdi dir={getTextDirection(message) ?? 'ltr'}>
+			<Text
+				data={{ text: message || '', single: !smallEmoji }}
+				linkify={linkify}
+				highlightText={highlightText}
+			/>
+		</bdi>
 	</Tag>
 );
 
