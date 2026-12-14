@@ -81,6 +81,15 @@ describe('ChatMessageDocument', () => {
 		);
 	});
 
+	it('keeps the download action when an ordinary document has an empty filename', () => {
+		const document = { id: 'file', link: '/media/ordinary', filename: '' };
+		render(<ChatMessageDocument data={message({ document })} />);
+		expect(screen.getByRole('link', { name: 'Document' })).toHaveAttribute(
+			'download',
+			''
+		);
+	});
+
 	it.each(['header', 'HEADER'])(
 		'uses the filename from a template %s for both its label and download',
 		(type) => {
