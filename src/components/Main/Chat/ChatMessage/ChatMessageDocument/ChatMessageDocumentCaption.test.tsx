@@ -59,7 +59,9 @@ describe('document attachment labels', () => {
 
 			const link = screen.getByRole('link', { name: 'Document' });
 			expect(link).toHaveAttribute('href', '/media/document');
-			expect(link).not.toHaveAttribute('download');
+			expect(link.getAttribute('download')).toBe(
+				filename === undefined ? null : ''
+			);
 			expect(screen.queryByText(caption)).not.toBeInTheDocument();
 		}
 	);
