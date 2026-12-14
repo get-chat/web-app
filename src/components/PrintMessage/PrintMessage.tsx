@@ -9,6 +9,7 @@ import isEmoji from 'emoji-tree/lib/isEmoji';
 import Text from './components/Text';
 import HighlightText from './components/HighlightText';
 import Emoji from './components/Emoji';
+import { getTextDirection } from '@src/helpers/TextDirectionHelper';
 
 const getTextNodeType = (node: string) => {
 	if (isEmoji(node)) {
@@ -117,12 +118,17 @@ const PrintMessage: React.FC<PrintMessageProps> = ({
 	return (
 		// @ts-ignore
 		<Tag className={classNames}>
-			{splitMessage.map((item) => {
-				const Component = item.component;
+			{/* The text in its own direction (an English name or message in the
+			Arabic interface, and the other way round), a phone number left to
+			right; the element still aligns with the layout */}
+			<bdi dir={getTextDirection(message) ?? 'ltr'}>
+				{splitMessage.map((item) => {
+					const Component = item.component;
 
-				// @ts-ignore
-				return <Component data={item} key={item.index} linkify={linkify} />;
-			})}
+					// @ts-ignore
+					return <Component data={item} key={item.index} linkify={linkify} />;
+				})}
+			</bdi>
 		</Tag>
 	);
 };

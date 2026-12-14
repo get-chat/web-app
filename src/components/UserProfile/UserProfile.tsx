@@ -1,4 +1,5 @@
 import React from 'react';
+import BidiText from '@src/components/BidiText';
 import CustomAvatar from '@src/components/CustomAvatar';
 import { generateInitialsHelper } from '@src/helpers/Helpers';
 import { useTranslation } from 'react-i18next';
@@ -54,10 +55,12 @@ const UserProfile: React.FC<Props> = ({
 
 						<div className="mt-3.75 flex flex-col items-center gap-1.25">
 							<h3 className="text-center font-normal">
-								{currentUser.username}
+								<BidiText>{currentUser.username}</BidiText>
 							</h3>
 							<span className={profileTextClass}>
-								{currentUser.first_name + ' ' + currentUser.last_name}
+								<BidiText>
+									{currentUser.first_name + ' ' + currentUser.last_name}
+								</BidiText>
 							</span>
 						</div>
 

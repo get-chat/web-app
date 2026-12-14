@@ -52,7 +52,7 @@ const RecipientItem: React.FC<Props> = ({
 			{/* A div, not a button: the selection checkbox inside is a button */}
 			<div
 				role="button"
-				className="relative m-0 flex min-w-0 cursor-pointer items-center p-0 text-left outline-none! transition-[background-color] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:bg-black/4 focus-visible:bg-black/12"
+				className="relative m-0 flex min-w-0 cursor-pointer items-center p-0 text-start outline-none! transition-[background-color] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:bg-black/4 focus-visible:bg-black/12"
 				tabIndex={0}
 				onClick={handleClick}
 				onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -86,7 +86,7 @@ const RecipientItem: React.FC<Props> = ({
 						)}
 					</div>
 
-					<div className="ml-3.75 flex flex-1 flex-col">
+					<div className="ms-3.75 flex flex-1 flex-col">
 						<div className="text-[14px] font-semibold">{data.name}</div>
 
 						{!(data.phone_numbers?.length > 0) && (
@@ -111,7 +111,7 @@ const RecipientItem: React.FC<Props> = ({
 					{!isUserActionsRestricted &&
 						data.phone_numbers?.map((phoneNumber, index) => (
 							<div
-								className="mt-1.25 mr-2.5 inline-block cursor-pointer rounded-[15px] bg-white px-2.5 py-1.25 text-[14px] text-primary shadow-[0_4px_5px_-6px_rgba(0,0,45,0.4)] transition-shadow duration-300 ease-[ease] hover:shadow-[0_4px_10px_-6px_rgba(0,0,45,0.4)]"
+								className="mt-1.25 me-2.5 inline-block cursor-pointer rounded-[15px] bg-white px-2.5 py-1.25 text-[14px] text-primary shadow-[0_4px_5px_-6px_rgba(0,0,45,0.4)] transition-shadow duration-300 ease-[ease] hover:shadow-[0_4px_10px_-6px_rgba(0,0,45,0.4)]"
 								key={index}
 								onClick={() => goToChat(phoneNumber.phone_number)}
 							>

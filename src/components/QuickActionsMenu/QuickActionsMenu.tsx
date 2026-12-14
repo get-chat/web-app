@@ -108,11 +108,11 @@ const QuickActionsMenu: React.FC<Props> = ({
 
 	return (
 		<ClickAwayListener onClickAway={close}>
-			<div className="absolute right-0 bottom-12.5 left-0 z-999 mx-2.5 flex flex-col overflow-hidden rounded-[10px] bg-white">
+			<div className="absolute inset-e-0 bottom-12.5 inset-s-0 z-999 mx-2.5 flex flex-col overflow-hidden rounded-[10px] bg-white">
 				<div className="relative flex flex-1 items-center border-b border-gray-light bg-white">
-					<SearchOutlined className="pointer-events-none absolute left-0 my-auto ml-3.75 size-5!" />
+					<SearchOutlined className="pointer-events-none absolute inset-s-0 my-auto ms-3.75 size-5!" />
 					<input
-						className="flex-1 border-none bg-transparent py-2.5 pr-3.75 pl-10 text-[16px] outline-none!"
+						className="flex-1 border-none bg-transparent py-2.5 pe-3.75 ps-10 text-[16px] outline-none!"
 						type="text"
 						placeholder={t('Search quick actions')}
 						value={commandInput}

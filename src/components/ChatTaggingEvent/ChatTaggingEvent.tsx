@@ -5,7 +5,7 @@ import ChatEvent from '@src/components/ChatEvent';
 import { ChatTagging } from '@src/types/messages';
 
 // The tag icon sits in the sentence; `!` beats the icon's unlayered 24px size
-const tagIconClass = 'mr-0.75! size-4!';
+const tagIconClass = 'me-0.75! size-4!';
 
 interface Props {
 	data: ChatTagging;

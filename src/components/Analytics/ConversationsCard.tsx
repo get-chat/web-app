@@ -167,12 +167,12 @@ const ConversationsCard: React.FC<Props> = ({
 				<TableHeader>
 					<TableRow>
 						<TableHead>{dimensionNames[dimension]}</TableHead>
-						<TableHead className="text-right">{t('Conversations')}</TableHead>
-						<TableHead className="text-right">{t('Share of total')}</TableHead>
-						<TableHead className="text-right">
+						<TableHead className="text-end">{t('Conversations')}</TableHead>
+						<TableHead className="text-end">{t('Share of total')}</TableHead>
+						<TableHead className="text-end">
 							{t('Avg. first response')}
 						</TableHead>
-						<TableHead className="text-right">{t('Avg. resolution')}</TableHead>
+						<TableHead className="text-end">{t('Avg. resolution')}</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
@@ -207,16 +207,16 @@ const ConversationsCard: React.FC<Props> = ({
 										<span className="truncate">{option.label}</span>
 									</div>
 								</TableCell>
-								<TableCell className="text-right tabular-nums">
+								<TableCell className="text-end tabular-nums">
 									{formatNumber(row.count, i18n.language)}
 								</TableCell>
-								<TableCell className="text-right text-muted-foreground tabular-nums">
+								<TableCell className="text-end text-muted-foreground tabular-nums">
 									{formatPercent(row.share, i18n.language)}
 								</TableCell>
-								<TableCell className="text-right tabular-nums">
+								<TableCell className="text-end tabular-nums">
 									{formatDuration(row.avg_first_response)}
 								</TableCell>
-								<TableCell className="text-right tabular-nums">
+								<TableCell className="text-end tabular-nums">
 									{formatDuration(row.avg_resolution)}
 								</TableCell>
 							</TableRow>

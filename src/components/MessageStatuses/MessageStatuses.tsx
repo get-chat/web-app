@@ -1,4 +1,6 @@
 import React from 'react';
+import BidiText from '@src/components/BidiText';
+import { getCalendarShort } from '@src/helpers/DateHelper';
 import { useTranslation } from 'react-i18next';
 import ChatMessage from '@src/components/Main/Chat/ChatMessage/ChatMessage';
 import Moment from 'react-moment';
@@ -7,7 +9,7 @@ import DoneAll from '@src/components/icons/DoneAll';
 import useMessageStatuses from '@src/components/MessageStatuses/useMessageStatuses';
 import ChatMessageErrors from '@src/components/ChatMessageErrors';
 import useReactions from '@src/hooks/useReactions';
-import { CALENDAR_SHORT } from '@src/Constants';
+
 import PrintMessage from '@src/components/PrintMessage';
 import { Message } from '@src/types/messages';
 import {
@@ -22,7 +24,7 @@ import { ProfileSection } from '@src/components/ProfilePanel';
 import { cn } from '@src/lib/utils';
 
 // The small tick icons in front of each status
-const statusIconClassName = 'mr-1.25 size-[0.7em]!';
+const statusIconClassName = 'me-1.25 size-[0.7em]!';
 import { Separator } from '@src/components/ui/separator';
 
 interface Props extends PanelTransitionProps {
@@ -73,12 +75,12 @@ const MessageStatuses: React.FC<Props> = ({
 									.map((reaction) => (
 										<div key={reaction.id}>
 											<div className="text-[14px]">
-												{getSenderName(reaction)}
+												<BidiText>{getSenderName(reaction)}</BidiText>
 											</div>
 											<div className="mb-1.25 text-[length:x-small] text-ink/60">
 												<Moment
 													date={getMessageTimestamp(reaction)}
-													calendar={CALENDAR_SHORT}
+													calendar={getCalendarShort()}
 													unix
 												/>
 											</div>

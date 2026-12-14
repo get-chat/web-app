@@ -1,4 +1,4 @@
-import { translateHTMLInputToText } from './Helpers';
+import { generateInitialsHelper, translateHTMLInputToText } from './Helpers';
 
 describe('translateHTMLInputToText', () => {
 	it('keeps a single line break', () => {
@@ -64,5 +64,19 @@ describe('translateHTMLInputToText', () => {
 				'hi <img src="data:x" aria-label="😀, grinning face" class="emoji">'
 			)
 		).toBe('hi 😀');
+	});
+});
+
+describe('generateInitialsHelper', () => {
+	it.each([
+		['Anna Schmidt', 'A'],
+		['محمد العتيبي', 'م'],
+		['نحن', 'ن'],
+		['  (Ünal)', 'Ü'],
+		['+966 50', '9'],
+		['', ''],
+		[undefined, ''],
+	])('%p starts with %p', (name, initial) => {
+		expect(generateInitialsHelper(name)).toBe(initial);
 	});
 });

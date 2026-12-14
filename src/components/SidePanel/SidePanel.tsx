@@ -32,7 +32,7 @@ const SidePanel: React.FC<Props> = ({
 }) => (
 	<div
 		className={cn(
-			'flex flex-[0.4_1] flex-col border-l border-[lightgray] max-md:absolute max-md:inset-0 max-md:z-10 max-md:border-l-0',
+			'flex flex-[0.4_1] flex-col border-s border-[lightgray] max-md:absolute max-md:inset-0 max-md:z-10 max-md:border-s-0',
 			sidePanelAnimation(isExiting),
 			className
 		)}
@@ -48,7 +48,7 @@ const SidePanel: React.FC<Props> = ({
 				<CloseIcon />
 			</Button>
 
-			<h3 className={cn('ml-3.75 text-[18px] font-normal', titleClassName)}>
+			<h3 className={cn('ms-3.75 text-[18px] font-normal', titleClassName)}>
 				{title}
 			</h3>
 		</div>

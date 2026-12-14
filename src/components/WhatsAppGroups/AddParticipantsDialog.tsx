@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import BidiText from '@src/components/BidiText';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@src/components/ui/button';
 import {
@@ -261,10 +262,12 @@ const AddParticipantsDialog: React.FC<Props> = ({
 								{selected.map((invitee) => (
 									<span
 										key={invitee.waId}
-										className="inline-flex h-7 max-w-full items-center gap-1 rounded-full bg-primary/12 pr-1 pl-2.5 text-[12.5px] font-medium text-primary-deep"
+										className="inline-flex h-7 max-w-full items-center gap-1 rounded-full bg-primary/12 pe-1 ps-2.5 text-[12.5px] font-medium text-primary-deep"
 									>
 										<span className="truncate">
-											{invitee.name ?? addPlus(invitee.waId)}
+											<BidiText>
+												{invitee.name ?? addPlus(invitee.waId)}
+											</BidiText>
 										</span>
 										<Button
 											variant="unstyled"
@@ -327,10 +330,12 @@ const AddParticipantsDialog: React.FC<Props> = ({
 											</CustomAvatar>
 											<span className="flex min-w-0 flex-col">
 												<span className="truncate text-[13.5px] font-medium">
-													{invitee.name ?? addPlus(invitee.waId)}
+													<BidiText>
+														{invitee.name ?? addPlus(invitee.waId)}
+													</BidiText>
 												</span>
 												<span className="text-[12px] text-ink/50 tabular-nums">
-													{addPlus(invitee.waId)}
+													<bdi dir="ltr">{addPlus(invitee.waId)}</bdi>
 												</span>
 											</span>
 										</label>
@@ -371,7 +376,7 @@ const AddParticipantsDialog: React.FC<Props> = ({
 
 								{template && (
 									<div className="rounded-[14px] bg-chat-bg p-3">
-										<div className="rounded-[12px] rounded-tl-[4px] bg-[#f4f0d7] px-3 py-2.5 text-[13px]/5 shadow-sm">
+										<div className="rounded-[12px] rounded-ss-[4px] bg-[#f4f0d7] px-3 py-2.5 text-[13px]/5 shadow-sm">
 											<div className="mb-1 flex items-center gap-1 text-[11px] text-ink/50 [&_.app-icon]:size-3.5! [&_.app-icon]:text-ink/40!">
 												<SmsIcon />
 												{template.name}
@@ -408,7 +413,7 @@ const AddParticipantsDialog: React.FC<Props> = ({
 						<div className="mb-1 font-semibold">
 							{t('These invites could not be sent:')}
 						</div>
-						<ul className="m-0 flex flex-col gap-0.5 p-0 pl-4">
+						<ul className="m-0 flex flex-col gap-0.5 p-0 ps-4">
 							{failures.map((failure) => (
 								<li key={failure.wa_id}>
 									<span className="font-medium">{nameOf(failure.wa_id)}</span>

@@ -25,8 +25,8 @@ const ChatMessageDocument: FC<ChatMessageDocumentProps> = ({ data }) => {
 			target="_blank"
 		>
 			<InsertDriveFileIcon fontSize="small" />
-			<span className="ml-1.25">
-				{document?.caption ?? filename ?? t('Document')}
+			<span className="ms-1.25">
+				{document?.caption ?? (filename || t('Document'))}
 			</span>
 		</a>
 	);

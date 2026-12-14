@@ -43,8 +43,8 @@ const FilterOption: React.FC<Props> = ({
 				size="none"
 				aria-pressed={isActive}
 				className={cn(
-					'h-full min-w-0 gap-1.5 rounded-full pl-2.5 [&>.app-icon]:size-3.5!',
-					isActive && onClear ? 'pr-1' : 'pr-2.5',
+					'h-full min-w-0 gap-1.5 rounded-full ps-2.5 [&>.app-icon]:size-3.5!',
+					isActive && onClear ? 'pe-1' : 'pe-2.5',
 					isActive
 						? '[&>.app-icon]:text-primary-deep!'
 						: '[&>.app-icon]:text-ink/45!'
@@ -59,7 +59,7 @@ const FilterOption: React.FC<Props> = ({
 					variant="unstyled"
 					size="none"
 					aria-label={t('Remove filter')}
-					className="mr-1 size-5 rounded-full text-primary-deep/70 hover:bg-primary-deep/10 hover:text-primary-deep [&_.app-icon]:size-3! [&_.app-icon]:text-current!"
+					className="me-1 size-5 rounded-full text-primary-deep/70 hover:bg-primary-deep/10 hover:text-primary-deep [&_.app-icon]:size-3! [&_.app-icon]:text-current!"
 					onClick={onClear}
 				>
 					<CloseIcon />

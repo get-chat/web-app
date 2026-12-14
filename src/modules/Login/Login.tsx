@@ -16,6 +16,9 @@ import {
 	storeLastTenantId,
 	storeTenantToken,
 	storeToken,
+	clearHubPartnerId,
+	getHubPartnerId,
+	storeHubPartnerId,
 } from '@src/helpers/StorageHelper';
 import { useTranslation } from 'react-i18next';
 import packageJson from '../../../package.json';
@@ -68,6 +71,7 @@ import { Button } from '@src/components/ui/button';
 import { Field, FieldLabel } from '@src/components/ui/field';
 import { Input } from '@src/components/ui/input';
 import { Spinner } from '@src/components/ui/spinner';
+import LanguageSelector from '@src/components/LanguageSelector';
 
 const Login: React.FC = () => {
 	const config = useContext(AppConfigContext);
@@ -193,6 +197,19 @@ const Login: React.FC = () => {
 			}
 		}
 
+		// A Hub link decides whom "Login with 360dialog" signs in as: a partner
+		// user's carries partner_id, a client user's client_id. Kept for the
+		// tab, as a failed 360dialog login comes back here without it.
+		if (params['partner_id']) {
+			storeHubPartnerId(params['partner_id']);
+		} else if (
+			'partner_id' in params ||
+			'client_id' in params ||
+			params['sso'] === '360dialog'
+		) {
+			clearHubPartnerId();
+		}
+
 		// Start the "Login with 360dialog" flow automatically when requested via
 		// ?sso=360dialog, so it can be linked to directly without clicking the
 		// button. Skipped when already logged in (doFetchBase handles that). The
@@ -218,6 +235,9 @@ const Login: React.FC = () => {
 
 			try {
 				await fetchBase();
+
+				// Signed in already: a Hub link's partner has nothing left to do
+				clearHubPartnerId();
 
 				// Redirect to main route
 				navigate('/main');
@@ -271,6 +291,7 @@ const Login: React.FC = () => {
 	) => {
 		// Store token in local storage
 		storeToken(token);
+		clearHubPartnerId();
 
 		if (tenant) {
 			storeCurrentTenantId(tenant.id);
@@ -463,7 +484,8 @@ const Login: React.FC = () => {
 			redirectUrl,
 			// A backend session already offers "Continue as": using the button
 			// anyway means logging in with a different 360dialog account
-			!!sessionUser
+			!!sessionUser,
+			getHubPartnerId()
 		);
 	};
 
@@ -479,7 +501,7 @@ const Login: React.FC = () => {
 	return (
 		<div
 			id="login"
-			className="absolute top-0 left-0 flex size-full overflow-y-auto bg-[radial-gradient(480px_320px_at_50%_16%,rgba(101,203,172,0.16),transparent_70%),linear-gradient(180deg,var(--gray-lighter),#e9ecf2)] p-6 max-md:bg-white max-md:bg-none max-md:p-0"
+			className="absolute top-0 inset-s-0 flex size-full overflow-y-auto bg-[radial-gradient(480px_320px_at_50%_16%,rgba(101,203,172,0.16),transparent_70%),linear-gradient(180deg,var(--gray-lighter),#e9ecf2)] p-6 max-md:bg-white max-md:bg-none max-md:p-0"
 		>
 			<div className="m-auto flex w-full max-w-[450px] animate-fade-in flex-col items-center">
 				<div className="mb-5 flex justify-center max-md:mt-10">
@@ -494,7 +516,7 @@ const Login: React.FC = () => {
 								{prepareURLForDisplay(api.defaults.baseURL ?? '')}
 								<a
 									href="#"
-									className="ml-1.25 text-(--color-secondary)"
+									className="ms-1.25 text-(--color-secondary)"
 									onClick={() => setInboxSelectorVisible(true)}
 								>
 									{t('Change')}
@@ -545,7 +567,7 @@ const Login: React.FC = () => {
 						<>
 							<button
 								type="button"
-								className="group/session m-0 flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-[rgba(101,203,172,0.5)] bg-white px-4 py-3 text-left [font:inherit] text-inherit shadow-[0_2px_10px_-4px_rgba(101,203,172,0.4)] transition-[border-color,background-color,box-shadow] duration-250 ease-[ease] [-webkit-tap-highlight-color:transparent] hover:border-primary hover:bg-(--color-primary-transparent) hover:shadow-[0_4px_16px_-6px_rgba(101,203,172,0.7)] focus-visible:outline-primary! motion-reduce:transition-none"
+								className="group/session m-0 flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-[rgba(101,203,172,0.5)] bg-white px-4 py-3 text-start [font:inherit] text-inherit shadow-[0_2px_10px_-4px_rgba(101,203,172,0.4)] transition-[border-color,background-color,box-shadow] duration-250 ease-[ease] [-webkit-tap-highlight-color:transparent] hover:border-primary hover:bg-(--color-primary-transparent) hover:shadow-[0_4px_16px_-6px_rgba(101,203,172,0.7)] focus-visible:outline-primary! motion-reduce:transition-none"
 								data-testid="continue-with-session"
 								onClick={continueWithSession}
 							>
@@ -570,7 +592,7 @@ const Login: React.FC = () => {
 									</div>
 								</div>
 								{/* Nudges right on hover; ! beats the icons' own fill transition */}
-								<ArrowForwardRoundedIcon className="shrink-0 text-primary! transition-transform! duration-350! ease-[cubic-bezier(0.34,1.56,0.64,1)]! group-hover/session:translate-x-1 motion-reduce:transition-none! motion-reduce:group-hover/session:translate-x-0" />
+								<ArrowForwardRoundedIcon className="shrink-0 text-primary! transition-transform! duration-350! ease-[cubic-bezier(0.34,1.56,0.64,1)]! group-hover/session:translate-x-1 rtl:group-hover/session:-translate-x-1 motion-reduce:transition-none! motion-reduce:group-hover/session:translate-x-0!" />
 							</button>
 
 							<div className={orDividerClassName}>
@@ -603,7 +625,7 @@ const Login: React.FC = () => {
 								className={cn(loginSubmitClassName, 'mt-0 py-[9px]')}
 								onClick={doLoginWith360dialog}
 							>
-								<img className="mr-2 size-[18px]" src={dialog360Icon} alt="" />
+								<img className="me-2 size-[18px]" src={dialog360Icon} alt="" />
 								{t('Login with 360dialog')}
 							</Button>
 							<div className={orDividerClassName}>{t('or')}</div>
@@ -747,7 +769,8 @@ const Login: React.FC = () => {
 					)}
 				</div>
 
-				<div className="mt-5 flex justify-center max-md:mb-5">
+				<div className="mt-5 flex flex-col items-center gap-3 max-md:mb-5">
+					<LanguageSelector />
 					<div className="text-[11px] tracking-[0.02em] text-muted-foreground opacity-80">
 						Version: {packageJson?.version}
 					</div>

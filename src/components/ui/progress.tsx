@@ -64,7 +64,11 @@ function Progress({
 				style={
 					isIndeterminate
 						? undefined
-						: { transform: `translateX(-${100 - value}%)` }
+						: {
+								transform: `translateX(calc(${
+									value - 100
+								}% * var(--inline-sign)))`,
+						  }
 				}
 			/>
 		</ProgressPrimitive.Root>

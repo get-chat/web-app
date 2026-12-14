@@ -66,7 +66,7 @@ const ChatTagsList: React.FC<Props> = ({ open, setOpen }) => {
 											<button type="button" onClick={() => handleClick(tag)}>
 												<div className="-mx-2.5 flex items-center text-[16px] font-semibold">
 													<SellIcon
-														className="mr-2.5"
+														className="me-2.5"
 														style={{ fill: tag.web_inbox_color }}
 													/>
 													{tag.name}

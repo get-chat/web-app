@@ -2,7 +2,7 @@
 // interactive messages
 
 /** The panel's root, under the chat body */
-export const footerPanelClassName = 'border-l border-[lightgray] px-2.5 pb-2.5';
+export const footerPanelClassName = 'border-s border-[lightgray] px-2.5 pb-2.5';
 
 /** The rounded, tinted box around the list */
 export const footerPanelBoxClassName =

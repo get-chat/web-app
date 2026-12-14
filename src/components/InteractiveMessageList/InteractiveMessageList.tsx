@@ -432,7 +432,7 @@ const InteractiveMessageList: React.FC<Props> = ({
 									color="neutral"
 									size="none"
 									// MUI's medium text button, left-aligned and wrapping
-									className="w-full justify-start rounded-[10px] px-2 py-1.5 text-left leading-[1.75] font-semibold whitespace-normal text-chat-icon-dark"
+									className="w-full justify-start rounded-[10px] px-2 py-1.5 text-start leading-[1.75] font-semibold whitespace-normal text-chat-icon-dark"
 									onClick={() => onSelect(item)}
 								>
 									<div>

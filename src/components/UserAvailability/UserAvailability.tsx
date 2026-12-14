@@ -42,7 +42,7 @@ const UserAvailability: React.FC<Props> = ({ className }) => {
 		<div className={cn('px-3 pt-1 pb-3', className)}>
 			<div
 				className={cn(
-					'flex cursor-pointer items-center gap-2.5 rounded-xl py-2.5 pr-2.5 pl-3.5 ring-1 transition-[background-color,box-shadow] duration-200 ease-in-out ring-inset',
+					'flex cursor-pointer items-center gap-2.5 rounded-xl py-2.5 pe-2.5 ps-3.5 ring-1 transition-[background-color,box-shadow] duration-200 ease-in-out ring-inset',
 					isUserAvailable
 						? 'bg-success-soft/70 text-success ring-success/15 hover:bg-success-soft'
 						: 'bg-warning-soft/70 text-warning ring-warning/15 hover:bg-warning-soft'

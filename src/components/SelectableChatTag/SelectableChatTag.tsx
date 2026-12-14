@@ -36,7 +36,7 @@ const SelectableChatTag: React.FC<Props> = ({ data }) => {
 
 	return (
 		<div
-			className="relative flex w-full items-center p-0 text-left"
+			className="relative flex w-full items-center p-0 text-start"
 			onClick={handleClick}
 		>
 			<div
@@ -47,8 +47,8 @@ const SelectableChatTag: React.FC<Props> = ({ data }) => {
 			>
 				{/* m-3: the room MUI's 42px checkbox took around its box */}
 				<Checkbox checked={isSelected} color="primary" className="m-3" />
-				<div className="ml-2.5 flex flex-1 truncate font-semibold">
-					<SellIcon className="mr-2" style={{ fill: data.web_inbox_color }} />
+				<div className="ms-2.5 flex flex-1 truncate font-semibold">
+					<SellIcon className="me-2" style={{ fill: data.web_inbox_color }} />
 					{data.name}
 				</div>
 			</div>
