@@ -125,12 +125,19 @@ describe('ChatMessageDocument', () => {
 		expect(link).toHaveAttribute('download', 'Header document.pdf');
 	});
 
-	it('retains the generic label when a template document has no filename', () => {
-		render(<ChatMessageDocument data={templateMessage([headerDocument()])} />);
-		const link = screen.getByRole('link', { name: 'Document' });
-		expect(link).toHaveAttribute('href', '/media/renewal');
-		expect(link).not.toHaveAttribute('download');
-	});
+	it.each([undefined, '', '   '])(
+		'uses a generic label for a blank template filename (%p)',
+		(filename) => {
+			render(
+				<ChatMessageDocument
+					data={templateMessage([headerDocument('HEADER', filename)])}
+				/>
+			);
+			const link = screen.getByRole('link', { name: 'Document' });
+			expect(link).toHaveAttribute('href', '/media/renewal');
+			expect(link).not.toHaveAttribute('download');
+		}
+	);
 
 	it('preserves explicit ordinary document metadata when both representations exist', () => {
 		const data = templateMessage([

@@ -42,7 +42,7 @@ describe('document attachment labels', () => {
 		}
 	);
 
-	it.each([undefined, ''])(
+	it.each([undefined, '', '   '])(
 		'uses the generic label instead of a caption when the filename is %p',
 		(filename) => {
 			const caption = 'Please review the attached document.';
@@ -57,10 +57,9 @@ describe('document attachment labels', () => {
 				/>
 			);
 
-			expect(screen.getByRole('link', { name: 'Document' })).toHaveAttribute(
-				'href',
-				'/media/document'
-			);
+			const link = screen.getByRole('link', { name: 'Document' });
+			expect(link).toHaveAttribute('href', '/media/document');
+			expect(link).not.toHaveAttribute('download');
 			expect(screen.queryByText(caption)).not.toBeInTheDocument();
 		}
 	);
