@@ -9,11 +9,12 @@ const Text: React.FC<PrintMessageComponentProps> = ({
 	highlightText,
 }) => {
 	return useMemo(() => {
-		return renderMessageText(formatText(text), {
+		const content = renderMessageText(formatText(text), {
 			linkify,
 			highlightText,
 			smallEmoji: !single,
 		});
+		return <>{content}</>;
 	}, [text, single, linkify, highlightText]);
 };
 
