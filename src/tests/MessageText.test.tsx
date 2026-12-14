@@ -209,6 +209,53 @@ describe('message text formatting', () => {
 		);
 	});
 
+	test.each([
+		['*See ~https://example.org/_quote_/~*', 'strong s', '/_quote_/'],
+		['~See *https://example.org/_quote_/*~', 's strong', '/_quote_/'],
+		['*See _https://example.org/_draft.pdf_*', 'strong i', '/_draft.pdf'],
+		['*See _https://example.org/_quote__*', 'strong i', '/_quote_'],
+		[
+			'*Open (_https://example.org/_next/static/app.js_).*',
+			'strong i',
+			'/_next/static/app.js',
+		],
+		[
+			'*See (~https://example.org/_quote_/(car)~)*',
+			'strong s',
+			'/_quote_/(car)',
+		],
+		[
+			'_See *https://example.org/_next/static/app.js*._',
+			'i strong',
+			'/_next/static/app.js',
+		],
+		[
+			'*See _https://example.org/search?_query=invoice_*',
+			'strong i',
+			'/search?_query=invoice',
+		],
+	])(
+		'keeps nested closing markers out of the link in %s',
+		(text, selector, path) => {
+			const { container } = render(message(text, true));
+			const link = container.querySelector(selector + ' a');
+			expect(link).toHaveAttribute('href', 'https://example.org' + path);
+			expect(link?.textContent).toBe('https://example.org' + path);
+			expect(container.textContent).not.toMatch(/[*~]/);
+		}
+	);
+
+	test('ends the link before an adjacent code span', () => {
+		const { container } = render(
+			message('https://example.org/_quote_/```some code```', true)
+		);
+		expect(container.querySelector('a')).toHaveAttribute(
+			'href',
+			'https://example.org/_quote_/'
+		);
+		expect(container.querySelector('code')?.textContent).toBe('some code');
+	});
+
 	test('keeps adjacent emphasis and code separate from URL paths', () => {
 		const { container } = render(
 			message(

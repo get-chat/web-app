@@ -12,20 +12,50 @@ const tags = { '*': 'strong', _: 'i', '~': 's' } as const;
 const isWord = (character: string | undefined) => /\w/.test(character ?? '');
 const isLineBreak = (character: string) => /[\r\n\u2028\u2029]/.test(character);
 
-// WhatsApp keeps /_quote_/ intact, but leaves the last underscore of /_quote_ outside the link.
+type UnderscoredUrl = { url: string; closing: number };
+
 function findUnderscoredUrls(text: string) {
-	const urls = new Map<number, string>();
+	const urls = new Map<number, UnderscoredUrl>();
 	if (!/\W_/.test(text)) return urls;
 
 	for (const { start, value } of find(text, 'url')) {
-		const opening = value.search(/\W_/);
+		// Linkify may include the start of the next code span.
+		const [url] = value.split('```', 1);
+		const opening = url.search(/\W_/);
 		if (opening === -1) continue;
-		const rest = value.slice(opening + 2);
-		const closing = rest.search(/_(?!\w)/);
-		if (closing === -1) continue;
-		urls.set(start, closing === rest.length - 1 ? value.slice(0, -1) : value);
+		// Check the word boundary before peeling off emphasis. In /_quote__ the two underscores touch.
+		const from = opening + 2;
+		const offset = url.slice(from).search(/_(?!\w)/);
+		if (offset !== -1) urls.set(start, { url, closing: from + offset });
 	}
 	return urls;
+}
+
+function splitUrl({ url, closing }: UnderscoredUrl, stack: Frame[]) {
+	// Match closing markers from the outside in, keeping balanced punctuation in the URL.
+	let end = url.length;
+	let italic = -1;
+	let resume = end;
+	for (const [depth, { delimiter }] of stack.entries()) {
+		if (delimiter === '_') {
+			italic = depth;
+			resume = end;
+		}
+		if (url[end - 1] !== delimiter) continue;
+		end--;
+		end = find(url.slice(0, end), 'url')[0]?.end ?? end;
+	}
+	if (closing >= end) return;
+
+	// WhatsApp links /_quote_/ and /_quote_/_ in full, but leaves the final underscore of /_quote_ outside.
+	if (closing === url.length - 1) end--;
+	else if (url[end] === '_') end++;
+
+	return {
+		link: url.slice(0, end),
+		literal: italic === -1 ? '' : url.slice(end, resume),
+		italic,
+	};
 }
 
 // Match emphasis in text order so an inner format cannot split its outer delimiters.
@@ -62,27 +92,14 @@ export default function formatText(text: string = ''): React.ReactNode[] {
 	};
 
 	for (let index = 0; index < text.length; index++) {
-		let url = urls.get(index);
-		if (url) {
-			// Linkify can include closing emphasis and punctuation in the URL.
-			const suffix = url.match(/[*~][._]*$/)?.[0] ?? '';
-			const enclosing = stack.find((frame) => frame.delimiter === suffix[0]);
-			if (enclosing) url = url.slice(0, -suffix.length);
-
-			// An underscore inside the link cannot close surrounding italics.
-			const italic = stack.findIndex((frame) => frame.delimiter === '_');
-			if (italic !== -1 && text[index + url.length] !== '_') {
-				preserveUnclosed(italic);
-			}
-
-			// A separate text node keeps the renderer from reattaching the suffix.
-			append(<React.Fragment key={index}>{url}</React.Fragment>);
-			index += url.length - 1;
-			if (enclosing && !stack.includes(enclosing)) {
-				// The matching opener is literal too. Do not start a new span here.
-				append(suffix);
-				index += suffix.length;
-			}
+		const url = urls.get(index);
+		const span = url && splitUrl(url, stack);
+		if (span) {
+			// A path delimiter conflicts with surrounding italics. Keep both sides of that formatting literal.
+			if (span.italic !== -1) preserveUnclosed(span.italic);
+			append(<React.Fragment key={index}>{span.link}</React.Fragment>);
+			if (span.literal) append(span.literal);
+			index += span.link.length + span.literal.length - 1;
 			continue;
 		}
 
