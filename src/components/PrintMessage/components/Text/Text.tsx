@@ -13,7 +13,7 @@ const Text: React.FC<PrintMessageComponentProps> = ({
 		return linkify ? (
 			<Linkify options={{ target: '_blank' }}>{formatted}</Linkify>
 		) : (
-			formatted
+			<>{formatted}</>
 		);
 	}, [text, linkify]);
 };
