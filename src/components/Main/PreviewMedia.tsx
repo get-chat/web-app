@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { getCalendarNormal } from '@src/helpers/DateHelper';
 import CloseIcon from '@src/components/icons/Close';
 import Moment from 'react-moment';
 import {
 	ATTACHMENT_TYPE_IMAGE,
 	ATTACHMENT_TYPE_VIDEO,
-	CALENDAR_NORMAL,
 	EVENT_TOPIC_CHAT_MESSAGE,
 } from '@src/Constants';
 import { Download as GetApp } from '@src/components/icons';
@@ -87,14 +87,14 @@ const PreviewMedia: React.FC<Props> = ({ data }) => {
 					</Button>
 				</SimpleTooltip>
 
-				<CustomAvatar className="ml-1.25" generateBgColorBy={data.senderName}>
+				<CustomAvatar className="ms-1.25" generateBgColorBy={data.senderName}>
 					{data.initials}
 				</CustomAvatar>
 
-				<div className="flex-[1_1] pl-3.75">
+				<div className="flex-[1_1] ps-3.75">
 					<h3 className="mb-0 text-[16px]">{data.senderName}</h3>
 					<span className="block text-[12px] text-ink/60">
-						<Moment calendar={CALENDAR_NORMAL} date={data.timestamp} unix />
+						<Moment calendar={getCalendarNormal()} date={data.timestamp} unix />
 					</span>
 				</div>
 

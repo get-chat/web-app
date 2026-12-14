@@ -17,7 +17,7 @@ const menuSurface =
 
 // Menu icons in the menu grey, unless they set their own text colour
 const menuItem =
-	"relative flex h-8 cursor-pointer items-center gap-3.5 px-4 text-sm outline-none! select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-menu-hover data-[inset]:pl-[49px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-menu-icon! [&_svg:not([class*='size-'])]:size-[19px]!";
+	"relative flex h-8 cursor-pointer items-center gap-3.5 px-4 text-sm outline-none! select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-menu-hover data-[inset]:ps-[49px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-menu-icon! [&_svg:not([class*='size-'])]:size-[19px]!";
 
 function DropdownMenu({
 	...props
@@ -197,20 +197,37 @@ function DropdownMenuRadioGroup({
 	);
 }
 
+/**
+ * indicator "radio" puts a radio button before the item; "check" puts a tick
+ * after the chosen one only, for lists where each item already has its own
+ * picture (languages, inboxes).
+ */
 function DropdownMenuRadioItem({
 	className,
 	children,
+	indicator = 'radio',
 	...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
+	indicator?: 'radio' | 'check';
+}) {
 	return (
 		<DropdownMenuPrimitive.RadioItem
 			data-slot="dropdown-menu-radio-item"
 			className={cn(menuItem, 'group/radio', className)}
 			{...props}
 		>
-			<RadioButtonCheckedIcon className="hidden! text-selection! group-data-[state=checked]/radio:block!" />
-			<RadioButtonUncheckedIcon className="text-[#8696a0]! group-data-[state=checked]/radio:hidden!" />
+			{indicator === 'radio' && (
+				<>
+					<RadioButtonCheckedIcon className="hidden! text-selection! group-data-[state=checked]/radio:block!" />
+					<RadioButtonUncheckedIcon className="text-[#8696a0]! group-data-[state=checked]/radio:hidden!" />
+				</>
+			)}
 			{children}
+			{indicator === 'check' && (
+				<DropdownMenuPrimitive.ItemIndicator className="ms-auto flex">
+					<CheckIcon className="size-5! animate-grow-in text-primary! motion-reduce:animate-none" />
+				</DropdownMenuPrimitive.ItemIndicator>
+			)}
 		</DropdownMenuPrimitive.RadioItem>
 	);
 }
@@ -227,7 +244,7 @@ function DropdownMenuLabel({
 			data-slot="dropdown-menu-label"
 			data-inset={inset}
 			className={cn(
-				'px-4 pt-2 pb-1 text-xs font-medium text-menu-muted data-[inset]:pl-[49px]',
+				'px-4 pt-2 pb-1 text-xs font-medium text-menu-muted data-[inset]:ps-[49px]',
 				className
 			)}
 			{...props}
@@ -255,7 +272,7 @@ function DropdownMenuShortcut({
 	return (
 		<span
 			data-slot="dropdown-menu-shortcut"
-			className={cn('ml-auto pl-4 text-xs text-menu-muted', className)}
+			className={cn('ms-auto ps-4 text-xs text-menu-muted', className)}
 			{...props}
 		/>
 	);
@@ -283,25 +300,33 @@ function DropdownMenuSubTrigger({
 			{...props}
 		>
 			{children}
-			<ChevronRightIcon className="ml-auto" />
+			<ChevronRightIcon className="ms-auto" />
 		</DropdownMenuPrimitive.SubTrigger>
 	);
 }
 
+// In a portal like DropdownMenuContent, so the parent menu's scrolling and
+// clipping don't cut it off
 function DropdownMenuSubContent({
 	className,
+	collisionPadding = 16,
+	onKeyDown,
 	...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
 	return (
-		<DropdownMenuPrimitive.SubContent
-			data-slot="dropdown-menu-sub-content"
-			className={cn(
-				menuSurface,
-				'origin-(--radix-dropdown-menu-content-transform-origin)',
-				className
-			)}
-			{...props}
-		/>
+		<DropdownMenuPrimitive.Portal>
+			<DropdownMenuPrimitive.SubContent
+				data-slot="dropdown-menu-sub-content"
+				collisionPadding={collisionPadding}
+				onKeyDown={stopEscape(onKeyDown)}
+				className={cn(
+					menuSurface,
+					'max-h-(--radix-dropdown-menu-content-available-height) origin-(--radix-dropdown-menu-content-transform-origin)',
+					className
+				)}
+				{...props}
+			/>
+		</DropdownMenuPrimitive.Portal>
 	);
 }
 

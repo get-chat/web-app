@@ -18,6 +18,16 @@ export const clearCurrentTenant = jest.fn();
 export const clearTenantTokens = jest.fn();
 export const getLastTenantId = jest.fn(() => undefined);
 export const storeLastTenantId = jest.fn();
+// Backed by jsdom's sessionStorage, as the real helpers are
+export const getHubPartnerId = jest.fn(() =>
+	window.sessionStorage.getItem('hub_partner_id')
+);
+export const storeHubPartnerId = jest.fn((partnerId: string) =>
+	window.sessionStorage.setItem('hub_partner_id', partnerId)
+);
+export const clearHubPartnerId = jest.fn(() =>
+	window.sessionStorage.removeItem('hub_partner_id')
+);
 
 export const resetStorageHelperMocks = () => {
 	storeToken.mockReset();

@@ -15,7 +15,7 @@ const PanelHeader: React.FC<Props> = ({ title, icon, onClose }) => (
 			{icon}
 		</Button>
 
-		<h3 className="ml-3.75 text-[18px] font-normal">{title}</h3>
+		<h3 className="ms-3.75 text-[18px] font-normal">{title}</h3>
 	</div>
 );
 

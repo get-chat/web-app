@@ -240,7 +240,7 @@ const AnalyticsFilterBar: React.FC<Props> = ({ filters, range, onChange }) => {
 
 			{chips.length > 0 && (
 				<div className="flex flex-wrap items-center gap-1.5 text-[13px]">
-					<span className="mr-1 text-muted-foreground">{t('Filtered by')}</span>
+					<span className="me-1 text-muted-foreground">{t('Filtered by')}</span>
 					{chips.map((chip) => (
 						<Badge
 							key={chip.key}
@@ -256,7 +256,7 @@ const AnalyticsFilterBar: React.FC<Props> = ({ filters, range, onChange }) => {
 						variant="link"
 						color="neutral"
 						size="sm"
-						className="ml-1 text-[13px] font-normal"
+						className="ms-1 text-[13px] font-normal"
 						onClick={() => onChange(clearFilters(filters))}
 					>
 						{t('Clear all')}

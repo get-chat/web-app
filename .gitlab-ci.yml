@@ -135,6 +135,7 @@ Lint:
   script:
     - pnpm install --prefer-offline
     - pnpm lint:prettier
+    - pnpm lint:direction
 
 
 Test Unit:

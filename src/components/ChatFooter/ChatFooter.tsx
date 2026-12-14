@@ -69,6 +69,9 @@ interface Props {
 	onStopDirectSend?: () => void;
 	// A WhatsApp group takes text, media and templates only
 	isWhatsAppGroup?: boolean;
+	// Meta Business Agent holds the chat: a reply takes it over (and is
+	// confirmed first)
+	isAgentAnswering?: boolean;
 }
 
 interface FooterActionButtonProps extends React.ComponentProps<typeof Button> {
@@ -117,6 +120,7 @@ const ChatFooter: React.FC<Props> = ({
 	onStartDirectSend,
 	onStopDirectSend,
 	isWhatsAppGroup = false,
+	isAgentAnswering = false,
 }) => {
 	const { t } = useTranslation();
 
@@ -415,7 +419,7 @@ const ChatFooter: React.FC<Props> = ({
 
 	return (
 		<div
-			className="relative flex flex-col border-l border-[lightgray] max-md:border-l-0"
+			className="relative flex flex-col border-s border-[lightgray] max-md:border-s-0"
 			onDrop={(event: React.DragEvent) => event.preventDefault()}
 		>
 			{isQuickActionsMenuVisible && (
@@ -478,7 +482,7 @@ const ChatFooter: React.FC<Props> = ({
 							{isDirectSendMode && (
 								// Business-initiated yellow, like the bubble it will become
 								<div
-									className="flex animate-grow-in items-center gap-1.5 border-b border-[#e8e1bd] bg-[#f4f0d7] py-1 pr-1 pl-3.75 text-[12px]"
+									className="flex animate-grow-in items-center gap-1.5 border-b border-[#e8e1bd] bg-[#f4f0d7] py-1 pe-1 ps-3.75 text-[12px]"
 									data-test-id="direct-send-strip"
 								>
 									<ReceiptLongIcon className="size-4! text-chat-icon!" />
@@ -511,7 +515,7 @@ const ChatFooter: React.FC<Props> = ({
 								{translateHTMLInputToText(input).trim() === '' && (
 									<div
 										className={cn(
-											'absolute z-0 w-full truncate py-2 pr-6.25 pl-3.75',
+											'absolute z-0 w-full truncate py-2 pe-6.25 ps-3.75',
 											isLocked ? 'text-[#736054]' : 'text-[#9c8173]'
 										)}
 									>
@@ -533,6 +537,8 @@ const ChatFooter: React.FC<Props> = ({
 											<span>
 												{isWhatsAppGroup
 													? t('Message the group')
+													: isAgentAnswering
+													? t('The AI agent is answering. Reply to take over')
 													: t('Type a message')}
 											</span>
 										)}
@@ -626,7 +632,7 @@ const ChatFooter: React.FC<Props> = ({
 								variant="unstyled"
 								size="none"
 								// A labelled pill: the one way to write while the window is closed
-								className="h-7.5 gap-1.5 rounded-full bg-white pr-3 pl-2.5 text-[13px] font-semibold text-chat-icon-dark shadow-[0_1px_2px_rgba(94,56,38,0.12),0_0_0_1px_rgba(94,56,38,0.06)] hover:bg-[#fbf9ef] active:bg-[#f4f0d7]"
+								className="h-7.5 gap-1.5 rounded-full bg-white pe-3 ps-2.5 text-[13px] font-semibold text-chat-icon-dark shadow-[0_1px_2px_rgba(94,56,38,0.12),0_0_0_1px_rgba(94,56,38,0.06)] hover:bg-[#fbf9ef] active:bg-[#f4f0d7]"
 								onClick={onStartDirectSend}
 								data-test-id="direct-send-button"
 							>
@@ -708,7 +714,7 @@ const ChatFooter: React.FC<Props> = ({
 							</SimpleTooltip>
 
 							{isAttachmentOptionsVisible && (
-								<div className="ml-1.25 flex animate-grow-in gap-[7px] max-md:ml-0">
+								<div className="ms-1.25 flex animate-grow-in gap-[7px] max-md:ms-0">
 									<SimpleTooltip
 										title={t('Images & Videos')}
 										side="top"

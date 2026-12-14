@@ -2170,3 +2170,121 @@ msgid "Invite sent to %d contact"
 msgid_plural "Invites sent to %d contacts"
 msgstr[0] "Invite sent to %d contact"
 msgstr[1] "Invites sent to %d contacts"
+
+msgid "Reason (optional)"
+msgstr ""
+
+msgid "Why are you changing the assignment? It is shown in the chat."
+msgstr ""
+
+msgid "Reason"
+msgstr ""
+
+msgid "Blocked"
+msgstr ""
+
+msgid "Block contact"
+msgstr ""
+
+msgid "Unblock contact"
+msgstr ""
+
+msgid "Block %s?"
+msgstr ""
+
+msgid "Unblock %s?"
+msgstr ""
+
+msgid "This contact will be able to message you again."
+msgstr ""
+
+msgid "This contact will no longer be able to message you. WhatsApp only allows blocking contacts who messaged you in the last 24 hours."
+msgstr ""
+
+msgid "Block"
+msgstr ""
+
+msgid "Unblock"
+msgstr ""
+
+msgid "Contact blocked."
+msgstr ""
+
+msgid "Contact unblocked."
+msgstr ""
+
+msgid "The contact could not be blocked."
+msgstr ""
+
+msgid "The contact could not be unblocked."
+msgstr ""
+
+msgid "You blocked this contact, so messages cannot be sent."
+
+msgid "<0>%s</0> handed the chat over to the AI agent."
+msgstr ""
+
+msgid "The AI agent took over the chat."
+msgstr ""
+
+msgid "<0>%s</0> took over the chat from the AI agent."
+msgstr ""
+
+msgid "The AI agent handed the chat over to the team."
+msgstr ""
+
+
+
+msgid "AI agent"
+msgstr ""
+
+msgid "Hand back to AI agent"
+msgstr ""
+
+msgid "Wait until your messages are sent, then hand the chat back."
+msgstr ""
+
+msgid "The chat could not be handed back to the AI agent."
+msgstr ""
+
+
+msgid "Take over from the AI agent?"
+msgstr ""
+
+msgid "The AI agent is answering. Reply to take over"
+msgstr ""
+
+msgid "The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?"
+msgstr ""
+
+msgid "Last message before the AI agent handed over"
+msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+msgid "Wait until your last message is sent, then try again."
+msgstr ""
+
+msgid "The AI agent could not take the chat back. It stays with the team."
+msgstr ""
+
+msgid "Us"
+msgstr ""
+
+msgid "Today at"
+msgstr ""
+
+msgid "Yesterday at"
+msgstr ""
+
+msgid "at"
+msgstr ""
+
+msgid "Last message:"
+
+msgid "Language"
+msgstr ""
+
+msgid "Current language"
+msgstr ""

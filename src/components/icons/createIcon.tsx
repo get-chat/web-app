@@ -10,13 +10,22 @@ export interface IconProps extends React.SVGProps<SVGSVGElement> {
 
 export type IconComponent = React.FC<IconProps>;
 
+export interface IconOptions {
+	/** Drawn mirrored in right-to-left layouts: the icon points along the reading direction */
+	mirrorInRtl?: boolean;
+}
+
 /**
  * Builds an icon component from Material Symbols path data (24px grid drawn on
  * a 960 unit viewBox). Sizing and colour come from the `app-icon` classes in
  * the base layer of src/styles/tailwind.css: 1em square, 24px font size,
  * grey, `fill: currentColor`.
  */
-export function createIcon(paths: string[], name: string): IconComponent {
+export function createIcon(
+	paths: string[],
+	name: string,
+	{ mirrorInRtl = false }: IconOptions = {}
+): IconComponent {
 	const Icon: IconComponent = ({
 		fontSize = 'medium',
 		titleAccess,
@@ -27,6 +36,7 @@ export function createIcon(paths: string[], name: string): IconComponent {
 			className={cn(
 				'app-icon',
 				fontSize !== 'medium' && `app-icon--${fontSize}`,
+				mirrorInRtl && 'app-icon--mirror',
 				className
 			)}
 			viewBox="0 -960 960 960"

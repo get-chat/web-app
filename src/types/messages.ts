@@ -11,6 +11,7 @@ import {
 	GroupParticipantRef,
 	WhatsAppGroupUpdateEvent,
 } from '@src/types/whatsappGroups';
+import { ChatHandoverEvent } from '@src/types/chatHandover';
 
 export interface FetchMessagesRequest {
 	wa_id?: string;
@@ -68,6 +69,9 @@ export interface Message {
 	reactions?: Message[];
 	assignment_event?: ChatAssignmentEvent;
 	tagging_event?: ChatTagging;
+	handover_event?: ChatHandoverEvent;
+	// Sent by Meta Business Agent while it held the chat
+	sent_by_mba?: boolean;
 	forwarded?: boolean;
 	context?: Message;
 	// Client-side only: set for messages delivered via message echo webhook
@@ -294,6 +298,7 @@ export interface LegacyWabaWebhookWabaPayload {
 	chat_assignment?: ChatAssignmentEvent;
 	chat_tagging?: ChatTagging;
 	chat_resolved?: ChatResolvedEvent;
+	chat_handover?: ChatHandoverEvent;
 	user_availability?: UserAvailabilityEvent;
 	contact_saved_name?: ContactSavedName[];
 	// Customers stopped or resumed marketing messages

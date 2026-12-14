@@ -24,7 +24,9 @@ export const initializeSentry = (config: AppConfig) => {
 			// distributed tracing propagates this decision to the inbox API, and
 			// the backend's traces_sampler inherits it - so this rate, not the
 			// backend one, governs every browser-initiated API transaction.
-			tracesSampleRate: 0.02,
+			// It samples sessions, not requests: a sampled page load traces every
+			// API call the tab makes until the next navigation, often for hours.
+			tracesSampleRate: 0.005,
 			// Set 'tracePropagationTargets' to control for which URLs distributed tracing should be enabled
 			tracePropagationTargets: ['localhost:3000', 'getchat.360dialog.io'],
 			// Session Replay
@@ -55,5 +57,9 @@ export const initializeSentry = (config: AppConfig) => {
 
 		Sentry.setTag('browser_locale', navigator.language);
 		Sentry.setTag('page_locale', i18next.resolvedLanguage);
+		// The language can be changed from the sidebar menu
+		i18next.on('languageChanged', () => {
+			Sentry.setTag('page_locale', i18next.resolvedLanguage);
+		});
 	}
 };

@@ -1930,3 +1930,123 @@ msgstr "Ten klient wyłączył wiadomości marketingowe"
 
 msgid "WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open."
 msgstr "WhatsApp nie dostarczy mu tego szablonu marketingowego. Użyj szablonu użytkowego lub odpowiedz, gdy okno obsługi klienta jest otwarte."
+
+msgid "Reason (optional)"
+msgstr "Powód (opcjonalnie)"
+
+msgid "Why are you changing the assignment? It is shown in the chat."
+msgstr "Dlaczego zmieniasz przypisanie? Będzie widoczny w czacie."
+
+msgid "Reason"
+msgstr "Powód"
+
+msgid "Blocked"
+msgstr "Zablokowany"
+
+msgid "Block contact"
+msgstr "Zablokuj kontakt"
+
+msgid "Unblock contact"
+msgstr "Odblokuj kontakt"
+
+msgid "Block %s?"
+msgstr "Zablokować %s?"
+
+msgid "Unblock %s?"
+msgstr "Odblokować %s?"
+
+msgid "This contact will be able to message you again."
+msgstr "Ten kontakt znów będzie mógł wysyłać Ci wiadomości."
+
+msgid "This contact will no longer be able to message you. WhatsApp only allows blocking contacts who messaged you in the last 24 hours."
+msgstr "Ten kontakt nie będzie już mógł wysyłać Ci wiadomości. WhatsApp pozwala blokować tylko kontakty, które napisały do Ciebie w ciągu ostatnich 24 godzin."
+
+msgid "Block"
+msgstr "Zablokuj"
+
+msgid "Unblock"
+msgstr "Odblokuj"
+
+msgid "Contact blocked."
+msgstr "Kontakt zablokowany."
+
+msgid "Contact unblocked."
+msgstr "Kontakt odblokowany."
+
+msgid "The contact could not be blocked."
+msgstr "Nie udało się zablokować kontaktu."
+
+msgid "The contact could not be unblocked."
+msgstr "Nie udało się odblokować kontaktu."
+
+msgid "You blocked this contact, so messages cannot be sent."
+msgstr "Ten kontakt został przez Ciebie zablokowany, więc nie można wysyłać wiadomości."
+
+msgid "<0>%s</0> handed the chat over to the AI agent."
+msgstr "<0>%s</0> przekazał(a) czat agentowi AI."
+
+msgid "The AI agent took over the chat."
+msgstr "Agent AI przejął czat."
+
+msgid "<0>%s</0> took over the chat from the AI agent."
+msgstr "<0>%s</0> przejął(-ęła) czat od agenta AI."
+
+msgid "The AI agent handed the chat over to the team."
+msgstr "Agent AI przekazał czat zespołowi."
+
+
+
+msgid "AI agent"
+msgstr "Agent AI"
+
+msgid "Hand back to AI agent"
+msgstr "Oddaj agentowi AI"
+
+msgid "Wait until your messages are sent, then hand the chat back."
+msgstr "Poczekaj, aż Twoje wiadomości zostaną wysłane, a potem oddaj czat."
+
+msgid "The chat could not be handed back to the AI agent."
+msgstr "Nie udało się oddać czatu agentowi AI."
+
+
+msgid "Take over from the AI agent?"
+msgstr "Przejąć czat od agenta AI?"
+
+msgid "The AI agent is answering. Reply to take over"
+msgstr "Agent AI odpowiada. Odpowiedz, aby przejąć czat"
+
+msgid "The AI agent is answering this chat. Sending this message takes the chat over and the agent stops answering. Send anyway?"
+msgstr "Agent AI odpowiada w tym czacie. Wysłanie tej wiadomości przejmie czat, a agent przestanie odpowiadać. Wysłać mimo to?"
+
+msgid "Last message before the AI agent handed over"
+msgstr "Ostatnia wiadomość przed przekazaniem czatu przez agenta AI"
+
+msgid "Summary"
+msgstr "Podsumowanie"
+
+msgid "Wait until your last message is sent, then try again."
+msgstr "Poczekaj, aż Twoja ostatnia wiadomość zostanie wysłana, i spróbuj ponownie."
+
+msgid "The AI agent could not take the chat back. It stays with the team."
+msgstr "Agent AI nie mógł przejąć czatu z powrotem. Czat zostaje przy zespole."
+
+msgid "Us"
+msgstr "My"
+
+msgid "Today at"
+msgstr "Dzisiaj o"
+
+msgid "Yesterday at"
+msgstr "Wczoraj o"
+
+msgid "at"
+msgstr "o"
+
+msgid "Last message:"
+msgstr "Ostatnia wiadomość:"
+
+msgid "Language"
+msgstr "Język"
+
+msgid "Current language"
+msgstr "Bieżący język"

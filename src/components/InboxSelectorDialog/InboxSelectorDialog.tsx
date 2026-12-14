@@ -76,7 +76,7 @@ const InboxSelectorDialog: React.FC<Props> = ({ isVisible, setVisible }) => {
 							<button
 								key={index}
 								type="button"
-								className="flex w-full cursor-pointer items-center border-0 bg-transparent px-4 py-2 text-left font-[inherit] text-inherit outline-none! transition-colors hover:bg-black/4 focus-visible:bg-black/12"
+								className="flex w-full cursor-pointer items-center border-0 bg-transparent px-4 py-2 text-start font-[inherit] text-inherit outline-none! transition-colors hover:bg-black/4 focus-visible:bg-black/12"
 								onClick={() => onSelect(item)}
 							>
 								<div>

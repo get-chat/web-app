@@ -21,7 +21,7 @@ const SidebarContactResult: React.FC<Props> = ({ contactData, chatData }) => {
 				<CustomAvatar generateBgColorBy={getChatContactName(chatData)}>
 					{generateInitialsHelper(getChatContactName(chatData))}
 				</CustomAvatar>
-				<div className="ml-3.75">
+				<div className="ms-3.75">
 					<h2 className="mb-[3px] text-[16px] font-normal">
 						{getChatContactName(chatData)}
 					</h2>

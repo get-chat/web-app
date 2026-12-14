@@ -36,7 +36,7 @@ const badgeVariants = cva(
 				sm: 'h-5 px-1.5 text-[11px]',
 				default: 'h-6 px-2.5 text-xs',
 				// MUI's medium Chip: regular 13px text, the icon close to the edge
-				lg: 'h-8 gap-1.5 px-3 text-[13px] font-normal has-[>svg:first-child]:pl-2.5',
+				lg: 'h-8 gap-1.5 px-3 text-[13px] font-normal has-[>svg:first-child]:ps-2.5',
 			},
 		},
 		compoundVariants: [
@@ -79,7 +79,7 @@ function Badge({
 			data-variant={variant ?? 'soft'}
 			className={cn(
 				badgeVariants({ variant, color, size }),
-				onDelete && 'pr-1',
+				onDelete && 'pe-1',
 				className
 			)}
 			{...props}

@@ -24,12 +24,21 @@ import { useAppDispatch, useAppSelector } from '@src/store/hooks';
 import { setState } from '@src/store/reducers/UIReducer';
 import { Chat } from '@src/types/chats';
 import { Person } from '@src/types/persons';
-import { getPersonName, isPersonExpired } from '@src/helpers/PersonHelper';
+import {
+	canBlockPerson,
+	getPersonName,
+	isPersonExpired,
+} from '@src/helpers/PersonHelper';
 import TagsChip from '@src/components/TagsChip';
 import MarketingOptOutBadge from '@src/components/MarketingOptOutBadge';
+import BlockContactDialog from '@src/components/BlockContactDialog';
+import BlockIcon from '@src/components/icons/Block';
+import { Badge } from '@src/components/ui/badge';
+import useIsTenantReadOnly from '@src/hooks/useIsTenantReadOnly';
 import { AxiosError } from 'axios';
 import { updateResolved } from '@src/api/chatsApi';
 import DoneIcon from '@src/components/icons/Check';
+import SmartToyIcon from '@src/components/icons/SmartToy';
 import { AppConfigContext } from '@src/contexts/AppConfigContext';
 import { useIsUserActionsRestricted } from '@src/hooks/useIsUserActionsRestricted';
 import CustomAvatar from '@src/components/CustomAvatar';
@@ -66,6 +75,19 @@ interface Props {
 	setChatTagsVisible: (isVisible: boolean) => void;
 	closeChat: () => void;
 	waId: string;
+	onBlockedChange: (waId: string, isBlocked: boolean) => void;
+	// Whether Meta Business Agent is live on this number: the hand-back shows
+	// only then
+	isMBALive?: boolean;
+	// Whether the agent may be answering (live, or its status unknown): the
+	// AI agent mark shows then, for chats it holds
+	mayMBAAnswer?: boolean;
+	// Hands the chat back to Meta Business Agent; not passed when the inbox
+	// can't act on chats
+	onHandBackToAgent?: () => void;
+	// While messages to the chat are still being sent: the agent must not
+	// take the chat back before the customer has the team's last reply
+	isHandBackDisabled?: boolean;
 }
 
 const ChatHeader: React.FC<Props> = ({
@@ -76,6 +98,11 @@ const ChatHeader: React.FC<Props> = ({
 	setChatTagsVisible,
 	closeChat,
 	waId,
+	onBlockedChange,
+	isMBALive = false,
+	mayMBAAnswer = isMBALive,
+	onHandBackToAgent,
+	isHandBackDisabled = false,
 }) => {
 	const config = useContext(AppConfigContext);
 
@@ -96,12 +123,23 @@ const ChatHeader: React.FC<Props> = ({
 	);
 
 	const isUserActionsRestricted = useIsUserActionsRestricted();
+	const isTenantReadOnly = useIsTenantReadOnly();
 
 	const [isResolved, setIsResolved] = useState(false);
 
 	useEffect(() => {
 		setIsResolved(chat?.contact?.resolved ?? false);
 	}, [chat]);
+
+	const isBlocked = Boolean(person?.blocked);
+	const [isBlockDialogVisible, setBlockDialogVisible] = useState(false);
+
+	// Read-only inboxes (GC-72) and restricted users block no one
+	const canBlock =
+		!isReadOnly &&
+		!isTenantReadOnly &&
+		!isUserActionsRestricted &&
+		canBlockPerson(person, isWhatsAppGroup);
 
 	const { partialUpdateChatAssignment } = useChatAssignmentAPI();
 
@@ -143,7 +181,7 @@ const ChatHeader: React.FC<Props> = ({
 
 	return (
 		<div
-			className="flex h-(--header-height) items-center border-l border-[lightgray] bg-[#6843301f] px-[15px] max-md:z-1 max-md:border-l-0 max-md:px-2.5 max-md:py-1 max-md:shadow-[0_4px_5px_-6px_rgba(0,0,45,0.4)]"
+			className="flex h-(--header-height) items-center border-s border-[lightgray] bg-[#6843301f] px-[15px] max-md:z-1 max-md:border-s-0 max-md:px-2.5 max-md:py-1 max-md:shadow-[0_4px_5px_-6px_rgba(0,0,45,0.4)]"
 			onDrop={(event) => event.preventDefault()}
 		>
 			{!isChatOnly && (
@@ -152,7 +190,7 @@ const ChatHeader: React.FC<Props> = ({
 						variant="ghost"
 						color="neutral"
 						size="icon-xl"
-						className={cn(headerIconButton, 'mr-[5px]')}
+						className={cn(headerIconButton, 'me-[5px]')}
 						onClick={closeChat}
 					>
 						<ArrowBack />
@@ -170,7 +208,7 @@ const ChatHeader: React.FC<Props> = ({
 				{!person ? (
 					<>
 						<Skeleton variant="circular" className="size-10" />
-						<div className="pl-[15px]">
+						<div className="ps-[15px]">
 							<Skeleton className="w-[140px] text-[16px]" />
 							<Skeleton className="w-[100px] text-[12px]" />
 						</div>
@@ -197,7 +235,7 @@ const ChatHeader: React.FC<Props> = ({
 							)}
 						</CustomAvatar>
 
-						<div className="pl-[15px]">
+						<div className="ps-[15px]">
 							<PrintMessage
 								as="h3"
 								className="mb-0 text-base text-chat-icon-dark [&_.emoji-mart-emoji]:size-4!"
@@ -210,7 +248,7 @@ const ChatHeader: React.FC<Props> = ({
 								}
 							/>
 
-							<div className="-mt-px flex items-center gap-2.5 text-[12px]">
+							<div className="-mt-px flex items-center gap-2.5 text-[12px] max-sm:gap-1.5">
 								{whatsAppGroup && (
 									<span className="truncate text-chat-icon">
 										{participantCount !== undefined &&
@@ -236,9 +274,21 @@ const ChatHeader: React.FC<Props> = ({
 									person.wa_id &&
 									!isUserActionsRestricted && (
 										<span className="text-chat-icon max-sm:hidden">
-											{addPlus(person.wa_id)}
+											<bdi dir="ltr">{addPlus(person.wa_id)}</bdi>
 										</span>
 									)}
+
+								{mayMBAAnswer && chat?.thread_controller === 'mba' && (
+									// First, as what matters before sending; icon only on
+									// phones, where the row is narrow
+									<span
+										className="inline-flex items-center gap-0.5 rounded-[10px] bg-warning-soft px-[5px] text-warning"
+										title={t('AI agent')}
+									>
+										<SmartToyIcon className="size-3.5! text-warning!" />
+										<span className="max-sm:hidden">{t('AI agent')}</span>
+									</span>
+								)}
 
 								{isPersonExpired(person) && (
 									<span className="rounded-[10px] bg-chat-icon px-[5px] text-white">
@@ -253,6 +303,16 @@ const ChatHeader: React.FC<Props> = ({
 								)}
 
 								{person.marketing_opt_out && <MarketingOptOutBadge />}
+
+								{isBlocked && (
+									<Badge
+										color="destructive"
+										size="sm"
+										data-test-id="contact-blocked-badge"
+									>
+										{t('Blocked')}
+									</Badge>
+								)}
 							</div>
 						</div>
 					</>
@@ -261,7 +321,7 @@ const ChatHeader: React.FC<Props> = ({
 
 			<div className="flex justify-between">
 				{chat && (
-					<div className="mr-[5px] flex items-center justify-center gap-2.5 max-sm:hidden">
+					<div className="me-[5px] flex items-center justify-center gap-2.5 max-sm:hidden">
 						<TagsChip
 							className="bg-chat-bg"
 							waId={waId}
@@ -350,6 +410,48 @@ const ChatHeader: React.FC<Props> = ({
 									<SellIcon />
 									{t('Change tags')}
 								</DropdownMenuItem>
+								{isMBALive &&
+									chat?.thread_controller === 'inbox' &&
+									onHandBackToAgent && (
+										<>
+											<DropdownMenuSeparator />
+											<DropdownMenuItem
+												onSelect={onHandBackToAgent}
+												disabled={isHandBackDisabled}
+												data-testid="hand-back-menu-item"
+											>
+												<SmartToyIcon />
+												{/* Disabled items take no pointer events, so the reason
+												is shown, not left to a tooltip */}
+												<span className="flex flex-col">
+													{t('Hand back to AI agent')}
+													{isHandBackDisabled && (
+														<span
+															className="text-xs text-muted-foreground"
+															data-testid="hand-back-disabled-reason"
+														>
+															{t(
+																'Wait until your messages are sent, then hand the chat back.'
+															)}
+														</span>
+													)}
+												</span>
+											</DropdownMenuItem>
+										</>
+									)}
+							</>
+						)}
+						{canBlock && (
+							<>
+								<DropdownMenuSeparator />
+								<DropdownMenuItem
+									variant={isBlocked ? 'default' : 'destructive'}
+									onSelect={() => setBlockDialogVisible(true)}
+									data-test-id="block-contact-menu-item"
+								>
+									<BlockIcon />
+									{isBlocked ? t('Unblock contact') : t('Block contact')}
+								</DropdownMenuItem>
 							</>
 						)}
 						<DropdownMenuSeparator />
@@ -365,6 +467,17 @@ const ChatHeader: React.FC<Props> = ({
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</div>
+
+			{canBlock && (
+				<BlockContactDialog
+					open={isBlockDialogVisible}
+					waId={waId}
+					name={getPersonName(person) || addPlus(person?.wa_id) || ''}
+					isBlocked={isBlocked}
+					onChange={(blocked) => onBlockedChange(person?.wa_id ?? '', blocked)}
+					onClose={() => setBlockDialogVisible(false)}
+				/>
+			)}
 		</div>
 	);
 };
