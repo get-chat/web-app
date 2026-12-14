@@ -1,16 +1,18 @@
 import React from 'react';
-import { act, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { fetchChatHandoverEvents } from '@src/api/chatsApi';
 import { fetchMessages } from '@src/api/messagesApi';
+import { retrievePerson } from '@src/api/personsApi';
 import { fromIncomingMessageWabaPayload } from '@src/helpers/MessageHelper';
 import { TestProviders } from '@src/__mocks__/test-utils';
 import ChatView from '@src/components/Main/Chat/ChatView/ChatView';
 import {
+	EVENT_TOPIC_FORCE_REFRESH_CHAT,
 	EVENT_TOPIC_GO_TO_MSG_ID,
 	EVENT_TOPIC_NEW_CHAT_MESSAGES,
 } from '@src/Constants';
-import { Message, MessageType } from '@src/types/messages';
-import ChatMessageList from '@src/interfaces/ChatMessageList';
+import { MessageType } from '@src/types/messages';
 
 jest.mock('pubsub-js');
 const { mockSubscribe } = require('pubsub-js');
@@ -51,67 +53,62 @@ describe('ChatView - Message Receiving', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
 
-		// Setup default mock for subscribe
-		mockSubscribe.mockImplementation((topic: any, handler: any) => {
-			if (topic === EVENT_TOPIC_NEW_CHAT_MESSAGES) {
-				return 'mock-token';
-			}
-			return 'mock-token';
-		});
+		mockSubscribe.mockReturnValue('mock-token');
 	});
 
-	it('should handle new incoming messages correctly', async () => {
-		// Prepare
-		const testMessage: Message = {
-			id: 'msg-123',
-			waba_payload: {
-				id: 'waba-123',
-				type: MessageType.text,
-				text: { body: 'Hello from test' },
-				wa_id: '1234567890',
-				timestamp: '0',
-			},
-			from_us: false,
-			received: false,
-			customer_wa_id: '1234567890',
-			tags: [],
-			chat_tags: [],
-			is_failed: false,
-		};
+	const target = { id: 'msg-123', timestamp: 1700000000 };
+	const message = (id: string, timestamp: number) => ({
+		...fromIncomingMessageWabaPayload({
+			id: 'waba-' + id,
+			from: '1234567890',
+			timestamp: String(timestamp),
+			type: MessageType.text,
+			text: { body: 'Search result' },
+		}),
+		id,
+	});
+	const match = message(target.id, target.timestamp);
+	const latest = message('latest', target.timestamp + 60);
+	const requests = jest.mocked(fetchMessages);
 
-		const testMessages: ChatMessageList = {
-			'waba-123': testMessage,
-		};
+	const renderChat = (goToMessage?: typeof target) => {
+		const entry = <Navigate to="/chat/1234567890" state={{ goToMessage }} />;
+		const { container } = render(
+			<TestProviders>
+				<Routes>
+					<Route path="/" element={entry} />
+					<Route path="/chat/:waId" element={<ChatView {...mockProps} />} />
+				</Routes>
+			</TestProviders>
+		);
+		const body = container.querySelector('#chat-body')!;
+		body.scroll = jest.fn();
+		return body;
+	};
 
-		// Mock useParams to return a waId
-		jest.mock('react-router-dom', () => ({
-			...jest.requireActual('react-router-dom'),
-			useParams: () => ({ waId: '1234567890' }),
-		}));
+	const publish = (topic: string, data: unknown) => {
+		const handler = mockSubscribe.mock.calls
+			.filter(([name]: [string]) => name === topic)
+			.pop()[1];
+		handler(topic, data);
+	};
 
-		// Act
-		const { container } = await act(async () => {
-			return render(
-				<TestProviders>
-					<ChatView {...mockProps} />
-				</TestProviders>
+	it('appends live arrivals to the latest page', async () => {
+		requests.mockImplementation(async ({ before_time }) => {
+			const results = before_time ? [] : [match];
+			return { results, count: results.length, next: null, previous: null };
+		});
+		const body = renderChat();
+		// The first page mounts before the loaded chat subscribes to arrivals.
+		await act(async () => {
+			await waitFor(() =>
+				expect(body.querySelector('#message_msg-123')).toBeInTheDocument()
 			);
 		});
-
-		await act(async () => {
-			const handler = mockSubscribe.mock.calls.find(
-				(call: any) => call[0] === EVENT_TOPIC_NEW_CHAT_MESSAGES
-			)?.[1];
-			if (handler) {
-				handler(EVENT_TOPIC_NEW_CHAT_MESSAGES, testMessages);
-			}
-		});
-
-		// Assert
-		expect(mockSubscribe).toHaveBeenCalledWith(
-			EVENT_TOPIC_NEW_CHAT_MESSAGES,
-			expect.any(Function)
+		await act(async () =>
+			publish(EVENT_TOPIC_NEW_CHAT_MESSAGES, { 'waba-latest': latest })
 		);
+		expect(body.querySelector('#message_latest')).toBeInTheDocument();
 	});
 
 	it.each([
@@ -121,55 +118,26 @@ describe('ChatView - Message Receiving', () => {
 	])(
 		'positions the selected message (on first page: $onFirstPage, selection changed: $changeSelection)',
 		async ({ onFirstPage, changeSelection }) => {
-			const target = { id: 'msg-123', timestamp: 1700000000 };
-			const message = (id: string, timestamp: number) => ({
-				...fromIncomingMessageWabaPayload({
-					id: 'waba-' + id,
-					from: '1234567890',
-					timestamp: String(timestamp),
-					type: MessageType.text,
-					text: { body: 'Search result' },
-				}),
-				id,
-			});
-			const match = message(target.id, target.timestamp);
-			const latest = message('latest', target.timestamp + 60);
-			const requests = jest.mocked(fetchMessages);
 			let release!: () => void;
 			const pending = new Promise<void>((resolve) => {
 				release = resolve;
 			});
 			requests.mockImplementation(async ({ before_time, since_time }) => {
 				if (changeSelection && since_time) await pending;
-				const page = onFirstPage || since_time ? [match, latest] : [latest];
+				const page = onFirstPage || since_time ? [latest, match] : [latest];
 				const results = before_time ? [] : page;
 				return { results, count: results.length, next: null, previous: null };
 			});
 
-			const entry = (
-				<Navigate to="/chat/1234567890" state={{ goToMessage: target }} />
-			);
-			const { container } = render(
-				<TestProviders>
-					<Routes>
-						<Route path="/" element={entry} />
-						<Route path="/chat/:waId" element={<ChatView {...mockProps} />} />
-					</Routes>
-				</TestProviders>
-			);
-			const body = container.querySelector('#chat-body')!;
-			body.scroll = jest.fn();
+			const body = renderChat(target);
 			if (changeSelection) {
 				await waitFor(() =>
 					expect(
 						requests.mock.calls.some(([params]) => params.since_time)
 					).toBe(true)
 				);
-				const handler = mockSubscribe.mock.calls
-					.filter(([topic]: [string]) => topic === EVENT_TOPIC_GO_TO_MSG_ID)
-					.pop()[1];
 				await act(async () => {
-					handler(EVENT_TOPIC_GO_TO_MSG_ID, latest);
+					publish(EVENT_TOPIC_GO_TO_MSG_ID, latest);
 					release();
 				});
 				expect(body.querySelector('[data-blink]')?.id).toBe('message_latest');
@@ -188,6 +156,116 @@ describe('ChatView - Message Receiving', () => {
 			expect(body.scroll).toHaveBeenLastCalledWith(
 				expect.objectContaining({ behavior: 'auto' })
 			);
+		}
+	);
+
+	it('keeps the result selected while the chat is refreshing', async () => {
+		requests.mockImplementation(async ({ before_time, since_time }) => {
+			const results = before_time
+				? []
+				: since_time
+				? [latest, match]
+				: [latest];
+			return { results, count: results.length, next: null, previous: null };
+		});
+		const body = renderChat();
+		await waitFor(() =>
+			expect(body.querySelector('#message_latest')).toBeTruthy()
+		);
+
+		const person = jest.mocked(retrievePerson);
+		const original = person.getMockImplementation()!;
+		let release!: () => void;
+		const pending = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		person.mockImplementationOnce(async (...args) => {
+			await pending;
+			return original(...args);
+		});
+		await act(async () => publish(EVENT_TOPIC_FORCE_REFRESH_CHAT, true));
+		await act(async () => publish(EVENT_TOPIC_GO_TO_MSG_ID, match));
+		expect(requests.mock.calls.some(([params]) => params.since_time)).toBe(
+			false
+		);
+		await act(async () => release());
+		expect(body.querySelector('[data-blink]')?.id).toBe('message_' + target.id);
+		expect(body.scroll).toHaveBeenLastCalledWith(
+			expect.objectContaining({ behavior: 'auto' })
+		);
+	});
+
+	it.each([false, true])(
+		'returns from older history when a handover follows the newest message (live arrival: %s)',
+		async (liveArrival) => {
+			const incoming = message('incoming', target.timestamp + 120);
+			let newest = latest;
+			requests.mockImplementation(
+				async ({ before_time, since_time, offset }) => {
+					const results = before_time ? [] : offset ? [match] : [newest];
+					return {
+						results,
+						count: since_time ? 31 : results.length,
+						next: since_time && !offset ? 'next' : null,
+						previous: offset ? 'previous' : null,
+					};
+				}
+			);
+			jest
+				.mocked(fetchChatHandoverEvents)
+				.mockImplementation(async ({ before_time }) => ({
+					results: before_time
+						? []
+						: [
+								{
+									wa_id: '1234567890',
+									timestamp: target.timestamp + 130,
+									controller: 'mba' as const,
+									initiator: 'inferred' as const,
+									done_by: null,
+									reason: null,
+									summary: null,
+								},
+						  ],
+					count: before_time ? 0 : 1,
+					next: null,
+					previous: null,
+				}));
+			const body = renderChat(target);
+			const arrow = body.nextElementSibling!;
+			await waitFor(() =>
+				expect(body.querySelector('#message_msg-123')).toBeTruthy()
+			);
+			expect(body.querySelector('#message_latest')).toBeNull();
+			expect(arrow).toHaveClass('visible');
+			if (liveArrival) {
+				const edit = {
+					...match,
+					waba_payload: {
+						...match.waba_payload!,
+						text: { body: 'Updated result' },
+					},
+				};
+				await act(async () =>
+					publish(EVENT_TOPIC_NEW_CHAT_MESSAGES, { 'waba-msg-123': edit })
+				);
+				expect(body.querySelector('#message_msg-123')).toHaveTextContent(
+					'Updated result'
+				);
+				expect(arrow).toHaveClass('visible');
+				newest = incoming;
+				await act(async () =>
+					publish(EVENT_TOPIC_NEW_CHAT_MESSAGES, { 'waba-incoming': incoming })
+				);
+				expect(body.querySelector('#message_incoming')).toBeNull();
+				expect(arrow).toHaveClass('visible');
+			}
+			fireEvent.click(arrow.querySelector('button')!);
+			await waitFor(() =>
+				expect(body.querySelector('#message_' + newest.id)).toBeTruthy()
+			);
+			expect(body.querySelector('#message_msg-123')).toBeNull();
+			expect(arrow).toHaveClass('invisible');
 		}
 	);
 });
