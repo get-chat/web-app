@@ -52,10 +52,8 @@ const TagsCard: React.FC<Props> = ({ data, selected, onSelectRow }) => {
 						<TableRow>
 							<TableHead>{t('Tag')}</TableHead>
 							<TableHead className="w-2/5">{t('Conversations')}</TableHead>
-							<TableHead className="text-right">{t('Resolved')}</TableHead>
-							<TableHead className="text-right">
-								{t('Avg. resolution')}
-							</TableHead>
+							<TableHead className="text-end">{t('Resolved')}</TableHead>
+							<TableHead className="text-end">{t('Avg. resolution')}</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -94,15 +92,15 @@ const TagsCard: React.FC<Props> = ({ data, selected, onSelectRow }) => {
 													}}
 												/>
 											</div>
-											<span className="w-10 text-right tabular-nums">
+											<span className="w-10 text-end tabular-nums">
 												{formatNumber(row.count, i18n.language)}
 											</span>
 										</div>
 									</TableCell>
-									<TableCell className="text-right tabular-nums">
+									<TableCell className="text-end tabular-nums">
 										{formatPercent(row.resolved_share, i18n.language)}
 									</TableCell>
-									<TableCell className="text-right tabular-nums">
+									<TableCell className="text-end tabular-nums">
 										{formatDuration(row.avg_resolution)}
 									</TableCell>
 								</TableRow>

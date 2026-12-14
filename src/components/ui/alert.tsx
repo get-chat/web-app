@@ -96,7 +96,7 @@ function Alert({
 			{(action || onClose) && (
 				<div
 					data-slot="alert-action"
-					className="-my-1 -mr-2 flex shrink-0 items-center gap-1"
+					className="-my-1 -me-2 flex shrink-0 items-center gap-1"
 				>
 					{action}
 					{onClose && (

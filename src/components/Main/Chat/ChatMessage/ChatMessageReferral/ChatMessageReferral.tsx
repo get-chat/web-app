@@ -37,7 +37,7 @@ const ChatMessageReferral: React.FC<Props> = ({
 				className="mb-1.25 block cursor-pointer text-[length:x-small] text-ink/60"
 				onClick={goToSourceURL}
 			>
-				<ReviewsIcon className="mr-1.25 size-[0.6em]! text-ink/40!" />
+				<ReviewsIcon className="me-1.25 size-[0.6em]! text-ink/40!" />
 				{t('Message via ' + (referral.source_type ?? 'referral'))}
 				<br />
 			</div>

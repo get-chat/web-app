@@ -5,3 +5,11 @@ export const fetchChat = jest.fn(() =>
 		status: 'active',
 	})
 );
+
+export const handoverChat = jest.fn(() =>
+	Promise.resolve({ thread_controller: 'mba' })
+);
+
+export const fetchChatHandoverEvents = jest.fn(() =>
+	Promise.resolve({ results: [] })
+);

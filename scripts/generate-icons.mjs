@@ -11,6 +11,10 @@
  * src/components/icons/icons.json and run `node scripts/generate-icons.mjs`.
  * Import it as `@src/components/icons/MoreVert`. The icons' Apache 2.0
  * license is kept next to them in src/components/icons/LICENSE.
+ *
+ * Icons that point along the reading direction are listed in MIRRORED: they
+ * are drawn mirrored in right-to-left layouts. Media and playback controls
+ * are not mirrored.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,6 +31,15 @@ const iconsDir = path.join(root, 'src/components/icons');
 const svgUrl = (name) =>
 	`https://raw.githubusercontent.com/google/material-design-icons/${COMMIT}` +
 	`/symbols/web/${name}/materialsymbolsrounded/${name}_fill1_24px.svg`;
+
+const MIRRORED = new Set([
+	'arrow_back',
+	'arrow_forward',
+	'chevron_right',
+	'logout',
+	'reply',
+	'send',
+]);
 
 const toPascalCase = (name) =>
 	name
@@ -82,10 +95,13 @@ const exports = [];
 for (const [index, name] of unique.entries()) {
 	const component = toPascalCase(name);
 	const paths = allPaths[index];
+	const options = MIRRORED.has(name) ? ', { mirrorInRtl: true }' : '';
 	fs.writeFileSync(
 		path.join(iconsDir, `${component}.tsx`),
 		`${header}import { createIcon } from './createIcon';\n\n` +
-			`export default createIcon(${JSON.stringify(paths)}, '${component}');\n`
+			`export default createIcon(${JSON.stringify(
+				paths
+			)}, '${component}'${options});\n`
 	);
 	exports.push(`export { default as ${component} } from './${component}';`);
 }

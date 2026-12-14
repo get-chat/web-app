@@ -141,7 +141,7 @@ const ChatMessageVoice: React.FC<Props> = ({ data }) => {
 					variant="ghost"
 					color="neutral"
 					size="none"
-					className="mr-[5px] rounded-full p-1.5"
+					className="me-[5px] rounded-full p-1.5"
 					onClick={playVoice}
 				>
 					{isPlaying ? (
@@ -183,7 +183,7 @@ const ChatMessageVoice: React.FC<Props> = ({ data }) => {
 					style={{
 						backgroundColor: '#ff9a10',
 					}}
-					className="mr-1 ml-3.75 [&_.app-icon]:text-white!"
+					className="me-1 ms-3.75 [&_.app-icon]:text-white!"
 				>
 					{data.waba_payload?.voice?.id !== undefined ? (
 						<span>{generateInitialsHelper(getSenderName(data))}</span>
@@ -192,7 +192,7 @@ const ChatMessageVoice: React.FC<Props> = ({ data }) => {
 					)}
 				</CustomAvatar>
 			</div>
-			<span ref={duration} className="ml-[55px] text-[length:x-small]">
+			<span ref={duration} className="ms-[55px] text-[length:x-small]">
 				{currentDuration}
 			</span>
 		</div>

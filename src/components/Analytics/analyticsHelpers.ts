@@ -5,6 +5,7 @@ import {
 	AnalyticsStatus,
 	MessageCategory,
 } from '@src/types/analytics';
+import { getIntlLocale } from '@src/helpers/LocaleHelper';
 
 export type PeriodPreset =
 	| 'today'
@@ -145,10 +146,10 @@ export const formatDurationShort = (seconds: number) => {
 export const formatNumber = (value: number | null | undefined, lang: string) =>
 	value === null || value === undefined
 		? '–'
-		: new Intl.NumberFormat(lang).format(value);
+		: new Intl.NumberFormat(getIntlLocale(lang)).format(value);
 
 export const formatPercent = (share: number, lang: string) =>
-	new Intl.NumberFormat(lang, {
+	new Intl.NumberFormat(getIntlLocale(lang), {
 		style: 'percent',
 		maximumFractionDigits: 0,
 	}).format(share);
@@ -159,7 +160,7 @@ export const formatBucket = (
 	lang: string
 ) =>
 	new Intl.DateTimeFormat(
-		lang,
+		getIntlLocale(lang),
 		granularity === 'hour'
 			? { hour: 'numeric' }
 			: { month: 'short', day: 'numeric' }
@@ -172,7 +173,7 @@ export const formatBucketLabel = (
 	lang: string
 ) =>
 	new Intl.DateTimeFormat(
-		lang,
+		getIntlLocale(lang),
 		granularity === 'hour'
 			? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }
 			: { weekday: 'short', month: 'short', day: 'numeric' }
@@ -201,7 +202,7 @@ export const VALUE_AXIS_PROPS = {
 export const formatDateRange = ({ start, end }: DateRange, lang: string) => {
 	// The end is exclusive: a range up to midnight ends the day before
 	const last = new Date(end.getTime() - 1);
-	const format = new Intl.DateTimeFormat(lang, {
+	const format = new Intl.DateTimeFormat(getIntlLocale(lang), {
 		month: 'short',
 		day: 'numeric',
 		year: start.getFullYear() !== last.getFullYear() ? 'numeric' : undefined,

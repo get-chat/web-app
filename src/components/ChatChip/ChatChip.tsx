@@ -45,7 +45,7 @@ export const ChatChipAvatar: React.FC<ChatChipAvatarProps> = ({
 }) => (
 	<CustomAvatar
 		className={cn(
-			'mr-1.25 size-4.75 self-center text-[11px]/none [&_.app-icon]:mx-0.75 [&_.app-icon]:size-[0.5em]!',
+			'me-1.25 size-4.75 self-center text-[11px]/none [&_.app-icon]:mx-0.75 [&_.app-icon]:size-[0.5em]!',
 			className
 		)}
 		generateBgColorBy={generateBgColorBy}
@@ -66,7 +66,7 @@ export const ChatChipLabel: React.FC<ChatChipLabelProps> = ({
 }) => (
 	<span
 		className={cn(
-			'-ml-0.5 mr-1.25 truncate',
+			'-ms-0.5 me-1.25 truncate',
 			isWide ? 'max-w-[110px]' : 'max-w-[55px]'
 		)}
 	>
@@ -76,7 +76,7 @@ export const ChatChipLabel: React.FC<ChatChipLabelProps> = ({
 
 /** The chevron of a chip that opens a menu, shaded on hover like MUI's IconButton */
 export const ChatChipChevron: React.FC = () => (
-	<span className="-ml-0.5 flex size-4.75 items-center justify-center rounded-full transition-[background-color] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:bg-black/4 [&_.app-icon]:mx-0.75 [&_.app-icon]:size-[0.6em]! [&_.app-icon]:text-(--default-text-color)!">
+	<span className="-ms-0.5 flex size-4.75 items-center justify-center rounded-full transition-[background-color] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:bg-black/4 [&_.app-icon]:mx-0.75 [&_.app-icon]:size-[0.6em]! [&_.app-icon]:text-(--default-text-color)!">
 		<ExpandMoreIcon />
 	</span>
 );

@@ -59,7 +59,7 @@ const TableRows: React.FC<{ count: number }> = ({ count }) => (
 			>
 				<Bone className="size-2.5 rounded-[3px]" />
 				<Bone className="h-3 w-32" />
-				<Bone className="ml-auto h-3 w-10" />
+				<Bone className="ms-auto h-3 w-10" />
 				<Bone className="h-3 w-10 max-sm:hidden" />
 				<Bone className="h-3 w-14 max-md:hidden" />
 			</div>
