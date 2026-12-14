@@ -18,12 +18,13 @@ const SearchMessagePreview: React.FC<Props> = ({
 	className,
 }) => {
 	const payload = message.waba_payload;
-	const text = payload?.text?.body ?? getMessageCaption(message);
-	const filename =
-		payload?.type === MessageType.document
-			? payload.document?.filename
-			: undefined;
-	if (!filename?.trim()) {
+	const document =
+		payload?.type === MessageType.document ? payload.document : undefined;
+	const text = document
+		? getMessageCaption(message) ?? payload?.text?.body
+		: payload?.text?.body ?? getMessageCaption(message);
+	const filename = document?.filename;
+	if (typeof filename !== 'string' || !filename.trim()) {
 		return text ? (
 			<PrintMessage
 				className={className}
@@ -33,7 +34,7 @@ const SearchMessagePreview: React.FC<Props> = ({
 		) : null;
 	}
 
-	// Highlight the attachment name as literal text, with its own reading direction.
+	// A filename can contain WhatsApp formatting characters such as underscores.
 	const parts = keyword
 		? filename.split(
 				new RegExp(
