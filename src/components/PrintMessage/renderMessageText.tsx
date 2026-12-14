@@ -58,6 +58,7 @@ export default function renderMessageText(
 		!smallEmoji && emojiNodes.length === 1 && emojiNodes[0].type === 'emoji';
 	let key = 0;
 	let offset = 0;
+	let rangeIndex = 0;
 
 	const marked = (content: React.ReactNode) => (
 		<mark className="highlight" key={key++}>
@@ -70,6 +71,9 @@ export default function renderMessageText(
 		let cursor = start;
 		for (const item of splitEmojis(value)) {
 			const end = cursor + item.text.length;
+			while (rangeIndex < ranges.length && ranges[rangeIndex].end <= cursor) {
+				rangeIndex++;
+			}
 			if (item.type === 'emoji') {
 				const emoji = (
 					<Emoji
@@ -78,15 +82,12 @@ export default function renderMessageText(
 						key={key++}
 					/>
 				);
-				result.push(
-					ranges.some((range) => range.start < end && range.end > cursor)
-						? marked(emoji)
-						: emoji
-				);
+				result.push(ranges[rangeIndex]?.start < end ? marked(emoji) : emoji);
 			} else {
 				let position = cursor;
-				for (const range of ranges) {
-					if (range.end <= cursor || range.start >= end) continue;
+				for (let i = rangeIndex; i < ranges.length; i++) {
+					const range = ranges[i];
+					if (range.start >= end) break;
 					const matchStart = Math.max(range.start, cursor);
 					const matchEnd = Math.min(range.end, end);
 					result.push(item.text.slice(position - cursor, matchStart - cursor));
@@ -111,7 +112,12 @@ export default function renderMessageText(
 				...renderPlain(value.slice(cursor, link.start), start + cursor)
 			);
 			result.push(
-				<a href={link.href} target="_blank" key={key++}>
+				<a
+					href={link.href}
+					target="_blank"
+					rel="noopener noreferrer"
+					key={key++}
+				>
 					{renderPlain(link.value, start + link.start)}
 				</a>
 			);

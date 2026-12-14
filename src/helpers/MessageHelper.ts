@@ -298,7 +298,8 @@ export const getMessageCaption = (message: Message | undefined) => {
 			message.waba_payload?.video?.caption ??
 			message.waba_payload?.audio?.caption ??
 			message.waba_payload?.document?.caption;
-		return caption ? sanitize(caption) : undefined;
+		// React renders captions as text. Parsing them as HTML can drop part of a search match.
+		return caption || undefined;
 	}
 };
 

@@ -1,8 +1,32 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 import PrintMessage from '@src/components/PrintMessage';
+import {
+	generateEmptyMessage,
+	getMessageCaption,
+} from '@src/helpers/MessageHelper';
+import { MessageType } from '@src/types/messages';
 
 describe('message search text', () => {
+	test('keeps angle brackets and ampersands in a document caption', () => {
+		const caption = 'Contact <billing@example.test> & accounts';
+		const message = generateEmptyMessage();
+		message.waba_payload = {
+			id: 'attachment',
+			type: MessageType.document,
+			timestamp: '1700000000',
+			document: { id: 'file', caption },
+		};
+		const { container } = render(
+			<PrintMessage
+				message={getMessageCaption(message) ?? ''}
+				highlightText="billing"
+			/>
+		);
+		expect(container.textContent).toBe(caption);
+		expect(container.querySelector('mark')).toHaveTextContent('billing');
+	});
+
 	test('preserves right-to-left direction when highlighting a match', () => {
 		const keyword = '\u0645\u0631\u062d\u0628\u0627';
 		const { container } = render(
