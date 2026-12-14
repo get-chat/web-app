@@ -34,12 +34,13 @@ describe('message text formatting', () => {
 		expect(container.textContent).not.toMatch(/[*_~]/);
 	});
 
-	test('keeps sibling formatting and ordinary adjacent emoji text', () => {
+	test('keeps sibling formatting and adjacent emoji', () => {
 		const { container } = render(message('🙂 *bold* _italic_ ~strike~ ✅'));
 		expect(container.querySelector('strong')).toHaveTextContent('bold');
 		expect(container.querySelector('i')).toHaveTextContent('italic');
 		expect(container.querySelector('s')).toHaveTextContent('strike');
-		expect(container.textContent).toBe('🙂 bold italic strike ✅');
+		expect(container.textContent).toBe(' bold italic strike ');
+		expect(container.querySelectorAll('.emoji-mart-emoji')).toHaveLength(2);
 	});
 
 	test.each([
