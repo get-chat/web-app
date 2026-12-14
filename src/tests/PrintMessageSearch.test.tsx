@@ -3,6 +3,15 @@ import { render } from '@testing-library/react';
 import PrintMessage from '@src/components/PrintMessage';
 
 describe('message search text', () => {
+	test('preserves right-to-left direction when highlighting a match', () => {
+		const keyword = '\u0645\u0631\u062d\u0628\u0627';
+		const { container } = render(
+			<PrintMessage message={keyword} highlightText={keyword} />
+		);
+		expect(container.querySelector('bdi')?.getAttribute('dir')).toBe('rtl');
+		expect(container.querySelector('bdi mark')?.textContent).toBe(keyword);
+	});
+
 	test.each([undefined, null])(
 		'retains an empty render for absent payload text: %s',
 		(message) => {
