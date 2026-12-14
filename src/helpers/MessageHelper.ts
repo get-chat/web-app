@@ -331,10 +331,7 @@ export const hasMediaToPreview = (message: Message) => {
 	);
 };
 
-export const getHeaderFile = (
-	message: Message,
-	type: string
-): { link?: string; filename?: string } | undefined => {
+const getHeaderFile = (message: Message, type: string) => {
 	try {
 		if (message.waba_payload?.type === MessageType.template) {
 			if (message.waba_payload?.template?.components) {
@@ -367,6 +364,11 @@ export const getHeaderFile = (
 
 	return undefined;
 };
+
+export const getHeaderDocument = (
+	message: Message
+): { link?: string; filename?: string } | undefined =>
+	getHeaderFile(message, 'document');
 
 export const getHeaderFileLink = (message: Message, type: string) =>
 	getHeaderFile(message, type)?.link;

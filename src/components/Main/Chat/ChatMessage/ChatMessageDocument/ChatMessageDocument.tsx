@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import InsertDriveFileIcon from '@src/components/icons/Draft';
 
 import { Message } from '@src/types/messages';
-import { getHeaderFile } from '@src/helpers/MessageHelper';
+import { getHeaderDocument } from '@src/helpers/MessageHelper';
 
 interface ChatMessageDocumentProps {
 	data: Message;
@@ -12,8 +12,10 @@ interface ChatMessageDocumentProps {
 const ChatMessageDocument: FC<ChatMessageDocumentProps> = ({ data }) => {
 	const { t } = useTranslation();
 	const document = data.waba_payload?.document;
-	const headerDocument = getHeaderFile(data, 'document');
-	const filename = document?.filename ?? headerDocument?.filename;
+	const headerDocument = getHeaderDocument(data);
+	const filename = [document?.filename, headerDocument?.filename].find(
+		(name) => typeof name === 'string' && name.trim()
+	);
 
 	return (
 		<a
@@ -25,7 +27,7 @@ const ChatMessageDocument: FC<ChatMessageDocumentProps> = ({ data }) => {
 			target="_blank"
 		>
 			<InsertDriveFileIcon fontSize="small" />
-			<span className="ms-1.25">
+			<span className="ms-1.25 min-w-0 wrap-anywhere" dir="auto">
 				{document?.caption ?? (filename || t('Document'))}
 			</span>
 		</a>
