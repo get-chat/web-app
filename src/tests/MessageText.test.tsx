@@ -6,6 +6,16 @@ const message = (text: string, linkify = false) => (
 	<Text data={{ text, single: false }} linkify={linkify} />
 );
 
+// These boundaries come from the links in a sent WhatsApp Web message.
+const urlCases = [
+	{ text: 'https://example.org/_quote_/', path: '/_quote_/' },
+	{ text: '_https://example.org/_quote_/_', path: '/_quote_/_' },
+	{ text: 'https://example.org/my_quote_2026/', path: '/my_quote_2026/' },
+	{ text: '_https://example.org/quote/_', path: '/quote/', italic: true },
+	{ text: '_See *https://example.org/_quote_/* here_', path: '/_quote_/' },
+	{ text: 'https://example.org/_quote_', path: '/_quote' },
+];
+
 describe('message text formatting', () => {
 	test('renders bold inside an italic sentence', () => {
 		const { container } = render(
@@ -126,6 +136,61 @@ describe('message text formatting', () => {
 			'https://example.com/my_page?some_key=value'
 		);
 		expect(link).toHaveAttribute('target', '_blank');
+	});
+
+	test.each(urlCases)(
+		'keeps the WhatsApp link boundary in $text',
+		({ text, path, italic }) => {
+			const { container } = render(message(text, true));
+			const href = 'https://example.org' + path;
+			expect(container.textContent).toBe(italic ? href : text);
+			expect(container.querySelectorAll('strong, i, s')).toHaveLength(
+				italic ? 1 : 0
+			);
+			const link = container.querySelector(italic ? 'i a' : 'a');
+			expect(container.querySelectorAll('a')).toHaveLength(1);
+			expect(link).toHaveAttribute('href', href);
+			expect(link?.textContent).toBe(href);
+		}
+	);
+
+	test('keeps separate links apart from their closing punctuation', () => {
+		const { container } = render(
+			message(
+				'_https://example.org/_private/file.pdf_ and _See *https://example.org/_quote_/*._ and *next*',
+				true
+			)
+		);
+		expect(container.querySelector('strong')?.textContent).toBe('next');
+		expect(container.querySelector('i a')).toHaveAttribute(
+			'href',
+			'https://example.org/_private/file.pdf'
+		);
+		expect(container.querySelectorAll('a')[1]).toHaveAttribute(
+			'href',
+			'https://example.org/_quote_/'
+		);
+		expect(container.textContent).toBe(
+			'https://example.org/_private/file.pdf and _See *https://example.org/_quote_/*._ and next'
+		);
+	});
+
+	test('keeps adjacent emphasis and code separate from URL paths', () => {
+		const { container } = render(
+			message(
+				'```https://example.org/_code_/``` *before* (https://example.org/_quote_/). _after_',
+				true
+			)
+		);
+		expect(container.querySelector('code')).toHaveTextContent(
+			'https://example.org/_code_/'
+		);
+		expect(container.querySelector('strong')).toHaveTextContent('before');
+		expect(container.querySelectorAll('a')[1]).toHaveAttribute(
+			'href',
+			'https://example.org/_quote_/'
+		);
+		expect(container.querySelector('i')).toHaveTextContent('after');
 	});
 
 	test('updates links when linkify changes without changing the text', () => {
