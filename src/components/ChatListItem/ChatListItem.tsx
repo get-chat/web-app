@@ -2,6 +2,7 @@ import React, { KeyboardEvent, MouseEvent, TouchEvent, useMemo } from 'react';
 import BidiText from '@src/components/BidiText';
 import { getCalendarShort } from '@src/helpers/DateHelper';
 import HourglassBottomIcon from '@src/components/icons/HourglassBottom';
+import AlternateEmailIcon from '@src/components/icons/AlternateEmail';
 import { extractAvatarFromContactProviderData } from '@src/helpers/Helpers';
 import { handleDragOver } from '@src/helpers/FileHelper';
 
@@ -222,11 +223,11 @@ const ChatListItem = (props: any) => {
 								disableHoverableContent
 							>
 								<div
-									className="absolute -top-0.75 inset-s-8.25 flex h-4.5 min-w-4.5 items-center justify-center rounded-[10px] border border-white bg-warning px-1 text-[10px] font-semibold text-white"
+									className="absolute -top-0.75 inset-s-8.25 flex size-4.5 items-center justify-center rounded-full bg-warning text-white"
 									aria-label={t('Unread mentions: %s', unreadMentionsForChat)}
 									data-testid="unread-mentions-badge"
 								>
-									@{unreadMentionsForChat > 1 ? unreadMentionsForChat : ''}
+									<AlternateEmailIcon className="size-3! text-white!" />
 								</div>
 							</SimpleTooltip>
 						)}

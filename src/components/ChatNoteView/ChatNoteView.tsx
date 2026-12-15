@@ -10,6 +10,7 @@ import EditIcon from '@src/components/icons/Edit';
 import DeleteIcon from '@src/components/icons/Delete';
 import { Button } from '@src/components/ui/button';
 import { Textarea } from '@src/components/ui/textarea';
+import NotePaper, { NotePaperText } from '@src/components/NotePaper';
 import { SimpleTooltip } from '@src/components/ui/tooltip';
 import {
 	Dialog,
@@ -125,11 +126,11 @@ const ChatNoteView: React.FC<Props> = ({ data, mentionableUsers = [] }) => {
 	};
 
 	return (
-		<div className="mb-3 flex justify-center px-2.5" data-testid="chat-note">
-			<div
-				role="note"
-				aria-label={t('Internal note')}
-				className="group/note relative w-full max-w-[min(560px,90%)] rounded-[10px] border border-warning-soft bg-warning-faint px-3 py-2 text-[13px] text-ink/85 shadow-[0_4px_5px_-6px_rgb(185,152,136)]"
+		<div className="mb-4 flex justify-center px-2.5" data-testid="chat-note">
+			<NotePaper
+				label={t('Internal note')}
+				className="group/note w-full max-w-[min(440px,85%)]"
+				paperClassName="px-3 pt-2 pb-3 text-[13px]"
 			>
 				<div className="mb-1 flex items-center gap-1.5 text-[11px]">
 					<StickyNoteIcon className="size-3.5! shrink-0 text-warning!" />
@@ -225,10 +226,7 @@ const ChatNoteView: React.FC<Props> = ({ data, mentionableUsers = [] }) => {
 						</div>
 					</div>
 				) : (
-					<div
-						className="leading-[18px] break-words whitespace-pre-wrap"
-						dir="auto"
-					>
+					<NotePaperText>
 						{splitMentions(data.text, mentionedUsernames).map((part, index) =>
 							isMentionPart(part, mentionedUsernames) ? (
 								<span key={index} className="font-semibold text-warning">
@@ -238,9 +236,9 @@ const ChatNoteView: React.FC<Props> = ({ data, mentionableUsers = [] }) => {
 								<React.Fragment key={index}>{part}</React.Fragment>
 							)
 						)}
-					</div>
+					</NotePaperText>
 				)}
-			</div>
+			</NotePaper>
 
 			<Dialog
 				open={isDeleteDialogVisible}
