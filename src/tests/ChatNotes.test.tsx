@@ -77,6 +77,20 @@ const renderFooter = (
 describe('ChatFooter - internal notes', () => {
 	beforeEach(() => jest.clearAllMocks());
 
+	it('writes notes only when no reply can be sent', () => {
+		renderFooter({
+			isNoteMode: true,
+			isExpired: true,
+			onToggleNoteMode: undefined,
+		});
+		expect(screen.getByTestId('note-mode-strip')).toBeInTheDocument();
+		expect(screen.queryByTestId('note-mode-button')).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: 'Back to replying' })
+		).not.toBeInTheDocument();
+		expect(screen.getByText('Write an internal note')).toBeInTheDocument();
+	});
+
 	it('switches to note mode from the footer', async () => {
 		const onToggleNoteMode = jest.fn();
 		renderFooter({ onToggleNoteMode });

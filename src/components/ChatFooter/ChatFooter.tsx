@@ -599,23 +599,26 @@ const ChatFooter: React.FC<Props> = ({
 									<span className="min-w-0 flex-1 leading-4 text-pretty text-ink/60">
 										{t('Only your team sees it. Type @ to mention someone.')}
 									</span>
-									<SimpleTooltip
-										title={t('Back to replying')}
-										side="top"
-										disableHoverableContent
-									>
-										<Button
-											type="button"
-											variant="ghost"
-											color="neutral"
-											size="icon-xs"
-											className="rounded-full"
-											aria-label={t('Back to replying')}
-											onClick={onToggleNoteMode}
+									{/* Gone when no reply can be sent: notes only */}
+									{onToggleNoteMode && (
+										<SimpleTooltip
+											title={t('Back to replying')}
+											side="top"
+											disableHoverableContent
 										>
-											<CloseIcon className="size-4! text-chat-icon!" />
-										</Button>
-									</SimpleTooltip>
+											<Button
+												type="button"
+												variant="ghost"
+												color="neutral"
+												size="icon-xs"
+												className="rounded-full"
+												aria-label={t('Back to replying')}
+												onClick={onToggleNoteMode}
+											>
+												<CloseIcon className="size-4! text-chat-icon!" />
+											</Button>
+										</SimpleTooltip>
+									)}
 								</div>
 							)}
 							{isDirectSendMode && (

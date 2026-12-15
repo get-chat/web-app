@@ -270,7 +270,12 @@ const ChatView: React.FC<Props> = (props) => {
 	const [isDirectSendDialogVisible, setDirectSendDialogVisible] =
 		useState(false);
 	// The composer writes an internal note instead of a message (GC-80)
-	const [isNoteMode, setNoteMode] = useState(false);
+	const [isNoteModeChosen, setNoteMode] = useState(false);
+	// No reply can be sent (a read-only inbox, a blocked contact, a group
+	// that takes no messages), but the team can still write notes: set from
+	// the chat and the contact once they are known
+	const [isNoteOnly, setNoteOnly] = useState(false);
+	const isNoteMode = isNoteModeChosen || isNoteOnly;
 	const currentUser = useAppSelector((state) => state.currentUser.value);
 
 	const handleIfUnauthorized = (error: AxiosError) => {
@@ -2608,6 +2613,12 @@ const ChatView: React.FC<Props> = (props) => {
 			? getWhatsAppGroupComposerNotice(chat.whatsapp_group?.status, t)
 			: undefined;
 
+	const isReplyBlocked =
+		isTenantReadOnly || isContactBlocked || Boolean(whatsAppGroupNotice);
+	useEffect(() => {
+		setNoteOnly(isReplyBlocked);
+	}, [isReplyBlocked]);
+
 	return (
 		<div
 			className={cn(
@@ -2919,44 +2930,45 @@ const ChatView: React.FC<Props> = (props) => {
 				currentUserId={currentUser?.id}
 			/>
 
-			{!isReadOnly &&
-				!isTenantReadOnly &&
-				!isContactBlocked &&
-				!whatsAppGroupNotice && (
-					<ChatFooter
-						waId={waId}
-						isExpired={isExpired}
-						input={input}
-						setInput={setInput}
-						sendMessage={
-							isNoteMode ? sendNoteFromComposer : sendMessageFromComposer
-						}
-						setSelectedFiles={setSelectedFiles}
-						accept={accept}
-						sendHandledChosenFiles={sendHandledChosenFilesFromComposer}
-						setAccept={setAccept}
-						processCommand={processCommand}
-						isDirectSendMode={isDirectSendMode}
-						// Groups take text, media and templates only
-						onStartDirectSend={chat?.is_group ? undefined : startDirectSend}
-						onStopDirectSend={stopDirectSend}
-						isWhatsAppGroup={Boolean(chat?.is_group)}
-						isAgentAnswering={isTakeOverConfirmationNeeded}
-						isNoteMode={isNoteMode}
-						onToggleNoteMode={() => {
-							setNoteMode((prevState) => !prevState);
-							setDirectSendMode(false);
-							dispatch(
-								setState({
-									isTemplatesVisible: false,
-									isSavedResponsesVisible: false,
-									isInteractiveMessagesVisible: false,
-								})
-							);
-						}}
-						mentionableUsers={mentionableUsers}
-					/>
-				)}
+			{!isReadOnly && (
+				<ChatFooter
+					waId={waId}
+					isExpired={isExpired}
+					input={input}
+					setInput={setInput}
+					sendMessage={
+						isNoteMode ? sendNoteFromComposer : sendMessageFromComposer
+					}
+					setSelectedFiles={setSelectedFiles}
+					accept={accept}
+					sendHandledChosenFiles={sendHandledChosenFilesFromComposer}
+					setAccept={setAccept}
+					processCommand={processCommand}
+					isDirectSendMode={isDirectSendMode}
+					// Groups take text, media and templates only
+					onStartDirectSend={chat?.is_group ? undefined : startDirectSend}
+					onStopDirectSend={stopDirectSend}
+					isWhatsAppGroup={Boolean(chat?.is_group)}
+					isAgentAnswering={isTakeOverConfirmationNeeded}
+					isNoteMode={isNoteMode}
+					onToggleNoteMode={
+						isNoteOnly
+							? undefined
+							: () => {
+									setNoteMode((prevState) => !prevState);
+									setDirectSendMode(false);
+									dispatch(
+										setState({
+											isTemplatesVisible: false,
+											isSavedResponsesVisible: false,
+											isInteractiveMessagesVisible: false,
+										})
+									);
+							  }
+					}
+					mentionableUsers={mentionableUsers}
+				/>
+			)}
 
 			{!waId && (
 				<div className="absolute inset-0 z-100 flex flex-col items-center justify-center border-s border-ink/5 bg-gray-light p-7.5">
