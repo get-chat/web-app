@@ -48,7 +48,7 @@ const MentionMenu: React.FC<Props> = ({
 					ref={listRef}
 					role="listbox"
 					aria-label={t('Mention a team member')}
-					className="max-h-[220px] overflow-y-auto py-1"
+					className="m-0 max-h-[220px] list-none overflow-y-auto ps-0 py-1"
 				>
 					{users.map((user, index) => {
 						const name = getUserDisplayName(user);

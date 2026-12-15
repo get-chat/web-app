@@ -844,7 +844,10 @@ const ChatFooter: React.FC<Props> = ({
 						</SimpleTooltip>
 					)}
 
-					{!isLocked && <ActionSeparator />}
+					{/* Notes only: nothing comes before the emoji button */}
+					{!isLocked && !(isNoteMode && !onToggleNoteMode) && (
+						<ActionSeparator />
+					)}
 
 					{!isLocked && (
 						<SimpleTooltip
