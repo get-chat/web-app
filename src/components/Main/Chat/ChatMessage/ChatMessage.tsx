@@ -17,6 +17,8 @@ import ChatMessageTemplate from './ChatMessageTemplate';
 import ChatAssignmentEventView from '../../../ChatAssignmentEventView';
 import ChatTaggingEvent from '../../../ChatTaggingEvent';
 import ChatHandoverEventView from '../../../ChatHandoverEventView';
+import ChatNoteView from '../../../ChatNoteView';
+import { User } from '@src/types/users';
 import SmartToyIcon from '@src/components/icons/SmartToy';
 import ChatMessageLocation from './ChatMessageLocation';
 import { useTranslation } from 'react-i18next';
@@ -100,6 +102,8 @@ interface Props {
 	// The customer's last message before Meta Business Agent handed the chat
 	// to the team: what the team has to answer
 	isLastBeforeHandover?: boolean;
+	// Who a note's edit can mention: the chat's readers
+	mentionableUsers?: User[];
 }
 
 const iconStyles = {
@@ -124,11 +128,15 @@ const ChatMessage: React.FC<Props> = ({
 	isActionsEnabled = false,
 	isInfoClickable = true,
 	isLastBeforeHandover = false,
+	mentionableUsers,
 }) => {
 	const { t } = useTranslation();
 	// Events render on their own, without a message bubble
 	const isChatEvent = Boolean(
-		data.assignment_event || data.tagging_event || data.handover_event
+		data.assignment_event ||
+			data.tagging_event ||
+			data.handover_event ||
+			data.note
 	);
 
 	const dispatch = useAppDispatch();
@@ -191,6 +199,10 @@ const ChatMessage: React.FC<Props> = ({
 
 			{data.handover_event && (
 				<ChatHandoverEventView data={data.handover_event} />
+			)}
+
+			{data.note && (
+				<ChatNoteView data={data.note} mentionableUsers={mentionableUsers} />
 			)}
 
 			{!isChatEvent && (

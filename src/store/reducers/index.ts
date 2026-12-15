@@ -20,6 +20,7 @@ import isUserAvailableReducer from '@src/store/reducers/isUserAvailableReducer';
 import isUserAvailabilityFeatureEnabledReducer from '@src/store/reducers/isUserAvailabilityFeatureEnabledReducer';
 import inboxesReducer from '@src/store/reducers/inboxesReducer';
 import brandingReducer from '@src/store/reducers/brandingReducer';
+import mentionsReducer from '@src/store/reducers/mentionsReducer';
 
 const rootReducer = {
 	UI: UIReducer,
@@ -44,6 +45,7 @@ const rootReducer = {
 	isUserAvailabilityFeatureEnabled: isUserAvailabilityFeatureEnabledReducer,
 	inboxes: inboxesReducer,
 	branding: brandingReducer,
+	mentions: mentionsReducer,
 };
 
 export default rootReducer;

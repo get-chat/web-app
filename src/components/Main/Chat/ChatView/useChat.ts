@@ -47,6 +47,9 @@ interface Props {
 	MESSAGES_PER_PAGE: number;
 	// The composer sends utility messages (Direct Send)
 	isDirectSendMode?: boolean;
+	// The composer writes an internal note: its text is never kept as the
+	// chat's reply draft, so it can never be sent to the customer
+	isNoteMode?: boolean;
 }
 
 const useChat = ({
@@ -56,6 +59,7 @@ const useChat = ({
 	handleIfUnauthorized,
 	MESSAGES_PER_PAGE,
 	isDirectSendMode = false,
+	isNoteMode = false,
 }: Props) => {
 	const { t } = useTranslation();
 	const currentUser = useAppSelector((state) => state.currentUser.value);
@@ -79,7 +83,7 @@ const useChat = ({
 	const setInput = (value: string) => {
 		setInputState(value);
 
-		if (waId) {
+		if (waId && !isNoteMode) {
 			cancelPendingDraftSave();
 			draftSaveTimeoutRef.current = setTimeout(() => {
 				storeMessageDraft(waId, value);
@@ -92,7 +96,7 @@ const useChat = ({
 	if (waId !== prevWaId) {
 		cancelPendingDraftSave();
 
-		if (prevWaId) {
+		if (prevWaId && !isNoteMode) {
 			// 'input' still holds the value for prevWaId at this render
 			storeMessageDraft(prevWaId, input);
 		}
@@ -114,6 +118,24 @@ const useChat = ({
 			cancelPendingDraftSave();
 		};
 	}, [waId]);
+
+	// Entering note mode starts an empty note; leaving it drops the note's
+	// text and brings the reply draft back
+	const isFirstNoteModeRender = useRef(true);
+	useEffect(() => {
+		if (isFirstNoteModeRender.current) {
+			isFirstNoteModeRender.current = false;
+			return;
+		}
+		cancelPendingDraftSave();
+		if (isNoteMode) {
+			// 'input' is still the reply being typed
+			if (waId) storeMessageDraft(waId, input);
+			setInputState('');
+		} else {
+			setInputState(waId ? getMessageDraft(waId) ?? '' : '');
+		}
+	}, [isNoteMode]);
 
 	const [fixedDateIndicatorText, setFixedDateIndicatorText] =
 		useState<string>();

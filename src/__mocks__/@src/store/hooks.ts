@@ -18,6 +18,7 @@ export const useAppSelector = jest.fn((selector) =>
 		inboxes: { tenants: [], currentTenantId: undefined, generation: 0 },
 		branding: { value: undefined },
 		phoneNumber: { value: undefined },
+		mentions: { unread: {} },
 	})
 );
 export const useAppDispatch = () => jest.fn();
