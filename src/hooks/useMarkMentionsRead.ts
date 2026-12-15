@@ -6,8 +6,10 @@ import { removeUnreadMention } from '@src/store/reducers/mentionsReducer';
 /**
  * Marks the user's unread mentions in the open chat read, while the window
  * has the focus: on opening the chat, and as new mentions arrive in it.
+ * Mentions name the chat by its canonical wa_id (chatWaId), which may differ
+ * from the one it was opened by.
  */
-const useMarkMentionsRead = (waId: string | undefined) => {
+const useMarkMentionsRead = (waId: string | undefined, chatWaId?: string) => {
 	const dispatch = useAppDispatch();
 	const unread = useAppSelector((state) => state.mentions.unread);
 	const isBlurred = useAppSelector((state) => state.UI.isBlurred);
@@ -17,7 +19,8 @@ const useMarkMentionsRead = (waId: string | undefined) => {
 	useEffect(() => {
 		if (!waId || isBlurred) return;
 		Object.entries(unread).forEach(([noteId, noteWaId]) => {
-			if (noteWaId !== waId || marking.current.has(noteId)) return;
+			if (noteWaId !== waId && noteWaId !== chatWaId) return;
+			if (marking.current.has(noteId)) return;
 			marking.current.add(noteId);
 			readMention(noteId)
 				.then(() => dispatch(removeUnreadMention(noteId)))
@@ -32,7 +35,7 @@ const useMarkMentionsRead = (waId: string | undefined) => {
 				})
 				.finally(() => marking.current.delete(noteId));
 		});
-	}, [waId, unread, isBlurred]);
+	}, [waId, chatWaId, unread, isBlurred]);
 };
 
 export default useMarkMentionsRead;

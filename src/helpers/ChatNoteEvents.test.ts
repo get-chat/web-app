@@ -25,7 +25,7 @@ const handlers = (currentUserId = 1) => ({
 	removeUnreadMention: jest.fn(),
 	notifyMention: jest.fn(),
 	currentUserId,
-	focusedWaId: undefined as string | undefined,
+	focusedWaIds: [] as (string | undefined)[],
 });
 
 describe('handleChatNoteEvents', () => {
@@ -47,11 +47,14 @@ describe('handleChatNoteEvents', () => {
 	});
 
 	it('does not notify of a mention in the chat the user is looking at', () => {
-		const h = { ...handlers(), focusedWaId: '4915' };
-		const mention = { note, read_at: null };
-		handleChatNoteEvents({ mention }, h);
-		expect(h.addUnreadMention).toHaveBeenCalledWith(mention);
-		expect(h.notifyMention).not.toHaveBeenCalled();
+		// Opened by its number, or by another id of the contact
+		[['4915', '4915'], ['DE.123', '4915'], ['4915']].forEach((focusedWaIds) => {
+			const h = { ...handlers(), focusedWaIds };
+			const mention = { note, read_at: null };
+			handleChatNoteEvents({ mention }, h);
+			expect(h.addUnreadMention).toHaveBeenCalledWith(mention);
+			expect(h.notifyMention).not.toHaveBeenCalled();
+		});
 	});
 
 	it('drops the unread mention of a note deleted or edited without the user', () => {

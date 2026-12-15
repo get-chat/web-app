@@ -70,8 +70,12 @@ const useChat = ({
 	const [messages, setMessages] = useState<ChatMessageList>({});
 	const [reactions, setReactions] = useState<ReactionList>({});
 
-	const [input, setInputState] = useState('');
-	const [prevWaId, setPrevWaId] = useState(waId);
+	// A note starts empty; a reply starts with what was left unsent in the chat
+	const getInitialInput = () =>
+		waId && !isNoteMode ? getMessageDraft(waId) ?? '' : '';
+	const [input, setInputState] = useState(getInitialInput);
+	// What 'input' is being written as, and for which chat
+	const [composer, setComposer] = useState({ waId, isNoteMode });
 
 	const draftSaveTimeoutRef = useRef<NodeJS.Timeout>();
 
@@ -91,51 +95,21 @@ const useChat = ({
 		}
 	};
 
-	// Reset input immediately when waId changes to avoid showing previous chat's draft
-	// And save the previous draft synchronously
-	if (waId !== prevWaId) {
+	// Swapped in the same render as the chat or the mode: the composer never
+	// shows, or sends, text written for another chat or as the other kind
+	if (composer.waId !== waId || composer.isNoteMode !== isNoteMode) {
 		cancelPendingDraftSave();
 
-		if (prevWaId && !isNoteMode) {
-			// 'input' still holds the value for prevWaId at this render
-			storeMessageDraft(prevWaId, input);
+		if (composer.waId && !composer.isNoteMode) {
+			// 'input' still holds the reply typed there at this render
+			storeMessageDraft(composer.waId, input);
 		}
 
-		setPrevWaId(waId);
-		setInputState('');
+		setComposer({ waId, isNoteMode });
+		setInputState(getInitialInput());
 	}
 
-	// Restore draft when waId changes
-	useEffect(() => {
-		if (waId) {
-			const savedDraft = getMessageDraft(waId);
-			if (savedDraft) {
-				setInputState(savedDraft);
-			}
-		}
-
-		return () => {
-			cancelPendingDraftSave();
-		};
-	}, [waId]);
-
-	// Entering note mode starts an empty note; leaving it drops the note's
-	// text and brings the reply draft back
-	const isFirstNoteModeRender = useRef(true);
-	useEffect(() => {
-		if (isFirstNoteModeRender.current) {
-			isFirstNoteModeRender.current = false;
-			return;
-		}
-		cancelPendingDraftSave();
-		if (isNoteMode) {
-			// 'input' is still the reply being typed
-			if (waId) storeMessageDraft(waId, input);
-			setInputState('');
-		} else {
-			setInputState(waId ? getMessageDraft(waId) ?? '' : '');
-		}
-	}, [isNoteMode]);
+	useEffect(() => cancelPendingDraftSave, []);
 
 	const [fixedDateIndicatorText, setFixedDateIndicatorText] =
 		useState<string>();

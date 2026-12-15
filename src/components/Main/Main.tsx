@@ -119,6 +119,7 @@ import {
 	addUnreadMention,
 	removeUnreadMention,
 	setUnreadMentions,
+	startUnreadMentionsRequest,
 } from '@src/store/reducers/mentionsReducer';
 import { getUserDisplayName } from '@src/helpers/ChatNoteHelper';
 import { handleChatNoteEvents } from '@src/helpers/ChatNoteEvents';
@@ -158,6 +159,7 @@ const Main: React.FC = () => {
 		isAnalyticsVisible,
 		activationCode,
 		currentWhatsAppGroup,
+		chosenContact,
 	} = useAppSelector((state) => state.UI);
 	const previewMediaObject = useAppSelector(
 		(state) => state.previewMediaObject.value
@@ -181,9 +183,11 @@ const Main: React.FC = () => {
 
 	const { waId } = useParams();
 	// The chat the user is looking at, for the websocket handler: a mention
-	// in it needs no notification
-	const focusedWaIdRef = useRef<string>();
-	focusedWaIdRef.current = isBlurred ? undefined : waId;
+	// in it needs no notification. The contact has the canonical wa_id, which
+	// may differ from the one the chat was opened by
+	const focusedWaIdsRef = useRef<(string | undefined)[]>([]);
+	focusedWaIdsRef.current =
+		isBlurred || !waId ? [] : [waId, chosenContact?.wa_id];
 
 	const [isTemplatesReady, setTemplatesReady] = useState(false);
 	const [isChatTagsVisible, setChatTagsVisible] = useState(false);
@@ -753,9 +757,16 @@ const Main: React.FC = () => {
 	}, [loadingProgress]);
 
 	// The notes that mention the current user and that they have not read
+	const mentionsRequestRef = useRef({ started: 0, applied: 0 });
 	const loadUnreadMentions = async () => {
+		const requests = mentionsRequestRef.current;
+		const request = ++requests.started;
+		dispatch(startUnreadMentionsRequest());
 		try {
 			const mentions = await fetchAllMentions({ unread: true, limit: 100 });
+			// A reconnection asked again, and was answered first
+			if (request < requests.applied) return;
+			requests.applied = request;
 			dispatch(setUnreadMentions(mentions));
 		} catch (error) {
 			console.error('Error fetching unread mentions', error);
@@ -908,7 +919,7 @@ const Main: React.FC = () => {
 							mention.note.wa_id
 						),
 					currentUserId: currentUserRef.current?.id,
-					focusedWaId: focusedWaIdRef.current,
+					focusedWaIds: focusedWaIdsRef.current,
 				});
 
 				// User availability

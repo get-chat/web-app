@@ -32,6 +32,8 @@ const actionClassName =
 
 interface Props {
 	voiceRecordCase: 'chat';
+	// Nothing may be recorded: a recording in progress is dropped
+	isDisabled?: boolean;
 	setRecording: (value: boolean) => void;
 	sendHandledChosenFiles: (data: ChosenFileList) => void;
 }
@@ -40,6 +42,7 @@ let timerIntervalId: ReturnType<typeof setInterval>;
 
 const VoiceRecord: React.FC<Props> = ({
 	voiceRecordCase,
+	isDisabled = false,
 	setRecording,
 	sendHandledChosenFiles,
 }) => {
@@ -91,6 +94,13 @@ const VoiceRecord: React.FC<Props> = ({
 	useEffect(() => {
 		cancelVoiceRecord();
 	}, [waId]);
+
+	// The microphone may be granted only after recording was disabled
+	const isDisabledRef = useRef(isDisabled);
+	isDisabledRef.current = isDisabled;
+	useEffect(() => {
+		if (isDisabled) cancelVoiceRecord();
+	}, [isDisabled]);
 
 	const cancelVoiceRecord = () => {
 		voiceRecorder.current?.cancel();
@@ -151,6 +161,11 @@ const VoiceRecord: React.FC<Props> = ({
 	};
 
 	const startVoiceRecord = (stream: MediaStream) => {
+		if (isDisabledRef.current) {
+			stream.getTracks().forEach((track) => track.stop());
+			return;
+		}
+
 		// If it is already recording, return
 		if (voiceRecorder.current?.isRecording()) return;
 

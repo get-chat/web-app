@@ -15,8 +15,9 @@ export interface ChatNoteEventHandlers {
 	// The user was mentioned by someone else: tell them
 	notifyMention: (mention: ChatMention) => void;
 	currentUserId?: number;
-	// The chat the user has open and is looking at: no notification for it
-	focusedWaId?: string;
+	// The chat the user has open and is looking at, as routed and by its
+	// canonical wa_id: no notification for it
+	focusedWaIds: (string | undefined)[];
 }
 
 /**
@@ -52,7 +53,7 @@ export const handleChatNoteEvents = (
 		if (
 			author &&
 			author.id !== handlers.currentUserId &&
-			mention.note.wa_id !== handlers.focusedWaId
+			!handlers.focusedWaIds.includes(mention.note.wa_id)
 		) {
 			handlers.notifyMention(mention);
 		}

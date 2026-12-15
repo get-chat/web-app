@@ -20,6 +20,7 @@ import {
 	filterMentionableUsers,
 	getMentionQuery,
 	insertMentionIntoHtml,
+	isComposingText,
 } from '@src/helpers/ChatNoteHelper';
 import { sendComposing } from '@src/lib/liveSocket';
 import { User } from '@src/types/users';
@@ -219,7 +220,7 @@ const ChatFooter: React.FC<Props> = ({
 	// While the mention list is open, the composer's arrow, Enter, Tab and
 	// Escape keys work it; returns whether the key was taken
 	const handleMentionKey = (e: React.KeyboardEvent) => {
-		if (!isMentionMenuVisible) return false;
+		if (!isMentionMenuVisible || isComposingText(e)) return false;
 		const count = mentionSuggestions.length;
 		switch (e.key) {
 			case 'ArrowDown':
@@ -317,11 +318,17 @@ const ChatFooter: React.FC<Props> = ({
 	}, [isDirectSendMode, isNoteMode]);
 
 	useEffect(() => {
+		// Quick Actions message the customer: a note has none
+		if (isNoteMode) return;
 		const preparedInput = translateHTMLInputToText(input).trim();
 		if (preparedInput.startsWith('/')) {
 			displayQuickActionsMenu();
 		}
 	}, [input]);
+
+	useEffect(() => {
+		if (isNoteMode) setQuickActionsMenuVisible(false);
+	}, [isNoteMode]);
 
 	// Track waId to detect chat switches (for draft restoration)
 	const prevWaIdRef = useRef<string | undefined>(undefined);
@@ -333,6 +340,10 @@ const ChatFooter: React.FC<Props> = ({
 			const waIdChanged = prevWaIdRef.current !== waId;
 			// Note mode swaps the note for the reply draft
 			const noteModeChanged = prevNoteModeRef.current !== isNoteMode;
+			if (waIdChanged || noteModeChanged) {
+				// A keystroke not read yet belongs to the text just swapped out
+				clearTimeout(timeout.current);
+			}
 			const inputCleared = prevInputRef.current !== '' && input === '';
 			// Also detect when input goes from empty to non-empty (draft restored after initial render)
 			const inputRestored =
@@ -529,7 +540,7 @@ const ChatFooter: React.FC<Props> = ({
 				/>
 			)}
 
-			{isQuickActionsMenuVisible && (
+			{isQuickActionsMenuVisible && !isNoteMode && (
 				<QuickActionsMenu
 					input={translateHTMLInputToText(input).trim()}
 					setInput={setInput}
@@ -756,6 +767,8 @@ const ChatFooter: React.FC<Props> = ({
 						>
 							<FooterActionButton
 								isActive={isNoteMode}
+								// The recording is a reply: send or cancel it first
+								disabled={isRecording}
 								onClick={onToggleNoteMode}
 								aria-pressed={isNoteMode}
 								aria-label={t('Internal note')}
@@ -946,9 +959,10 @@ const ChatFooter: React.FC<Props> = ({
 				</div>
 
 				<div className="flex flex-1 items-center justify-end gap-[7px]">
-					<div className={!isRecording ? 'hidden' : ''}>
+					<div className={!isRecording || isNoteMode ? 'hidden' : ''}>
 						<VoiceRecord
 							voiceRecordCase="chat"
+							isDisabled={isNoteMode}
 							setRecording={setRecording}
 							sendHandledChosenFiles={sendHandledChosenFiles}
 						/>

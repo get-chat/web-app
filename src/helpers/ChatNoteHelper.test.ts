@@ -73,44 +73,24 @@ describe('applyChatNoteEvent', () => {
 	const shown = { [chatNoteKey('n1')]: fromChatNote(note()) };
 
 	it('adds a created note of the open chat', () => {
-		const next = applyChatNoteEvent(
-			{},
-			{ action: 'created', note: note() },
-			'4915'
-		);
+		const next = applyChatNoteEvent({}, { action: 'created', note: note() });
 		expect(Object.keys(next)).toEqual(['note_n1']);
-	});
-
-	it('ignores the notes of other chats', () => {
-		const messages = {};
-		expect(
-			applyChatNoteEvent(
-				messages,
-				{ action: 'created', note: note({ wa_id: '4916' }) },
-				'4915'
-			)
-		).toBe(messages);
 	});
 
 	it('replaces an edited note that is shown, and only then', () => {
 		const edited = note({ text: 'Called', edited_at: 1700000100 });
-		const next = applyChatNoteEvent(
-			shown,
-			{ action: 'edited', note: edited },
-			'4915'
-		);
+		const next = applyChatNoteEvent(shown, { action: 'edited', note: edited });
 		expect(next.note_n1.note?.text).toBe('Called');
-		expect(
-			applyChatNoteEvent({}, { action: 'edited', note: edited }, '4915')
-		).toEqual({});
+		expect(applyChatNoteEvent({}, { action: 'edited', note: edited })).toEqual(
+			{}
+		);
 	});
 
 	it('takes a deleted note out', () => {
-		const next = applyChatNoteEvent(
-			shown,
-			{ action: 'deleted', note: note({ deleted_at: 1700000200 }) },
-			'4915'
-		);
+		const next = applyChatNoteEvent(shown, {
+			action: 'deleted',
+			note: note({ deleted_at: 1700000200 }),
+		});
 		expect(next).toEqual({});
 	});
 });
@@ -159,6 +139,21 @@ describe('mentions', () => {
 			])
 		).toEqual([1, 2]);
 		expect(extractMentionedUserIds('@annabelle', [anna])).toEqual([]);
+	});
+
+	it('tells a username with a dot from one it starts with', () => {
+		const shortBob = user(5, 'bob', 'all');
+		const both = [shortBob, bob];
+		const ids = (text: string) => extractMentionedUserIds(text, both);
+		expect(ids('@bob.s please check')).toEqual([2]);
+		expect(ids('Ask @BOB.S.')).toEqual([2]);
+		expect(ids('Ask @bob. And then?')).toEqual([5]);
+		expect(ids('Ask @bob...')).toEqual([5]);
+		expect(ids('(@bob) @bob,ok')).toEqual([5]);
+		expect(ids('@bob and\n@bob.s')).toEqual([2, 5]);
+		// Someone else, who cannot be mentioned
+		expect(ids('@bob.x please check')).toEqual([]);
+		expect(ids('')).toEqual([]);
 	});
 
 	it('reads the @ being typed', () => {

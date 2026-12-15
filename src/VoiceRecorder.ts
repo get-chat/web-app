@@ -70,17 +70,18 @@ class VoiceRecorder {
 	}
 
 	cancel() {
-		if (this.mediaRecorder) {
-			this.mediaRecorder.onstart = null;
-			this.mediaRecorder.ondataavailable = null;
-			this.mediaRecorder.onstop = null;
+		const mediaRecorder = this.mediaRecorder;
+		if (mediaRecorder) {
+			// It says it records only once its worker has started, and cannot
+			// be stopped before
+			mediaRecorder.onstart = () => setTimeout(() => mediaRecorder.stop());
+			mediaRecorder.ondataavailable = null;
+			mediaRecorder.onstop = null;
 
-			if (this.isRecording()) {
-				const stream = this.mediaRecorder.stream;
-				this.mediaRecorder.stop();
+			if (this.isRecording()) mediaRecorder.stop();
 
-				stream.getTracks().forEach((track) => track.stop());
-			}
+			mediaRecorder.stream.getTracks().forEach((track) => track.stop());
+			this.mediaRecorder = undefined;
 		}
 	}
 

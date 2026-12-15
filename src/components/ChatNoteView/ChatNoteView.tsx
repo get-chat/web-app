@@ -26,6 +26,7 @@ import { EVENT_TOPIC_CHAT_NOTE } from '@src/Constants';
 import {
 	extractMentionedUserIds,
 	getUserDisplayName,
+	isComposingText,
 } from '@src/helpers/ChatNoteHelper';
 import { getNoteRequestError } from '@src/helpers/ChatNoteErrors';
 
@@ -56,6 +57,7 @@ const ChatNoteView: React.FC<Props> = ({ data, mentionableUsers = [] }) => {
 	const { t } = useTranslation();
 	const currentUser = useAppSelector((state) => state.currentUser.value);
 	const users = useAppSelector((state) => state.users.value);
+	const isReadOnly = useAppSelector((state) => state.UI.isReadOnly);
 
 	const [isEditing, setEditing] = useState(false);
 	const [draft, setDraft] = useState(data.text);
@@ -149,7 +151,7 @@ const ChatNoteView: React.FC<Props> = ({ data, mentionableUsers = [] }) => {
 						)}
 					</span>
 
-					{!isEditing && (isAuthor || isAdmin) && (
+					{!isReadOnly && !isEditing && (isAuthor || isAdmin) && (
 						<div className="ms-auto flex shrink-0 gap-0.5 opacity-0 transition-opacity group-focus-within/note:opacity-100 group-hover/note:opacity-100 max-md:opacity-100">
 							{isAuthor && (
 								<SimpleTooltip title={t('Edit')} side="top">
@@ -193,6 +195,7 @@ const ChatNoteView: React.FC<Props> = ({ data, mentionableUsers = [] }) => {
 							maxLength={NOTE_TEXT_MAX_LENGTH}
 							onChange={(event) => setDraft(event.target.value)}
 							onKeyDown={(event) => {
+								if (isComposingText(event)) return;
 								if (event.key === 'Enter' && !event.shiftKey) {
 									event.preventDefault();
 									save();

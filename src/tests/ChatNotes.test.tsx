@@ -147,6 +147,16 @@ describe('ChatFooter - internal notes', () => {
 		expect(setInput).toHaveBeenCalledWith('Ask @anna&nbsp;');
 	});
 
+	it('leaves the keys of an IME composition alone', () => {
+		const setInput = jest.fn();
+		renderFooter({ isNoteMode: true, input: 'Ask @an', setInput });
+		const editable = document.getElementById('typeBox__editable')!;
+		fireEvent.keyDown(editable, { key: 'Enter', isComposing: true });
+		fireEvent.keyDown(editable, { key: 'Enter', keyCode: 229 });
+		expect(setInput).not.toHaveBeenCalled();
+		expect(screen.getByTestId('mention-menu')).toBeInTheDocument();
+	});
+
 	it('hides the suggestions on Escape', () => {
 		renderFooter({ isNoteMode: true, input: 'Ask @' });
 		fireEvent.keyDown(document.getElementById('typeBox__editable')!, {

@@ -3,6 +3,7 @@ import reducer, {
 	countUnreadMentionsByWaId,
 	removeUnreadMention,
 	setUnreadMentions,
+	startUnreadMentionsRequest,
 } from '@src/store/reducers/mentionsReducer';
 import { ChatMention, ChatNote } from '@src/types/chatNotes';
 
@@ -47,5 +48,27 @@ describe('mentionsReducer', () => {
 
 		state = reducer(state, removeUnreadMention('a'));
 		expect(state.unread).toEqual({ b: '1', e: '2' });
+	});
+
+	const run = (...actions: Parameters<typeof reducer>[1][]) =>
+		actions.reduce<ReturnType<typeof reducer> | undefined>(reducer, undefined);
+
+	it('keeps what arrived or was read while the mentions were requested', () => {
+		const state = run(
+			startUnreadMentionsRequest(),
+			addUnreadMention(mention('arrived', '1')),
+			removeUnreadMention('read'),
+			setUnreadMentions([mention('read', '1'), mention('old', '2')])
+		);
+		expect(state?.unread).toEqual({ arrived: '1', old: '2' });
+	});
+
+	it('lets the server say what was read while the socket was closed', () => {
+		const state = run(
+			addUnreadMention(mention('read elsewhere', '1')),
+			startUnreadMentionsRequest(),
+			setUnreadMentions([mention('old', '2')])
+		);
+		expect(state?.unread).toEqual({ old: '2' });
 	});
 });

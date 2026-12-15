@@ -43,11 +43,12 @@ const note: ChatNote = {
 	deleted_at: null,
 };
 
-const asUser = (currentUser: Partial<User>) =>
+const asUser = (currentUser: Partial<User>, isReadOnly = false) =>
 	(useAppSelector as jest.Mock).mockImplementation((selector) =>
 		selector({
 			currentUser: { value: currentUser },
 			users: { value: { 5: anna, 6: bob } },
+			UI: { isReadOnly },
 		})
 	);
 
@@ -68,6 +69,28 @@ describe('ChatNoteView', () => {
 		renderNote(note);
 		expect(screen.queryByLabelText('Edit note')).toBeNull();
 		expect(screen.getByLabelText('Delete note')).toBeTruthy();
+	});
+
+	it('offers no changes in a read-only deployment', () => {
+		// The author, and an admin
+		asUser({ id: 5, profile: { role: 'admin' } as User['profile'] }, true);
+		renderNote(note);
+		expect(screen.queryByLabelText('Edit note')).toBeNull();
+		expect(screen.queryByLabelText('Delete note')).toBeNull();
+	});
+
+	it('does not save on the Enter that ends an IME composition', () => {
+		(updateChatNote as jest.Mock).mockClear();
+		asUser({ id: 5, profile: { role: 'user' } as User['profile'] });
+		renderNote(note);
+		fireEvent.click(screen.getByLabelText('Edit note'));
+		const input = screen.getByRole('textbox');
+		fireEvent.change(input, { target: { value: 'にほ' } });
+		fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+		// Safari
+		fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
+		expect(updateChatNote).not.toHaveBeenCalled();
+		expect(screen.getByRole('textbox')).toBeInTheDocument();
 	});
 
 	it('lets the author edit, with the mentions read again', async () => {

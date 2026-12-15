@@ -37,14 +37,12 @@ export const fromChatNotes = (notes: ChatNote[]): ChatMessageList => {
 /**
  * The chat's message list with a note event applied: a created note put in,
  * an edited one replaced (when it is shown: an older note not loaded stays
- * out), a deleted one taken out. Notes of other chats leave it as it is.
+ * out), a deleted one taken out. The event is one of the open chat.
  */
 export const applyChatNoteEvent = (
 	messages: ChatMessageList,
-	event: ChatNoteEvent,
-	waId: string | undefined
+	event: ChatNoteEvent
 ): ChatMessageList => {
-	if (!waId || event.note.wa_id !== waId) return messages;
 	const key = chatNoteKey(event.note.id);
 	if (event.action === 'deleted' || event.note.deleted_at) {
 		if (!(key in messages)) return messages;
@@ -105,17 +103,40 @@ export const getMentionableUsers = (
 const escapeRegExp = (text: string) =>
 	text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** The ids of the users the text mentions as @username */
-export const extractMentionedUserIds = (text: string, users: User[]) =>
-	users
-		.filter((user) =>
-			new RegExp(
-				`(?:^|\\s)@${escapeRegExp(user.username)}(?=$|[\\s.,!?;:)])`,
-				'i'
-			).test(text)
-		)
-		.map((user) => user.id)
-		.sort((a, b) => a - b);
+/**
+ * The ids of the users the text mentions as @username. A dot may be part of a
+ * username: it ends a mention only at the end of the word, and of two
+ * usernames that fit an @, the longer one is meant.
+ */
+export const extractMentionedUserIds = (text: string, users: User[]) => {
+	const mentionedIds = new Set<number>();
+	const candidates = users.map((user) => ({
+		user,
+		pattern: new RegExp(
+			`^${escapeRegExp(user.username)}(?=$|[\\s,!?;:)]|\\.+(?:$|[\\s,!?;:)]))`,
+			'i'
+		),
+	}));
+	for (const match of text.matchAll(/(?:^|\s)@/g)) {
+		const rest = text.slice((match.index ?? 0) + match[0].length);
+		const fitting = candidates
+			.filter(({ pattern }) => pattern.test(rest))
+			.map(({ user }) => user);
+		const longest = Math.max(...fitting.map((user) => user.username.length));
+		fitting
+			.filter((user) => user.username.length === longest)
+			.forEach((user) => mentionedIds.add(user.id));
+	}
+	return [...mentionedIds].sort((a, b) => a - b);
+};
+
+/**
+ * Whether the key belongs to an input method (Japanese, Chinese...) still
+ * composing text: Enter then picks a candidate. Safari ends the composition
+ * before the key, and only its keyCode tells.
+ */
+export const isComposingText = (event: React.KeyboardEvent) =>
+	event.nativeEvent.isComposing || event.keyCode === 229;
 
 /** What follows an @ the text ends with, while a mention is being typed */
 export const getMentionQuery = (text: string): string | undefined => {
