@@ -2005,3 +2005,72 @@ msgstr "Idioma"
 
 msgid "Current language"
 msgstr "Idioma atual"
+
+msgid "New mention"
+msgstr "Nova menção"
+
+msgid "%s mentioned you in a note"
+msgstr "%s mencionou você em uma nota"
+
+msgid "Deleted user"
+msgstr "Usuário excluído"
+
+msgid "The note could not be saved."
+msgstr "Não foi possível salvar a nota."
+
+msgid "The note could not be deleted."
+msgstr "Não foi possível excluir a nota."
+
+msgid "Internal note"
+msgstr "Nota interna"
+
+msgid "(edited)"
+msgstr "(editada)"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Edit note"
+msgstr "Editar nota"
+
+msgid "Delete note"
+msgstr "Excluir nota"
+
+msgid "Are you sure you want to delete this note?"
+msgstr "Tem certeza de que deseja excluir esta nota?"
+
+msgid "A note can be at most %s characters long."
+msgstr "Uma nota pode ter no máximo %s caracteres."
+
+msgid "%s is replying…"
+msgstr "%s está respondendo…"
+
+msgid "%s and %s are replying…"
+msgstr "%s e %s estão respondendo…"
+
+msgid "Several people are replying…"
+msgstr "Várias pessoas estão respondendo…"
+
+msgid "Mention a team member"
+msgstr "Mencionar um membro da equipe"
+
+msgid "No one in this chat matches."
+msgstr "Ninguém nesta conversa corresponde."
+
+msgid "Only your team sees it. Type @ to mention someone."
+msgstr "Só sua equipe vê. Digite @ para mencionar alguém."
+
+msgid "Back to replying"
+msgstr "Voltar a responder"
+
+msgid "Write an internal note"
+msgstr "Escreva uma nota interna"
+
+msgid "Save note"
+msgstr "Salvar nota"
+
+msgid "Unread mentions: %s"
+msgstr "Menções não lidas: %s"

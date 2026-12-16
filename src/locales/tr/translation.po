@@ -2049,3 +2049,72 @@ msgstr "Dil"
 
 msgid "Current language"
 msgstr "Şu anki dil"
+
+msgid "New mention"
+msgstr "Yeni bahsetme"
+
+msgid "%s mentioned you in a note"
+msgstr "%s bir notta sizden bahsetti"
+
+msgid "Deleted user"
+msgstr "Silinmiş kullanıcı"
+
+msgid "The note could not be saved."
+msgstr "Not kaydedilemedi."
+
+msgid "The note could not be deleted."
+msgstr "Not silinemedi."
+
+msgid "Internal note"
+msgstr "Dahili not"
+
+msgid "(edited)"
+msgstr "(düzenlendi)"
+
+msgid "Edit"
+msgstr "Düzenle"
+
+msgid "Save"
+msgstr "Kaydet"
+
+msgid "Edit note"
+msgstr "Notu düzenle"
+
+msgid "Delete note"
+msgstr "Notu sil"
+
+msgid "Are you sure you want to delete this note?"
+msgstr "Bu notu silmek istediğinizden emin misiniz?"
+
+msgid "A note can be at most %s characters long."
+msgstr "Bir not en fazla %s karakter olabilir."
+
+msgid "%s is replying…"
+msgstr "%s yanıt yazıyor…"
+
+msgid "%s and %s are replying…"
+msgstr "%s ve %s yanıt yazıyor…"
+
+msgid "Several people are replying…"
+msgstr "Birkaç kişi yanıt yazıyor…"
+
+msgid "Mention a team member"
+msgstr "Bir ekip üyesinden bahset"
+
+msgid "No one in this chat matches."
+msgstr "Bu sohbette eşleşen kimse yok."
+
+msgid "Only your team sees it. Type @ to mention someone."
+msgstr "Yalnızca ekibiniz görür. Birinden bahsetmek için @ yazın."
+
+msgid "Back to replying"
+msgstr "Yanıtlamaya dön"
+
+msgid "Write an internal note"
+msgstr "Dahili bir not yazın"
+
+msgid "Save note"
+msgstr "Notu kaydet"
+
+msgid "Unread mentions: %s"
+msgstr "Okunmamış bahsetmeler: %s"

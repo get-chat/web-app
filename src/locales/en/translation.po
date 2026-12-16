@@ -2288,3 +2288,66 @@ msgstr ""
 
 msgid "Current language"
 msgstr ""
+
+msgid "New mention"
+msgstr ""
+
+msgid "%s mentioned you in a note"
+msgstr ""
+
+msgid "Deleted user"
+msgstr ""
+
+msgid "The note could not be saved."
+msgstr ""
+
+msgid "The note could not be deleted."
+msgstr ""
+
+msgid "Internal note"
+msgstr ""
+
+msgid "(edited)"
+msgstr ""
+
+msgid "Edit note"
+msgstr ""
+
+msgid "Delete note"
+msgstr ""
+
+msgid "Are you sure you want to delete this note?"
+msgstr ""
+
+msgid "A note can be at most %s characters long."
+msgstr ""
+
+msgid "%s is replying…"
+msgstr ""
+
+msgid "%s and %s are replying…"
+msgstr ""
+
+msgid "Several people are replying…"
+msgstr ""
+
+msgid "Mention a team member"
+msgstr ""
+
+msgid "No one in this chat matches."
+msgstr ""
+
+msgid "Only your team sees it. Type @ to mention someone."
+msgstr ""
+
+msgid "Back to replying"
+msgstr ""
+
+msgid "Write an internal note"
+msgstr ""
+
+msgid "Save note"
+msgstr ""
+
+msgid "Unread mentions: %s"
+msgstr ""

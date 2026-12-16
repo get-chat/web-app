@@ -14,6 +14,7 @@ jest.mock('@src/components/VoiceRecord/VoiceRecord');
 
 // Mock API
 jest.mock('@src/api/chatsApi');
+jest.mock('@src/api/chatNotesApi');
 jest.mock('@src/api/messagesApi');
 jest.mock('@src/api/personsApi');
 jest.mock('@src/api/chatTaggingApi');

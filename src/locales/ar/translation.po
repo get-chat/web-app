@@ -2292,3 +2292,66 @@ msgstr "اللغة"
 
 msgid "Current language"
 msgstr "اللغة الحالية"
+
+msgid "New mention"
+msgstr "إشارة جديدة"
+
+msgid "%s mentioned you in a note"
+msgstr "أشار إليك %s في ملاحظة"
+
+msgid "Deleted user"
+msgstr "مستخدم محذوف"
+
+msgid "The note could not be saved."
+msgstr "تعذّر حفظ الملاحظة."
+
+msgid "The note could not be deleted."
+msgstr "تعذّر حذف الملاحظة."
+
+msgid "Internal note"
+msgstr "ملاحظة داخلية"
+
+msgid "(edited)"
+msgstr "(مُعدَّلة)"
+
+msgid "Edit note"
+msgstr "تعديل الملاحظة"
+
+msgid "Delete note"
+msgstr "حذف الملاحظة"
+
+msgid "Are you sure you want to delete this note?"
+msgstr "هل تريد حذف هذه الملاحظة؟"
+
+msgid "A note can be at most %s characters long."
+msgstr "يمكن أن تتكون الملاحظة من %s حرفًا كحد أقصى."
+
+msgid "%s is replying…"
+msgstr "%s يكتب ردًا…"
+
+msgid "%s and %s are replying…"
+msgstr "%s و%s يكتبان ردًا…"
+
+msgid "Several people are replying…"
+msgstr "عدة أشخاص يكتبون ردًا…"
+
+msgid "Mention a team member"
+msgstr "الإشارة إلى عضو في الفريق"
+
+msgid "No one in this chat matches."
+msgstr "لا يوجد أحد في هذه المحادثة يطابق البحث."
+
+msgid "Only your team sees it. Type @ to mention someone."
+msgstr "لا يراها إلا فريقك. اكتب @ للإشارة إلى أحد."
+
+msgid "Back to replying"
+msgstr "العودة إلى الرد"
+
+msgid "Write an internal note"
+msgstr "اكتب ملاحظة داخلية"
+
+msgid "Save note"
+msgstr "حفظ الملاحظة"
+
+msgid "Unread mentions: %s"
+msgstr "إشارات غير مقروءة: %s"

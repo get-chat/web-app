@@ -2,6 +2,7 @@ import React, { KeyboardEvent, MouseEvent, TouchEvent, useMemo } from 'react';
 import BidiText from '@src/components/BidiText';
 import { getCalendarShort } from '@src/helpers/DateHelper';
 import HourglassBottomIcon from '@src/components/icons/HourglassBottom';
+import AlternateEmailIcon from '@src/components/icons/AlternateEmail';
 import { extractAvatarFromContactProviderData } from '@src/helpers/Helpers';
 import { handleDragOver } from '@src/helpers/FileHelper';
 
@@ -81,6 +82,13 @@ const ChatListItem = (props: any) => {
 	const { partialUpdateChatAssignment } = useChatAssignmentAPI();
 
 	const newMessagesForChat = newMessages[data.wa_id]?.newMessages;
+	// Notes in this chat that mention the user and that they have not read
+	const unreadMentionsForChat = useAppSelector(
+		(state) =>
+			Object.values(state.mentions.unread).filter(
+				(mentionWaId) => mentionWaId === data.wa_id
+			).length
+	);
 
 	const preventEvents = (event: MouseEvent | TouchEvent) => {
 		event.stopPropagation();
@@ -207,6 +215,22 @@ const ChatListItem = (props: any) => {
 								data.contact.initials
 							)}
 						</CustomAvatar>
+
+						{unreadMentionsForChat > 0 && (
+							<SimpleTooltip
+								title={t('Unread mentions: %s', unreadMentionsForChat)}
+								side="top"
+								disableHoverableContent
+							>
+								<div
+									className="absolute -top-0.75 inset-s-8.25 flex size-4.5 items-center justify-center rounded-full bg-warning text-white"
+									aria-label={t('Unread mentions: %s', unreadMentionsForChat)}
+									data-testid="unread-mentions-badge"
+								>
+									<AlternateEmailIcon className="size-3! text-white!" />
+								</div>
+							</SimpleTooltip>
+						)}
 
 						{newMessagesForChat > 0 && (
 							<div className="absolute -bottom-0.75 inset-s-8.25 flex min-w-4.5 items-center justify-center rounded-[10px] border border-[red] bg-[red] px-1.25 py-px text-[10px] font-semibold text-white">

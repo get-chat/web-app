@@ -113,6 +113,16 @@ import {
 import { processCloudApiWebhookPayload } from '@src/helpers/CloudApiWebhookHelper';
 import { getChatPath } from '@src/helpers/RouteHelper';
 import { getPersonName } from '@src/helpers/PersonHelper';
+import { setLiveSocket } from '@src/lib/liveSocket';
+import { fetchAllMentions } from '@src/api/chatNotesApi';
+import {
+	addUnreadMention,
+	removeUnreadMention,
+	setUnreadMentions,
+	startUnreadMentionsRequest,
+} from '@src/store/reducers/mentionsReducer';
+import { getUserDisplayName } from '@src/helpers/ChatNoteHelper';
+import { handleChatNoteEvents } from '@src/helpers/ChatNoteEvents';
 import { fetchContacts } from '@src/api/contactsApi';
 import api from '@src/api/axiosInstance';
 import { setWaId } from '@src/store/reducers/waIdReducer';
@@ -149,12 +159,16 @@ const Main: React.FC = () => {
 		isAnalyticsVisible,
 		activationCode,
 		currentWhatsAppGroup,
+		chosenContact,
 	} = useAppSelector((state) => state.UI);
 	const previewMediaObject = useAppSelector(
 		(state) => state.previewMediaObject.value
 	);
 	const newMessages = useAppSelector((state) => state.newMessages.value);
 	const currentUser = useAppSelector((state) => state.currentUser.value);
+	// Read by the websocket handler, which outlives renders
+	const currentUserRef = useRef(currentUser);
+	currentUserRef.current = currentUser;
 
 	// The active inbox's branding: Main mounts afresh for every inbox
 	useLoadBranding();
@@ -168,6 +182,12 @@ const Main: React.FC = () => {
 	const { t } = useTranslation();
 
 	const { waId } = useParams();
+	// The chat the user is looking at, for the websocket handler: a mention
+	// in it needs no notification. The contact has the canonical wa_id, which
+	// may differ from the one the chat was opened by
+	const focusedWaIdsRef = useRef<(string | undefined)[]>([]);
+	focusedWaIdsRef.current =
+		isBlurred || !waId ? [] : [waId, chosenContact?.wa_id];
 
 	const [isTemplatesReady, setTemplatesReady] = useState(false);
 	const [isChatTagsVisible, setChatTagsVisible] = useState(false);
@@ -551,6 +571,8 @@ const Main: React.FC = () => {
 					debug: false,
 				}
 			);
+			// The composer sends "someone is replying" over it
+			setLiveSocket(ws);
 
 			ws.addEventListener('open', () => {
 				console.log('Connected to websocket server.');
@@ -572,6 +594,9 @@ const Main: React.FC = () => {
 				dispatch(setState({ isWebSocketDisconnected: false }));
 
 				ws?.send(JSON.stringify({ token: getToken() }));
+
+				// Mentions missed while the socket was closed
+				loadUnreadMentions();
 
 				if (socketClosedAt) {
 					const now = new Date();
@@ -724,11 +749,29 @@ const Main: React.FC = () => {
 
 		return () => {
 			ws?.close(CODE_NORMAL);
+			setLiveSocket(null);
 			// Ensure any lifecycle span is ended on unmount
 			wsSpan?.end?.();
 			ws = null;
 		};
 	}, [loadingProgress]);
+
+	// The notes that mention the current user and that they have not read
+	const mentionsRequestRef = useRef({ started: 0, applied: 0 });
+	const loadUnreadMentions = async () => {
+		const requests = mentionsRequestRef.current;
+		const request = ++requests.started;
+		dispatch(startUnreadMentionsRequest());
+		try {
+			const mentions = await fetchAllMentions({ unread: true, limit: 100 });
+			// A reconnection asked again, and was answered first
+			if (request < requests.applied) return;
+			requests.applied = request;
+			dispatch(setUnreadMentions(mentions));
+		} catch (error) {
+			console.error('Error fetching unread mentions', error);
+		}
+	};
 
 	const handleWSIncomingMessage = (event: MessageEvent<any>) => {
 		try {
@@ -859,6 +902,25 @@ const Main: React.FC = () => {
 
 					PubSub.publish(EVENT_TOPIC_CHAT_HANDOVER, preparedMessages);
 				}
+
+				// Internal notes, mentions and "someone is replying" (GC-80)
+				handleChatNoteEvents(wabaPayload, {
+					publish: (topic, eventData) => PubSub.publish(topic, eventData),
+					addUnreadMention: (mention) => dispatch(addUnreadMention(mention)),
+					removeUnreadMention: (noteId) =>
+						dispatch(removeUnreadMention(noteId)),
+					notifyMention: (mention) =>
+						displayNotification(
+							t('New mention'),
+							t(
+								'%s mentioned you in a note',
+								getUserDisplayName(mention.note.author)
+							),
+							mention.note.wa_id
+						),
+					currentUserId: currentUserRef.current?.id,
+					focusedWaIds: focusedWaIdsRef.current,
+				});
 
 				// User availability
 				const userAvailability = wabaPayload?.user_availability;
