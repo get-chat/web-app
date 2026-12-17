@@ -1,13 +1,9 @@
 import React from 'react';
-import {
-	BrowserRouter as Router,
-	Navigate,
-	Route,
-	Routes,
-} from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Route } from 'react-router-dom';
 
 import Login from './modules/Login/Login';
 import Main from './components/Main/Main';
+import InboxRoutes from '@src/components/InboxRoutes';
 import RefreshTokenErrorPage from '@src/components/RefreshTokenErrorPage';
 
 const AppRoutes: React.FC = () => {
@@ -16,7 +12,7 @@ const AppRoutes: React.FC = () => {
 
 	return (
 		<Router>
-			<Routes>
+			<InboxRoutes>
 				<Route path="/app" element={<Navigate to="/main" />} />
 				{renderPaths(
 					['/main/chat/:waId', '/main/chat/:waId/message/:msgId', '/main'],
@@ -34,7 +30,7 @@ const AppRoutes: React.FC = () => {
 				)}
 				<Route path="/id_token_error" element={<RefreshTokenErrorPage />} />
 				<Route path="*" element={<Navigate to="/main" />} />
-			</Routes>
+			</InboxRoutes>
 		</Router>
 	);
 };

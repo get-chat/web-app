@@ -219,6 +219,9 @@ export const isPageOfOtherInbox = (
 	token = getToken()
 ) => !!inbox && inbox !== getInboxKey(token);
 
+// Left before it was shown, or opened while logged out: its inbox is not known
+export const isPageUnmarked = () => !!getToken() && !getInboxOfPage();
+
 const getJSONObject = (tag: string): { [key: string]: string } => {
 	try {
 		const data = getStorage()?.getItem(tag);

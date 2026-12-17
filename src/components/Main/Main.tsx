@@ -36,7 +36,7 @@ import {
 	WS_EVENT_TYPE_WABA,
 } from '@src/Constants';
 import PreviewMedia from './PreviewMedia';
-import { getToken, markPageWithInbox } from '@src/helpers/StorageHelper';
+import { getToken } from '@src/helpers/StorageHelper';
 import { loadTenants } from '@src/helpers/InboxHelper';
 import { setTenants } from '@src/store/reducers/inboxesReducer';
 import AcceptInviteDialog from '@src/components/InboxSwitcher/AcceptInviteDialog';
@@ -226,8 +226,6 @@ const Main: React.FC = () => {
 	const analyticsTransition = useUnmountTransition(isAnalyticsVisible);
 	const navigate = useNavigate();
 	const location = useLocation();
-
-	useEffect(() => markPageWithInbox(), [location.key]);
 
 	const query = useQuery();
 
