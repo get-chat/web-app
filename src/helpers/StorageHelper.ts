@@ -4,6 +4,7 @@ import { UserPreference } from '@src/interfaces/UserPreference';
 import { UserPreferences } from '@src/interfaces/UserPreferences';
 import { getObjLength } from '@src/helpers/ObjectHelper';
 import { AppConfig } from '@src/config/application';
+import { isInboxURL } from '@src/helpers/URLHelper';
 
 export const STORAGE_TAG_TOKEN = 'token';
 const STORAGE_TAG_USER_PREFERENCES = 'user_preferences';
@@ -184,7 +185,7 @@ export const storeLastTenantId = (username: string, tenantId: string) => {
 export const getApiBaseURLs = (): string[] => {
 	try {
 		const data = getStorage()?.getItem(STORAGE_TAG_API_BASE_URLS);
-		return data ? JSON.parse(data) : [];
+		return data ? JSON.parse(data).filter(isInboxURL) : [];
 	} catch (e) {
 		console.warn(e);
 		return [];
@@ -202,8 +203,11 @@ export const getApiBaseURLsMergedWithConfig = (config: AppConfig | null) => {
 export const storeApiBaseURLs = (urls: string[]) =>
 	getStorage()?.setItem(STORAGE_TAG_API_BASE_URLS, JSON.stringify(urls));
 
-export const getCurrentApiBaseURL = (): string | null | undefined =>
-	getStorage()?.getItem(STORAGE_TAG_CURRENT_API_BASE_URL);
+export const getCurrentApiBaseURL = (): string | undefined => {
+	const url = getStorage()?.getItem(STORAGE_TAG_CURRENT_API_BASE_URL);
+	// Any link could store one before links were checked
+	return url && isInboxURL(url) ? url : undefined;
+};
 
 export const storeCurrentApiBaseURL = (url?: string) =>
 	getStorage()?.setItem(STORAGE_TAG_CURRENT_API_BASE_URL, url);

@@ -85,8 +85,45 @@ const prepareWebSocketURL = (url: string) => {
 
 export const getURLParams = () => new URLSearchParams(window.location.search);
 
-export const getIntegrationApiBaseURL = () =>
-	prepareApiBaseURL(getURLParams().get('integration_api_base_url'));
+// Where get.chat runs inboxes
+const INBOX_DOMAINS = [
+	'.inbox.getchat.360dialog.io',
+	'.inbox.platform.get.chat',
+];
+
+/**
+ * Whether the app may talk to an API at this URL. Every request carries the
+ * user's token, and the login form sends the password there, so a link or the
+ * browser's storage must not be able to name just any server: only the one the
+ * app is configured for or served by, and get.chat's inboxes.
+ */
+export const isInboxURL = (url: string) => {
+	try {
+		const { origin, protocol, hostname } = new URL(url, window.location.origin);
+		const configured = new URL(
+			window.config?.API_BASE_URL || '/',
+			window.location.origin
+		);
+		return (
+			origin === window.location.origin ||
+			origin === configured.origin ||
+			(protocol === 'https:' &&
+				INBOX_DOMAINS.some((domain) => hostname.endsWith(domain)))
+		);
+	} catch (e) {
+		return false;
+	}
+};
+
+// The API a link asks for, if the app may talk to it
+export const getIntegrationApiBaseURL = () => {
+	const url = prepareApiBaseURL(getURLParams().get('integration_api_base_url'));
+	if (url && !isInboxURL(url)) {
+		console.error('Ignored integration_api_base_url: not an inbox', url);
+		return;
+	}
+	return url;
+};
 
 export const prepareApiBaseURL = (url: string | null) => {
 	if (!url) return;

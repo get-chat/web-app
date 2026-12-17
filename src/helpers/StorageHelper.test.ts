@@ -1,4 +1,13 @@
-import { clearHubLink, getHubLink, storeHubLink } from './StorageHelper';
+import {
+	clearHubLink,
+	getApiBaseURLs,
+	getCurrentApiBaseURL,
+	getHubLink,
+	initStorageType,
+	storeApiBaseURLs,
+	storeCurrentApiBaseURL,
+	storeHubLink,
+} from './StorageHelper';
 
 describe('Hub link', () => {
 	const LINK = { partnerId: 'NXRdnAPA', channelId: 'sAnDbCH' };
@@ -29,5 +38,24 @@ describe('Hub link', () => {
 		expect(() => storeHubLink(LINK)).not.toThrow();
 		expect(getHubLink()).toEqual({});
 		expect(() => clearHubLink()).not.toThrow();
+	});
+});
+
+describe('Stored API base URLs', () => {
+	const INBOX = 'https://acme.inbox.getchat.360dialog.io/api/v1/';
+	const OTHER = 'https://evil.example/api/v1/';
+
+	beforeEach(() => initStorageType());
+
+	afterEach(() => localStorage.clear());
+
+	it('are used when they are inboxes only', () => {
+		storeApiBaseURLs([INBOX, OTHER]);
+		expect(getApiBaseURLs()).toEqual([INBOX]);
+
+		storeCurrentApiBaseURL(OTHER);
+		expect(getCurrentApiBaseURL()).toBeUndefined();
+		storeCurrentApiBaseURL(INBOX);
+		expect(getCurrentApiBaseURL()).toBe(INBOX);
 	});
 });
