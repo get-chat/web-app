@@ -27,7 +27,13 @@ const user = (
 	first_name: '',
 	last_name: '',
 	email: '',
-	profile: { role: 'user', is_available: true, avatar: '', large_avatar: '' },
+	profile: {
+		role: 'user',
+		is_available: true,
+		max_open_chats: null,
+		avatar: '',
+		large_avatar: '',
+	},
 	groups: [],
 	permissions: {
 		can_use_tags: true,
@@ -102,7 +108,13 @@ describe('mentions', () => {
 		groups: [{ id: 7, name: 'Sales' }],
 	});
 	const bot = user(4, 'bot', 'all', {
-		profile: { role: 'app', is_available: true, avatar: '', large_avatar: '' },
+		profile: {
+			role: 'app',
+			is_available: true,
+			max_open_chats: null,
+			avatar: '',
+			large_avatar: '',
+		},
 	});
 	const users = { 1: anna, 2: bob, 3: cem, 4: bot };
 	const chat = (extra: Partial<Chat>) =>

@@ -133,8 +133,12 @@ function SelectLabel({
 function SelectItem({
 	className,
 	children,
+	trailing,
 	...props
-}: React.ComponentProps<typeof SelectPrimitive.Item>) {
+}: React.ComponentProps<typeof SelectPrimitive.Item> & {
+	/** Shown at the end of the row, but not in the closed field */
+	trailing?: React.ReactNode;
+}) {
 	return (
 		<SelectPrimitive.Item
 			data-slot="select-item"
@@ -142,6 +146,8 @@ function SelectItem({
 				"relative flex h-8 w-full cursor-pointer items-center gap-3.5 pe-10 ps-4 text-sm outline-none! select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-menu-hover data-[state=checked]:font-medium [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-menu-icon! [&_svg:not([class*='size-'])]:size-[19px]! *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
 				className
 			)}
+			// Radix names the option after its text alone
+			{...(trailing ? { 'aria-labelledby': undefined } : {})}
 			{...props}
 		>
 			<span
@@ -153,6 +159,14 @@ function SelectItem({
 				</SelectPrimitive.ItemIndicator>
 			</span>
 			<SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+			{trailing && (
+				<span
+					data-slot="select-item-trailing"
+					className="ms-auto shrink-0 text-xs text-menu-muted"
+				>
+					{/* Keeps it apart from the text when read out */} {trailing}
+				</span>
+			)}
 		</SelectPrimitive.Item>
 	);
 }

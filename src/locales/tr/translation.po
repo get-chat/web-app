@@ -2118,3 +2118,27 @@ msgstr "Notu kaydet"
 
 msgid "Unread mentions: %s"
 msgstr "Okunmamış bahsetmeler: %s"
+
+msgid "Waiting"
+msgstr "Bekleyen"
+
+msgid "Open chats"
+msgstr "Açık sohbetler"
+
+msgid "Change maximum of open chats"
+msgstr "Azami açık sohbet sayısını değiştir"
+
+msgid "Maximum of open chats"
+msgstr "Azami açık sohbet sayısı"
+
+msgid "Inbox default"
+msgstr "Varsayılan değer"
+
+msgid "Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats."
+msgstr "Bu kullanıcının açık sohbetleri bu sayıya ulaştığında otomatik atama onu atlar. Gelen kutusunun varsayılanını kullanmak için boş bırakın, otomatik sohbet atanmaması için 0 girin."
+
+msgid "Change the default of the inbox"
+msgstr "Gelen kutusunun varsayılanını değiştir"
+
+msgid "Enter a whole number, or leave the field empty."
+msgstr "Bir tam sayı girin veya alanı boş bırakın."

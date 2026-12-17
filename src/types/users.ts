@@ -5,6 +5,10 @@ export interface UserProfile {
 	is_available: boolean;
 	large_avatar: string;
 	avatar: string;
+	// This user's own maximum of open chats, from which auto-assignment skips
+	// them. Null: the default of the inbox applies. The maximum that applies is
+	// `effective_max_open_chats` of the user.
+	max_open_chats: number | null;
 }
 
 export interface UserPermissions {
@@ -23,6 +27,11 @@ export interface User {
 	profile: UserProfile;
 	groups: Group[];
 	permissions: UserPermissions;
+	// Unresolved chats assigned to the user, and the maximum that applies (null:
+	// none, or the user availability features are off). Only when asked for,
+	// see fetchUsers().
+	open_chats?: number;
+	effective_max_open_chats?: number | null;
 }
 
 export type UserList = {
@@ -43,6 +52,14 @@ export interface UserAvailabilityEvent {
 }
 
 export type UserRole = 'user' | 'admin' | 'app';
+
+export interface UpdateUserRequest {
+	profile: {
+		// The API requires it with any change of the profile
+		role: UserRole;
+		max_open_chats?: number | null;
+	};
+}
 
 export interface CreateUserRequest {
 	username: string;

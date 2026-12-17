@@ -2351,3 +2351,27 @@ msgstr ""
 
 msgid "Unread mentions: %s"
 msgstr ""
+
+msgid "Waiting"
+msgstr ""
+
+msgid "Open chats"
+msgstr ""
+
+msgid "Change maximum of open chats"
+msgstr ""
+
+msgid "Maximum of open chats"
+msgstr ""
+
+msgid "Inbox default"
+msgstr ""
+
+msgid "Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats."
+msgstr ""
+
+msgid "Change the default of the inbox"
+msgstr ""
+
+msgid "Enter a whole number, or leave the field empty."
+msgstr ""

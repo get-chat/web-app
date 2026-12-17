@@ -191,6 +191,7 @@ import { NOTE_TEXT_MAX_LENGTH } from '@src/components/ChatNoteView/ChatNoteView'
 import { fetchChatAssignmentEvents } from '@src/api/chatAssignmentApi';
 import { createMedia } from '@src/api/mediaApi';
 import { setCurrentChatTags } from '@src/store/reducers/currentChatTagsReducer';
+import { setChatBlocked } from '@src/store/reducers/chatsReducer';
 
 // Small offset kept below the bottom edge when scrolling to the bottom
 const SCROLL_OFFSET = 15;
@@ -1499,10 +1500,13 @@ const ChatView: React.FC<Props> = (props) => {
 
 	// For the contact the action was taken on: the agent may have opened
 	// another chat before WhatsApp answered
-	const setContactBlocked = (contactWaId: string, blocked: boolean) =>
+	const setContactBlocked = (contactWaId: string, blocked: boolean) => {
 		setPerson((prevState) =>
 			prevState?.wa_id === contactWaId ? { ...prevState, blocked } : prevState
 		);
+		// The chat list's copy: a blocked contact's chat does not wait
+		dispatch(setChatBlocked({ waId: contactWaId, blocked }));
+	};
 
 	// What was open to send from closes when the inbox becomes read-only, or
 	// the contact is blocked

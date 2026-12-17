@@ -2355,3 +2355,27 @@ msgstr "حفظ الملاحظة"
 
 msgid "Unread mentions: %s"
 msgstr "إشارات غير مقروءة: %s"
+
+msgid "Waiting"
+msgstr "في الانتظار"
+
+msgid "Open chats"
+msgstr "المحادثات المفتوحة"
+
+msgid "Change maximum of open chats"
+msgstr "تغيير الحد الأقصى للمحادثات المفتوحة"
+
+msgid "Maximum of open chats"
+msgstr "الحد الأقصى للمحادثات المفتوحة"
+
+msgid "Inbox default"
+msgstr "القيمة الافتراضية"
+
+msgid "Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats."
+msgstr "يتخطى الإسناد التلقائي هذا المستخدم عندما يصل عدد محادثاته المفتوحة إلى هذا الحد. اتركه فارغًا لاستخدام القيمة الافتراضية لصندوق الوارد، أو أدخل 0 لعدم إسناد أي محادثات تلقائيًا."
+
+msgid "Change the default of the inbox"
+msgstr "تغيير القيمة الافتراضية لصندوق الوارد"
+
+msgid "Enter a whole number, or leave the field empty."
+msgstr "أدخل عددًا صحيحًا أو اترك الحقل فارغًا."

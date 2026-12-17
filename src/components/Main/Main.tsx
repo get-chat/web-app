@@ -70,6 +70,7 @@ import {
 	setChatResolved,
 	setChatSavedNames,
 	setChatTagging,
+	setChatThreadController,
 } from '@src/store/reducers/chatsReducer';
 import { setGroups } from '@src/store/reducers/groupsReducer';
 import useResolveContacts from '@src/hooks/useResolveContacts';
@@ -904,6 +905,15 @@ const Main: React.FC = () => {
 					preparedMessages[prepared.id] = prepared;
 
 					PubSub.publish(EVENT_TOPIC_CHAT_HANDOVER, preparedMessages);
+
+					setTimeout(function () {
+						dispatch(
+							setChatThreadController({
+								waId: prepared.customer_wa_id,
+								threadController: chatHandover.controller,
+							})
+						);
+					}, 100);
 				}
 
 				// Internal notes, mentions and "someone is replying" (GC-80)

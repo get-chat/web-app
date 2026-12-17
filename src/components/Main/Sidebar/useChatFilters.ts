@@ -61,7 +61,7 @@ const useChatFilters = () => {
 		searchParams.get(FilterQueryParams.SEARCH) ?? ''
 	);
 
-	const [filterAssignedToMe, setFilterAssignedToMe] = useState<boolean>(
+	const [filterAssignedToMe, setFilterAssignedToMeState] = useState<boolean>(
 		initialUserPreference?.filters?.filterAssignedToMe || false
 	);
 	const [filterAssignedGroupId, setFilterAssignedGroupId] = useState<
@@ -84,6 +84,21 @@ const useChatFilters = () => {
 	const [filterIsGroup, setFilterIsGroup] = useState<boolean>(
 		initialUserPreference?.filters?.filterIsGroup || false
 	);
+	// Chats without a user only
+	const [filterWaiting, setFilterWaitingState] = useState<boolean>(
+		initialUserPreference?.filters?.filterWaiting || false
+	);
+
+	// No chat is both assigned to me and waiting: one replaces the other
+	const setFilterAssignedToMe = (value: boolean) => {
+		setFilterAssignedToMeState(value);
+		if (value) setFilterWaitingState(false);
+	};
+
+	const setFilterWaiting = (value: boolean) => {
+		setFilterWaitingState(value);
+		if (value) setFilterAssignedToMeState(false);
+	};
 
 	const isMounted = useRef(false);
 
@@ -149,6 +164,8 @@ const useChatFilters = () => {
 			setFilterUnread(searchParams.get(FilterQueryParams.UNREAD) === '1');
 
 			setFilterIsGroup(searchParams.get(FilterQueryParams.IS_GROUP) === '1');
+
+			setFilterWaiting(searchParams.get(FilterQueryParams.WAITING) === '1');
 		}
 	}, [hasAnyFilterQueryParam]);
 
@@ -164,6 +181,7 @@ const useChatFilters = () => {
 					filterEndDate: filterEndDate?.getTime(),
 					filterUnread: filterUnread,
 					filterIsGroup: filterIsGroup,
+					filterWaiting: filterWaiting,
 				},
 				dynamicFilters: dynamicFilters,
 			});
@@ -179,6 +197,7 @@ const useChatFilters = () => {
 		filterEndDate,
 		filterUnread,
 		filterIsGroup,
+		filterWaiting,
 	]);
 
 	const location = useLocation();
@@ -196,6 +215,7 @@ const useChatFilters = () => {
 				[FilterQueryParams.MESSAGES_BEFORE_TIME]: formatDate(filterEndDate),
 				[FilterQueryParams.UNREAD]: filterUnread ? 1 : null,
 				[FilterQueryParams.IS_GROUP]: filterIsGroup ? 1 : null,
+				[FilterQueryParams.WAITING]: filterWaiting ? 1 : null,
 			};
 
 			// Combine with dynamic filters to update URL
@@ -232,6 +252,7 @@ const useChatFilters = () => {
 		filterEndDate,
 		filterUnread,
 		filterIsGroup,
+		filterWaiting,
 	]);
 
 	const removeDynamicFilter = (key: string) => {
@@ -261,6 +282,8 @@ const useChatFilters = () => {
 		setFilterUnread,
 		filterIsGroup,
 		setFilterIsGroup,
+		filterWaiting,
+		setFilterWaiting,
 	};
 };
 

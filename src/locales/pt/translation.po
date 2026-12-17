@@ -2074,3 +2074,27 @@ msgstr "Salvar nota"
 
 msgid "Unread mentions: %s"
 msgstr "Menções não lidas: %s"
+
+msgid "Waiting"
+msgstr "Aguardando"
+
+msgid "Open chats"
+msgstr "Bate-papos abertos"
+
+msgid "Change maximum of open chats"
+msgstr "Alterar o máximo de bate-papos abertos"
+
+msgid "Maximum of open chats"
+msgstr "Máximo de bate-papos abertos"
+
+msgid "Inbox default"
+msgstr "Valor padrão"
+
+msgid "Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats."
+msgstr "A atribuição automática ignora este usuário quando ele atinge este número de bate-papos abertos. Deixe em branco para usar o padrão da caixa de entrada ou digite 0 para não atribuir bate-papos automaticamente."
+
+msgid "Change the default of the inbox"
+msgstr "Alterar o padrão da caixa de entrada"
+
+msgid "Enter a whole number, or leave the field empty."
+msgstr "Digite um número inteiro ou deixe o campo em branco."

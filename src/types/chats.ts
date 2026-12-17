@@ -36,6 +36,8 @@ export interface FetchChatsParams {
 	messages_before_time?: number;
 	unread?: boolean;
 	is_group?: boolean;
+	// Chats that wait for a user, see isChatWaiting()
+	waiting?: boolean;
 	blocked?: boolean;
 	reported?: boolean;
 	message_has_referral?: boolean;

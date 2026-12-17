@@ -685,5 +685,13 @@
 	"Back to replying": "Volver a responder",
 	"Write an internal note": "Escribe una nota interna",
 	"Save note": "Guardar nota",
-	"Unread mentions: %s": "Menciones sin leer: %s"
+	"Unread mentions: %s": "Menciones sin leer: %s",
+	"Waiting": "En espera",
+	"Open chats": "Chats abiertos",
+	"Change maximum of open chats": "Cambiar el máximo de chats abiertos",
+	"Maximum of open chats": "Máximo de chats abiertos",
+	"Inbox default": "Valor predeterminado",
+	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "La asignación automática omite a este usuario cuando alcanza este número de chats abiertos. Déjelo vacío para usar el valor predeterminado de la bandeja de entrada o introduzca 0 para no asignarle chats automáticamente.",
+	"Change the default of the inbox": "Cambiar el valor predeterminado de la bandeja de entrada",
+	"Enter a whole number, or leave the field empty.": "Introduzca un número entero o deje el campo vacío."
 }

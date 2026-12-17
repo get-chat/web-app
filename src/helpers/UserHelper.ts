@@ -42,15 +42,3 @@ export const prepareUserLabel = (user: User) => {
 
 	return label;
 };
-
-export const isUserInGroup = (user: User | undefined, groupId: number) => {
-	let inGroup = false;
-
-	user?.groups?.forEach((groupItem) => {
-		if (groupItem?.id === groupId) {
-			inGroup = true;
-		}
-	});
-
-	return inGroup;
-};

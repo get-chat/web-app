@@ -6,6 +6,7 @@ import {
 	isChatAssignedToUser,
 	isChatAssignedToUserAnyGroup,
 	isChatIncludingTagId,
+	isChatWaiting,
 } from '@src/helpers/ChatHelper';
 import { Message } from '@src/types/messages';
 import NewMessageList from '@src/interfaces/NewMessageList';
@@ -36,12 +37,17 @@ export const filterChat = (
 	filterAssignedToMe?: boolean,
 	filterAssignedGroupId?: number,
 	filterUnread?: boolean,
-	filterIsGroup?: boolean
+	filterIsGroup?: boolean,
+	filterWaiting?: boolean
 ) => {
 	if (!currentUser) return true;
 
 	// Combined with the filters below
 	if (filterIsGroup && !chat.is_group) {
+		return false;
+	}
+
+	if (filterWaiting && !isChatWaiting(chat)) {
 		return false;
 	}
 
@@ -67,7 +73,8 @@ export const filterChat = (
 export const handleChatAssignmentEvent = (
 	currentUser: User | undefined,
 	chats: ChatList,
-	data: { [key: string]: Message }
+	data: { [key: string]: Message },
+	isWaitingFilterActive = false
 ) => {
 	if (!currentUser) {
 		console.warn('Current user is empty!', currentUser);
@@ -91,6 +98,15 @@ export const handleChatAssignmentEvent = (
 
 		// If user is already able to read all chats
 		if (canReadChatsAll) {
+			// Their list only lacks a chat that has just started to wait. Others may
+			// not be able to read it: the event goes to everyone.
+			if (
+				isWaitingFilterActive &&
+				assignmentEvent?.assigned_to_user_was_cleared &&
+				!chats.hasOwnProperty(CHAT_KEY_PREFIX + assignmentData.customer_wa_id)
+			) {
+				newMissingChats.push(assignmentData.customer_wa_id);
+			}
 			return;
 		}
 

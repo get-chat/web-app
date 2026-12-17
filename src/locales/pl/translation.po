@@ -2119,3 +2119,27 @@ msgstr "Zapisz notatkę"
 
 msgid "Unread mentions: %s"
 msgstr "Nieprzeczytane wzmianki: %s"
+
+msgid "Waiting"
+msgstr "Oczekujące"
+
+msgid "Open chats"
+msgstr "Otwarte czaty"
+
+msgid "Change maximum of open chats"
+msgstr "Zmień maksymalną liczbę otwartych czatów"
+
+msgid "Maximum of open chats"
+msgstr "Maksymalna liczba otwartych czatów"
+
+msgid "Inbox default"
+msgstr "Wartość domyślna"
+
+msgid "Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats."
+msgstr "Automatyczne przypisywanie pomija tego użytkownika, gdy ma tyle otwartych czatów. Pozostaw puste, aby użyć wartości domyślnej skrzynki odbiorczej, lub wpisz 0, aby nie przypisywać czatów automatycznie."
+
+msgid "Change the default of the inbox"
+msgstr "Zmień wartość domyślną skrzynki odbiorczej"
+
+msgid "Enter a whole number, or leave the field empty."
+msgstr "Wpisz liczbę całkowitą lub pozostaw pole puste."

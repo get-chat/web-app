@@ -685,5 +685,13 @@
 	"Back to replying": "Yanıtlamaya dön",
 	"Write an internal note": "Dahili bir not yazın",
 	"Save note": "Notu kaydet",
-	"Unread mentions: %s": "Okunmamış bahsetmeler: %s"
+	"Unread mentions: %s": "Okunmamış bahsetmeler: %s",
+	"Waiting": "Bekleyen",
+	"Open chats": "Açık sohbetler",
+	"Change maximum of open chats": "Azami açık sohbet sayısını değiştir",
+	"Maximum of open chats": "Azami açık sohbet sayısı",
+	"Inbox default": "Varsayılan değer",
+	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "Bu kullanıcının açık sohbetleri bu sayıya ulaştığında otomatik atama onu atlar. Gelen kutusunun varsayılanını kullanmak için boş bırakın, otomatik sohbet atanmaması için 0 girin.",
+	"Change the default of the inbox": "Gelen kutusunun varsayılanını değiştir",
+	"Enter a whole number, or leave the field empty.": "Bir tam sayı girin veya alanı boş bırakın."
 }
