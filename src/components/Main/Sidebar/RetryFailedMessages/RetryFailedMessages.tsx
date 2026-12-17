@@ -2,7 +2,6 @@ import React from 'react';
 import {
 	extractFailedWaIds,
 	getFirstFailedPendingMessage,
-	setAllFailedPendingMessagesWillRetry,
 } from '@src/helpers/PendingMessagesHelper';
 import { Alert } from '@src/components/ui/alert';
 import { cn } from '@src/lib/utils';
@@ -11,7 +10,7 @@ import Moment from 'react-moment';
 import { CHAT_KEY_PREFIX } from '@src/Constants';
 import { Trans, useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '@src/store/hooks';
-import { setPendingMessages } from '@src/store/reducers/pendingMessagesReducer';
+import { retryFailedPendingMessages } from '@src/store/reducers/pendingMessagesReducer';
 import { ChatList } from '@src/types/chats';
 import { getChatContactName } from '@src/helpers/ChatHelper';
 import { getChatPath } from '@src/helpers/RouteHelper';
@@ -43,9 +42,7 @@ const RetryFailedMessages: React.FC<Props> = ({
 
 	const resendMessage = () => {
 		// Set all failed pending message as willRetry so queue will retry automatically
-		dispatch(
-			setPendingMessages(setAllFailedPendingMessagesWillRetry(pendingMessages))
-		);
+		dispatch(retryFailedPendingMessages());
 
 		// Switch to chat of first failed message
 		const firstFailedMessage = getFirstFailedPendingMessage(pendingMessages);

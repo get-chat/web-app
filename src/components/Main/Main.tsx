@@ -149,7 +149,6 @@ const Main: React.FC = () => {
 
 	const {
 		loadingProgress,
-		hasFailedMessages,
 		isBlurred,
 		isUploadingMedia,
 		isTemplatesFailed,
@@ -231,6 +230,9 @@ const Main: React.FC = () => {
 
 	const query = useQuery();
 
+	const hasUnsentMessages = useAppSelector(
+		(state) => state.pendingMessages.value.length > 0
+	);
 	const confirmationMessage = t(
 		'There are unsent messages in the chat. If you continue, they will be deleted. Are you sure you want to continue?'
 	);
@@ -990,10 +992,10 @@ const Main: React.FC = () => {
 		return () => {
 			window.removeEventListener('beforeunload', alertUser);
 		};
-	}, [hasFailedMessages]);
+	}, [hasUnsentMessages]);
 
 	const alertUser = (e: BeforeUnloadEvent) => {
-		if (hasFailedMessages) {
+		if (hasUnsentMessages) {
 			if (!window.confirm(confirmationMessage)) {
 				e.preventDefault();
 				e.returnValue = '';

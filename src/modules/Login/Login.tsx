@@ -58,6 +58,7 @@ import { User } from '@src/types/users';
 import CustomAvatar from '@src/components/CustomAvatar';
 import { generateInitialsHelper } from '@src/helpers/Helpers';
 import { useAppDispatch, useAppSelector } from '@src/store/hooks';
+import { clearPendingMessages } from '@src/store/reducers/pendingMessagesReducer';
 import { setState } from '@src/store/reducers/UIReducer';
 import SetPasswordForm from './SetPasswordForm';
 import useLoadBranding from '@src/hooks/useLoadBranding';
@@ -352,6 +353,8 @@ const Login: React.FC = () => {
 		account = username
 	) => {
 		clearHubLink();
+		// Unsent ones of the last login, which may have been another inbox's
+		dispatch(clearPendingMessages());
 
 		if (tenant) {
 			storeTenantToken(account, tenant.id, token);
