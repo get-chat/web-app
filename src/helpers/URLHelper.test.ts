@@ -20,10 +20,23 @@ describe('get360dialogLoginPageURL', () => {
 				'https://api.example.com/api/v1/',
 				'https://app.example.com/',
 				true,
-				'NXR dn'
+				{ partnerId: 'NXR dn' }
 			)
 		).toBe(
 			`https://api.example.com/api/v1/auth/login/?sso=360dialog&next=${next}&sso_switch=1&partner_id=NXR%20dn`
+		);
+	});
+
+	it('names the inbox to open', () => {
+		expect(
+			get360dialogLoginPageURL(
+				'https://api.example.com/api/v1/',
+				'https://app.example.com/',
+				false,
+				{ channelId: 'sAnDbCH' }
+			)
+		).toBe(
+			`https://api.example.com/api/v1/auth/login/?sso=360dialog&next=${next}&channel_id=sAnDbCH`
 		);
 	});
 });

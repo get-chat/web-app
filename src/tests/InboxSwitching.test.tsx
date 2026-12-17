@@ -14,10 +14,12 @@ import {
 } from '@src/store/reducers/inboxesReducer';
 import { Tenant } from '@src/types/tenants';
 import { filterInboxes } from '@src/components/InboxSwitcher/InboxList';
+import { enterInbox } from '@src/helpers/InboxHelper';
 
 jest.mock('@src/api/authApi');
 jest.mock('@src/helpers/StorageHelper');
 jest.mock('@src/helpers/InboxHelper', () => ({
+	enterInbox: jest.fn(),
 	setAvailableOnEntry: jest.fn(),
 }));
 
@@ -89,7 +91,7 @@ describe('Login of an account in several inboxes', () => {
 			})
 		);
 		await waitFor(() =>
-			expect(storage.storeToken).toHaveBeenCalledWith('token-of-bbbb2222')
+			expect(enterInbox).toHaveBeenCalledWith('token-of-bbbb2222')
 		);
 		expect(storage.storeCurrentTenantId).toHaveBeenCalledWith(SALES.id);
 		expect(storage.storeTenantToken).toHaveBeenCalledWith(
@@ -106,7 +108,7 @@ describe('Login of an account in several inboxes', () => {
 		await logIn();
 
 		await waitFor(() =>
-			expect(storage.storeToken).toHaveBeenCalledWith('token-of-bbbb2222')
+			expect(enterInbox).toHaveBeenCalledWith('token-of-bbbb2222')
 		);
 		expect(authApi.login).toHaveBeenLastCalledWith({
 			username: 'agent',

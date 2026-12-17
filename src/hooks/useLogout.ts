@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { logout } from '@src/api/authApi';
 import { updateUserAvailability } from '@src/api/usersApi';
 import { clearUserSession } from '@src/helpers/ApiHelper';
-import { clearHubPartnerId } from '@src/helpers/StorageHelper';
+import { clearHubLink } from '@src/helpers/StorageHelper';
 import { useAppDispatch, useAppSelector } from '@src/store/hooks';
 import { setCurrentUser } from '@src/store/reducers/currentUserReducer';
 import { setTemplates } from '@src/store/reducers/templatesReducer';
@@ -44,7 +44,7 @@ const useLogout = () => {
 		}
 
 		clearUserSession(undefined, undefined, navigate);
-		clearHubPartnerId();
+		clearHubLink();
 
 		// TODO: Consider calling it in clearUserSession method
 		dispatch(setCurrentUser(undefined));
