@@ -10,7 +10,7 @@ export interface Tenant {
 // no message can be sent; 360dialog removes the inbox on remove_at unless
 // the channel is upgraded.
 export interface CurrentTenant extends Tenant {
-	// Its 360dialog channel, which Hub links name. Absent from older backends.
+	// Its 360dialog channel, which Hub links name. Absent from older backends and, so far, inbox-go.
 	channel_id?: string | null;
 	access_mode: 'full' | 'read_only';
 	read_only_reason:

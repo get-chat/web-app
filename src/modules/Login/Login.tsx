@@ -261,23 +261,23 @@ const Login: React.FC = () => {
 		}
 	};
 
-	// Whether the stored token is for the channel's inbox. Also when that can't
-	// be told: older backends do not name the channel, and the request may fail.
+	// Whether the stored token is for the channel's inbox. When that can't be
+	// told (the request fails, or the backend does not name the channel), it
+	// counts as no: logging in again ends in the right inbox, staying may not.
 	const isLoggedInTo = async (channelId: string) => {
 		try {
 			const tenant = await fetchCurrentTenant();
 			// Message drafts are kept per inbox: before leaving this one, its
 			// drafts have to be known as its own
 			storeCurrentTenantId(tenant.id);
-			return tenant.channel_id === undefined || tenant.channel_id === channelId;
+			return tenant.channel_id === channelId;
 		} catch (error: any | AxiosError) {
 			console.error(error);
 			if ([401, 403].includes(error.response?.status)) {
 				// Not valid anymore
 				clearToken();
-				return false;
 			}
-			return true;
+			return false;
 		}
 	};
 

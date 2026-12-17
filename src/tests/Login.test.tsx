@@ -301,12 +301,9 @@ describe('Login Component - Login with 360dialog', () => {
 			expect(storage.clearToken).toHaveBeenCalled();
 		});
 
-		it.each([
-			['logged in to it already', { id: 'a', channel_id: 'sAnDbCH' }],
-			['the backend does not name the channel', { id: 'a' }],
-		])('stays logged in when %s', async (_, tenant) => {
+		it('stays logged in when logged in to it already', async () => {
 			storage.getToken.mockReturnValue('token');
-			fetchCurrentTenant.mockResolvedValue(tenant);
+			fetchCurrentTenant.mockResolvedValue({ id: 'a', channel_id: 'sAnDbCH' });
 
 			renderWithConfig(CONFIG, [LINK]);
 
@@ -314,14 +311,20 @@ describe('Login Component - Login with 360dialog', () => {
 			expect(spy).not.toHaveBeenCalled();
 		});
 
-		it('stays logged in when the inbox can not be told', async () => {
+		it('logs in to it when the inbox logged in to can not be told', async () => {
 			storage.getToken.mockReturnValue('token');
-			fetchCurrentTenant.mockRejectedValue(new Error('Network Error'));
+			fetchCurrentTenant
+				// A backend that does not name the channel
+				.mockResolvedValueOnce({ id: 'a' })
+				.mockRejectedValueOnce(new Error('Network Error'));
 
 			renderWithConfig(CONFIG, [LINK]);
+			await expectLoginToTheInbox();
 
-			await waitFor(() => expect(fetchBase).toHaveBeenCalled());
-			expect(spy).not.toHaveBeenCalled();
+			spy.mockClear();
+			renderWithConfig(CONFIG, [LINK]);
+			await expectLoginToTheInbox();
+			expect(storage.clearToken).not.toHaveBeenCalled();
 		});
 
 		it('offers the inbox logged in to after a refusal, but does not open it', async () => {
