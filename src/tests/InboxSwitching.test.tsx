@@ -1,26 +1,16 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import axios from 'axios';
 import { TestProviders } from '@src/__mocks__/test-utils';
 import Login from '@src/modules/Login';
-import api, { startNewInboxGeneration } from '@src/api/axiosInstance';
-import { store } from '@src/store';
-import { setChats } from '@src/store/reducers/chatsReducer';
-import { setReadOnly, setState } from '@src/store/reducers/UIReducer';
-import {
-	resetInboxState,
-	setTenants,
-} from '@src/store/reducers/inboxesReducer';
 import { Tenant } from '@src/types/tenants';
 import { filterInboxes } from '@src/components/InboxSwitcher/InboxList';
-import { enterInbox } from '@src/helpers/InboxHelper';
+import { openInbox } from '@src/helpers/InboxHelper';
 
 jest.mock('@src/api/authApi');
 jest.mock('@src/helpers/StorageHelper');
 jest.mock('@src/helpers/InboxHelper', () => ({
-	enterInbox: jest.fn(),
-	setAvailableOnEntry: jest.fn(),
+	openInbox: jest.fn(),
 }));
 
 const SUPPORT: Tenant = {
@@ -91,9 +81,12 @@ describe('Login of an account in several inboxes', () => {
 			})
 		);
 		await waitFor(() =>
-			expect(enterInbox).toHaveBeenCalledWith('token-of-bbbb2222')
+			expect(openInbox).toHaveBeenCalledWith(
+				'token-of-bbbb2222',
+				SALES.id,
+				'/main'
+			)
 		);
-		expect(storage.storeCurrentTenantId).toHaveBeenCalledWith(SALES.id);
 		expect(storage.storeTenantToken).toHaveBeenCalledWith(
 			'agent',
 			SALES.id,
@@ -108,7 +101,11 @@ describe('Login of an account in several inboxes', () => {
 		await logIn();
 
 		await waitFor(() =>
-			expect(enterInbox).toHaveBeenCalledWith('token-of-bbbb2222')
+			expect(openInbox).toHaveBeenCalledWith(
+				'token-of-bbbb2222',
+				SALES.id,
+				'/main'
+			)
 		);
 		expect(authApi.login).toHaveBeenLastCalledWith({
 			username: 'agent',
@@ -132,53 +129,6 @@ describe('Login of an account in several inboxes', () => {
 			await screen.findByText('Incorrect username or password.')
 		).toBeInTheDocument();
 		expect(screen.queryByText('Choose an inbox')).not.toBeInTheDocument();
-	});
-});
-
-describe('Switching inboxes', () => {
-	it('resets the per-inbox state and keeps the inbox list', () => {
-		store.dispatch(
-			setTenants({ tenants: [SUPPORT, SALES], currentTenantId: SUPPORT.id })
-		);
-		store.dispatch(setChats({ chat_1: {} as any }));
-		store.dispatch(setReadOnly(true));
-		store.dispatch(setState({ isContactDetailsVisible: true }));
-		const generation = store.getState().inboxes.generation;
-
-		store.dispatch(resetInboxState());
-
-		const state = store.getState();
-		expect(state.chats.value).toEqual({});
-		expect(state.UI.isContactDetailsVisible).toBe(false);
-		expect(state.UI.isReadOnly).toBe(true);
-		expect(state.inboxes.tenants).toEqual([SUPPORT, SALES]);
-		expect(state.inboxes.generation).toBe(generation + 1);
-	});
-
-	it('drops a response that arrives after the switch', async () => {
-		const adapter = api.defaults.adapter;
-		api.defaults.adapter = async (config) => {
-			// The app switches inboxes while the request is on its way
-			startNewInboxGeneration();
-			return { data: {}, status: 200, statusText: 'OK', headers: {}, config };
-		};
-
-		try {
-			const error = await api.get('/chats/').catch((error) => error);
-			expect(axios.isCancel(error)).toBe(true);
-
-			// Requests sent after the switch go through
-			api.defaults.adapter = async (config) => ({
-				data: { ok: true },
-				status: 200,
-				statusText: 'OK',
-				headers: {},
-				config,
-			});
-			expect((await api.get('/chats/')).data).toEqual({ ok: true });
-		} finally {
-			api.defaults.adapter = adapter;
-		}
 	});
 });
 
@@ -213,7 +163,7 @@ describe('Message drafts', () => {
 		storage.storeMessageDraft('1', 'sales draft');
 
 		storage.clearMessageDrafts();
-		storage.clearCurrentTenant();
+		storage.clearToken();
 
 		expect(
 			Object.keys(window.localStorage).filter((key) =>

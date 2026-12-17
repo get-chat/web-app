@@ -1,15 +1,16 @@
 import { convertRefreshToken } from '@src/api/authApi';
-import { clearUserSession } from '@src/helpers/ApiHelper';
-import { enterInbox, setAvailableOnEntry } from '@src/helpers/InboxHelper';
-import { getToken } from '@src/helpers/StorageHelper';
+import { enterInboxOnLoad } from '@src/helpers/InboxHelper';
+import {
+	clearMessageDrafts,
+	forgetTabInbox,
+	getToken,
+} from '@src/helpers/StorageHelper';
 import useRefreshToken from '@src/hooks/init/useRefreshToken';
 
 jest.mock('@src/api/authApi', () => ({ convertRefreshToken: jest.fn() }));
 jest.mock('@src/helpers/StorageHelper');
-jest.mock('@src/helpers/ApiHelper', () => ({ clearUserSession: jest.fn() }));
 jest.mock('@src/helpers/InboxHelper', () => ({
-	enterInbox: jest.fn(),
-	setAvailableOnEntry: jest.fn(),
+	enterInboxOnLoad: jest.fn(),
 }));
 
 const LINK = JSON.stringify({ partnerId: 'NXRdnAPA' });
@@ -50,23 +51,21 @@ describe('useRefreshToken', () => {
 
 		await useRefreshToken().handle();
 
-		expect(clearUserSession).toHaveBeenCalled();
-		expect(enterInbox).toHaveBeenCalledWith('t');
-		expect(setAvailableOnEntry).not.toHaveBeenCalled();
+		expect(forgetTabInbox).toHaveBeenCalled();
+		expect(clearMessageDrafts).toHaveBeenCalled();
+		expect(enterInboxOnLoad).toHaveBeenCalledWith('t', false);
 	});
 
 	it("switches to a link's inbox, keeping the message drafts", async () => {
 		sessionStorage.setItem('hub_link', INBOX_LINK);
 		(getToken as jest.Mock).mockReturnValueOnce('old');
-		(setAvailableOnEntry as jest.Mock).mockRejectedValue(new Error('down'));
 		(convertRefreshToken as jest.Mock).mockResolvedValue({ token: 't' });
 
 		await useRefreshToken().handle();
 
-		expect(clearUserSession).not.toHaveBeenCalled();
-		expect(enterInbox).toHaveBeenCalledWith('t');
-		expect(setAvailableOnEntry).toHaveBeenCalled();
-		// Availability is not worth failing the login
+		expect(forgetTabInbox).not.toHaveBeenCalled();
+		expect(clearMessageDrafts).not.toHaveBeenCalled();
+		expect(enterInboxOnLoad).toHaveBeenCalledWith('t', true);
 		expect(window.location.pathname).toBe('/');
 		expect(sessionStorage.getItem('hub_link')).toBeNull();
 	});
@@ -78,7 +77,8 @@ describe('useRefreshToken', () => {
 
 		await useRefreshToken().handle();
 
-		expect(clearUserSession).not.toHaveBeenCalled();
-		expect(enterInbox).not.toHaveBeenCalled();
+		expect(forgetTabInbox).not.toHaveBeenCalled();
+		expect(clearMessageDrafts).not.toHaveBeenCalled();
+		expect(enterInboxOnLoad).not.toHaveBeenCalled();
 	});
 });

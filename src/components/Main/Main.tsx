@@ -36,7 +36,7 @@ import {
 	WS_EVENT_TYPE_WABA,
 } from '@src/Constants';
 import PreviewMedia from './PreviewMedia';
-import { getToken } from '@src/helpers/StorageHelper';
+import { getToken, markPageWithInbox } from '@src/helpers/StorageHelper';
 import { loadTenants } from '@src/helpers/InboxHelper';
 import { setTenants } from '@src/store/reducers/inboxesReducer';
 import AcceptInviteDialog from '@src/components/InboxSwitcher/AcceptInviteDialog';
@@ -75,7 +75,7 @@ import { setGroups } from '@src/store/reducers/groupsReducer';
 import useResolveContacts from '@src/hooks/useResolveContacts';
 import useUnmountTransition from '@src/hooks/useUnmountTransition';
 import useLoadBranding from '@src/hooks/useLoadBranding';
-import useFollowLoginInOtherTab from '@src/hooks/useFollowLoginInOtherTab';
+import useLogoutInOtherTab from '@src/hooks/useLogoutInOtherTab';
 import { getLogoUrl } from '@src/helpers/BrandingHelper';
 import { cn } from '@src/lib/utils';
 import MessageStatuses from '@src/components/MessageStatuses';
@@ -145,7 +145,7 @@ function useQuery() {
 const Main: React.FC = () => {
 	const config = useContext(AppConfigContext);
 
-	useFollowLoginInOtherTab();
+	useLogoutInOtherTab();
 
 	const {
 		loadingProgress,
@@ -185,6 +185,7 @@ const Main: React.FC = () => {
 	const { t } = useTranslation();
 
 	const { waId } = useParams();
+
 	// The chat the user is looking at, for the websocket handler: a mention
 	// in it needs no notification. The contact has the canonical wa_id, which
 	// may differ from the one the chat was opened by
@@ -225,6 +226,9 @@ const Main: React.FC = () => {
 	const analyticsTransition = useUnmountTransition(isAnalyticsVisible);
 	const navigate = useNavigate();
 	const location = useLocation();
+
+	useEffect(() => markPageWithInbox(), [location.key]);
+
 	const query = useQuery();
 
 	const confirmationMessage = t(
@@ -1091,7 +1095,7 @@ const Main: React.FC = () => {
 
 	const retrieveTenants = async (username: string) => {
 		try {
-			dispatch(setTenants(await loadTenants(getToken(), username)));
+			dispatch(setTenants(await loadTenants(username)));
 		} catch (error) {
 			// Backends before MT 3.6 have no inbox list: no switcher then
 			console.error('Error in retrieveTenants', error);

@@ -56,8 +56,8 @@ describe('Login Component - Successful Login', () => {
 		// Verify token storage
 		await waitFor(() => {
 			expect(
-				require('@src/helpers/StorageHelper').storeToken
-			).toHaveBeenCalledWith('test-token-123');
+				require('@src/helpers/StorageHelper').storeInboxForNextPage
+			).toHaveBeenCalledWith('test-token-123', undefined);
 		});
 	});
 });
@@ -235,8 +235,8 @@ describe('Login Component - Login with 360dialog', () => {
 			users.fetchCurrentUser.mockReset().mockRejectedValue(new Error());
 			users.updateUserAvailability.mockReset().mockResolvedValue({});
 			login.mockReset().mockResolvedValue({ token: 'new' });
-			storage.storeToken.mockClear();
-			storage.clearToken.mockClear();
+			storage.storeInboxForNextPage.mockClear();
+			storage.clearRefusedToken.mockClear();
 		});
 
 		afterEach(() => {
@@ -286,7 +286,7 @@ describe('Login Component - Login with 360dialog', () => {
 
 				await expectLoginToTheInbox();
 				// The other inbox is left only once that has worked
-				expect(storage.clearToken).not.toHaveBeenCalled();
+				expect(storage.clearRefusedToken).not.toHaveBeenCalled();
 				expect(users.updateUserAvailability).not.toHaveBeenCalled();
 			}
 		);
@@ -298,7 +298,7 @@ describe('Login Component - Login with 360dialog', () => {
 			renderWithConfig(CONFIG, [LINK]);
 
 			await expectLoginToTheInbox();
-			expect(storage.clearToken).toHaveBeenCalled();
+			expect(storage.clearRefusedToken).toHaveBeenCalled();
 		});
 
 		it('stays logged in when logged in to it already', async () => {
@@ -324,7 +324,7 @@ describe('Login Component - Login with 360dialog', () => {
 			spy.mockClear();
 			renderWithConfig(CONFIG, [LINK]);
 			await expectLoginToTheInbox();
-			expect(storage.clearToken).not.toHaveBeenCalled();
+			expect(storage.clearRefusedToken).not.toHaveBeenCalled();
 		});
 
 		it('offers the inbox logged in to after a refusal, but does not open it', async () => {
@@ -365,16 +365,21 @@ describe('Login Component - Login with 360dialog', () => {
 			await logInWithPassword();
 
 			await waitFor(() =>
-				expect(storage.storeToken).toHaveBeenCalledWith('new')
+				expect(storage.storeInboxForNextPage).toHaveBeenCalledWith(
+					'new',
+					undefined
+				)
 			);
 			expect(login).toHaveBeenCalledWith({
 				username: 'agent',
 				password: 'secret',
 				tenant: 'sAnDbCH',
 			});
-			expect(users.updateUserAvailability).toHaveBeenCalledWith(7, {
-				is_available: false,
-			});
+			expect(users.updateUserAvailability).toHaveBeenCalledWith(
+				7,
+				{ is_available: false },
+				undefined
+			);
 		});
 
 		it('tells why a password does not open it, then opens the own inbox', async () => {

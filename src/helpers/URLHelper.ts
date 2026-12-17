@@ -118,3 +118,26 @@ export const prepareURLForDisplay = (url: string) => {
 		.replace('/api/v1/', '')
 		.replace('/api/v2/', '');
 };
+
+// What a link to the app carries for its first page only
+const ONE_TIME_PARAMS = [
+	'refresh_token',
+	'keep_refresh_token',
+	'invite',
+	'set_password',
+	'username',
+	'account_activated',
+];
+
+// The path without those; the view's options (chatonly, maximize...) stay
+export const withoutOneTimeParams = (path: string) => {
+	const { pathname, searchParams } = new URL(path, window.location.origin);
+	ONE_TIME_PARAMS.forEach((name) => searchParams.delete(name));
+	const search = searchParams.toString();
+	return search ? `${pathname}?${search}` : pathname;
+};
+
+// Leaves the app for another page (a separate function, so tests can stub it)
+export const navigateTo = (url: string) => {
+	window.location.href = url;
+};

@@ -1,13 +1,14 @@
 import {
 	clearContactProvidersData,
 	clearMessageDrafts,
-	clearCurrentTenant,
+	clearRefusedToken,
 	clearToken,
-	getStorage,
+	getInboxOfPage,
 	getToken,
+	isStorageLostOnLoad,
 	removeTenantToken,
-	STORAGE_TAG_TOKEN,
 } from './StorageHelper';
+import { navigateTo } from '@src/helpers/URLHelper';
 import axios, {
 	AxiosError,
 	AxiosRequestConfig,
@@ -32,7 +33,7 @@ export const getRequestConfig = (
 		withCredentials: false,
 		params,
 		headers: {
-			Authorization: 'Token ' + getStorage().getItem(STORAGE_TAG_TOKEN),
+			Authorization: 'Token ' + getToken(),
 			'Content-Type': 'application/json',
 			Accept: 'application/json',
 			'X-Request-ID': generateUniqueID(),
@@ -71,10 +72,16 @@ export const clearUserSession = (
 	if (errorCase === 'invalidToken' && token) {
 		removeTenantToken(token);
 	}
-	clearToken();
-	clearContactProvidersData();
-	clearMessageDrafts();
-	clearCurrentTenant();
+	if (token) {
+		clearContactProvidersData();
+		clearMessageDrafts();
+	}
+	if (token && !errorCase) {
+		clearToken();
+	} else {
+		// This inbox only, or none: the other tabs may be fine in theirs
+		clearRefusedToken();
+	}
 
 	let path;
 
@@ -84,11 +91,15 @@ export const clearUserSession = (
 		path = '/';
 	}
 
-	if (navigate) {
+	if (navigate && token && isStorageLostOnLoad()) {
+		// A login stays on its page then (openInbox), which must be a new one
+		navigateTo(path);
+	} else if (navigate) {
 		navigate(path, {
 			state: {
 				nextPath: nextLocation?.pathname,
 				search: nextLocation?.search,
+				inbox: getInboxOfPage(),
 			},
 		});
 	}

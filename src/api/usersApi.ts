@@ -27,11 +27,13 @@ export const fetchCurrentUser = async (
 
 export const updateUserAvailability = async (
 	user_id: number,
-	data: UpdateUserAvailabilityRequest
+	data: UpdateUserAvailabilityRequest,
+	config?: AxiosRequestConfig
 ) => {
 	const response = await api.patch<UpdateUserAvailabilityResponse>(
 		`/users/${user_id}/availability`,
-		data
+		data,
+		config
 	);
 	return response.data;
 };

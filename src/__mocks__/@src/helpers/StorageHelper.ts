@@ -5,6 +5,7 @@ export const getStorage = jest.fn(() => ({
 	removeItem: jest.fn(),
 }));
 export const storeToken = jest.fn();
+export const storeInboxForNextPage = jest.fn();
 export const getToken = jest.fn(() => null);
 export const clearToken = jest.fn();
 export const clearMessageDrafts = jest.fn();
@@ -16,7 +17,13 @@ export const storeCurrentTenantId = jest.fn();
 export const getTenantToken = jest.fn(() => undefined);
 export const storeTenantToken = jest.fn();
 export const removeTenantToken = jest.fn();
-export const clearCurrentTenant = jest.fn();
+export const forgetTabInbox = jest.fn();
+export const isPageOfOtherInbox = jest.fn(() => false);
+export const getInboxOfPage = jest.fn();
+export const markPageWithInbox = jest.fn();
+export const clearRefusedToken = jest.fn();
+export const STORAGE_TAG_LOGIN_ID = 'login_id';
+export const isStorageLostOnLoad = jest.fn(() => false);
 export const clearTenantTokens = jest.fn();
 export const getLastTenantId = jest.fn(() => undefined);
 export const storeLastTenantId = jest.fn();

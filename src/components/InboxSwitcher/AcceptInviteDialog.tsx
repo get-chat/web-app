@@ -13,7 +13,6 @@ import {
 	acceptInviteKeepingToken,
 	loadTenants,
 } from '@src/helpers/InboxHelper';
-import { getToken } from '@src/helpers/StorageHelper';
 import useInboxSwitch from '@src/hooks/useInboxSwitch';
 import useLogout from '@src/hooks/useLogout';
 import { useAppDispatch, useAppSelector } from '@src/store/hooks';
@@ -103,7 +102,7 @@ const AcceptInviteDialog: React.FC = () => {
 		// The new inbox joins the switcher. Accepted either way: a failure
 		// here only leaves the list as it was until the next load.
 		try {
-			dispatch(setTenants(await loadTenants(getToken(), username)));
+			dispatch(setTenants(await loadTenants(username)));
 		} catch (error) {
 			console.error(error);
 		} finally {

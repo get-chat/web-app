@@ -39,6 +39,9 @@ export const initStorageType = () => {
 		: new MemoryStorage();
 };
 
+// A browser that blocks storage: a new page would know nothing of this one
+export const isStorageLostOnLoad = () => getStorage() instanceof MemoryStorage;
+
 const getActiveStorage = () => {
 	// @ts-ignore
 	return window.activeStorage;
@@ -63,17 +66,158 @@ function isQuotaExceededError(err: unknown): boolean {
 	);
 }
 
-export const getToken = () => {
-	return getStorage()?.getItem(STORAGE_TAG_TOKEN);
+/*
+ * The inbox of this tab: its token and id. A tab must send as the inbox it
+ * shows, and the storage is shared by all tabs of the browser: there, another
+ * tab may have entered another inbox since. So
+ * - a page reads its inbox once, and never moves to another: entering one loads
+ *   a new page (openInbox);
+ * - a tab keeps its inbox over reloads, in its sessionStorage, for as long as
+ *   the browser stays logged in. STORAGE_TAG_LOGIN_ID is there while it is, and
+ *   tells one login from the next, which may be somebody else's;
+ * - the token and tenant in the shared storage are the ones entered last, which
+ *   a new tab opens.
+ */
+interface TabInbox {
+	token: string | null;
+	tenantId: string | null;
+	loginId: string | null;
+}
+
+export const STORAGE_TAG_LOGIN_ID = 'login_id';
+const SESSION_TAG_TAB_INBOX = 'tab_inbox';
+
+let tabInbox: TabInbox | undefined;
+
+const getSessionJSON = (tag: string) => {
+	try {
+		return JSON.parse(window.sessionStorage.getItem(tag) ?? 'null');
+	} catch (e) {
+		return null;
+	}
 };
 
-export const storeToken = (token: string) => {
-	getStorage().setItem(STORAGE_TAG_TOKEN, token);
+const storeSessionJSON = (tag: string, value: object) => {
+	try {
+		window.sessionStorage.setItem(tag, JSON.stringify(value));
+	} catch (e) {
+		// Not kept: a reload then opens the inbox entered last
+	}
 };
 
+const startLogin = () => {
+	const loginId = `${Date.now()}-${Math.random()}`;
+	getStorage()?.setItem(STORAGE_TAG_LOGIN_ID, loginId);
+	return loginId;
+};
+
+const getTabInbox = (): TabInbox => {
+	if (tabInbox) return tabInbox;
+	const storage = getStorage();
+	// Not set up yet
+	if (!storage) return { token: null, tenantId: null, loginId: null };
+
+	const token = storage.getItem(STORAGE_TAG_TOKEN) ?? null;
+	const loginId =
+		// Logged in before there was one
+		storage.getItem(STORAGE_TAG_LOGIN_ID) ?? (token ? startLogin() : null);
+	const kept: TabInbox | null = getSessionJSON(SESSION_TAG_TAB_INBOX);
+	tabInbox =
+		kept?.token && loginId && kept.loginId === loginId
+			? kept
+			: {
+					token,
+					tenantId: storage.getItem(STORAGE_TAG_CURRENT_TENANT) ?? null,
+					loginId,
+			  };
+	storeSessionJSON(SESSION_TAG_TAB_INBOX, tabInbox);
+	return tabInbox;
+};
+
+const updateTabInbox = (changes: Partial<TabInbox>) => {
+	tabInbox = { ...getTabInbox(), ...changes };
+	storeSessionJSON(SESSION_TAG_TAB_INBOX, tabInbox);
+};
+
+const isSharedInboxOwn = () => {
+	const sharedToken = getStorage()?.getItem(STORAGE_TAG_TOKEN);
+	return !sharedToken || sharedToken === getTabInbox().token;
+};
+
+// What the tabs share. Answers the login it belongs to.
+const shareInbox = (token: string, tenantId?: string): string | null => {
+	const storage = getStorage();
+	// Only logging out ends one (clearToken)
+	const loginId = storage?.getItem(STORAGE_TAG_LOGIN_ID) ?? startLogin();
+	storage?.setItem(STORAGE_TAG_TOKEN, token);
+	if (tenantId) {
+		storage?.setItem(STORAGE_TAG_CURRENT_TENANT, tenantId);
+	} else {
+		storage?.removeItem(STORAGE_TAG_CURRENT_TENANT);
+	}
+	return loginId;
+};
+
+export const getToken = () => getTabInbox().token;
+
+// Takes this page to the inbox of `token`: only while nothing of another inbox
+// is on it (enterInboxOnLoad)
+export const storeToken = (token: string) =>
+	updateTabInbox({ token, tenantId: null, loginId: shareInbox(token) });
+
+// The inbox the next page of this tab opens; this page keeps its own
+export const storeInboxForNextPage = (token: string, tenantId?: string) =>
+	storeSessionJSON(SESSION_TAG_TAB_INBOX, {
+		token,
+		tenantId: tenantId ?? null,
+		loginId: shareInbox(token, tenantId),
+	});
+
+// Logs the browser out, with all its tabs (see useLogoutInOtherTab)
 export const clearToken = () => {
-	getStorage().removeItem(STORAGE_TAG_TOKEN);
+	getStorage()?.removeItem(STORAGE_TAG_TOKEN);
+	getStorage()?.removeItem(STORAGE_TAG_CURRENT_TENANT);
+	getStorage()?.removeItem(STORAGE_TAG_LOGIN_ID);
+	forgetTabInbox();
 };
+
+// The backend refused this tab's token. The other tabs' may be fine.
+export const clearRefusedToken = () => {
+	if (isSharedInboxOwn()) {
+		getStorage()?.removeItem(STORAGE_TAG_TOKEN);
+		getStorage()?.removeItem(STORAGE_TAG_CURRENT_TENANT);
+	}
+	forgetTabInbox();
+};
+
+// This tab only; the browser stays logged in
+export const forgetTabInbox = () =>
+	updateTabInbox({ token: null, tenantId: null });
+
+// Enough of the token to tell inboxes apart: the inbox's id may not be known yet
+const getInboxKey = (token = getToken()) => token?.slice(-8) ?? '';
+
+/*
+ * The inbox a page of the browser's history was shown in. The address of a chat
+ * does not name its inbox: the Back button after a switch, or a reload after
+ * another login, would open the same customer's chat in the other inbox. It
+ * looks the same, but the reply goes out from the other number.
+ */
+export const markPageWithInbox = () => {
+	if (!getToken()) return;
+	window.history.replaceState(
+		{ ...window.history.state, inbox: getInboxKey() },
+		''
+	);
+};
+
+export const getInboxOfPage = (): string | undefined =>
+	window.history.state?.inbox;
+
+export const isPageOfOtherInbox = (
+	inbox = getInboxOfPage(),
+	token = getToken()
+) => !!inbox && inbox !== getInboxKey(token);
 
 const getJSONObject = (tag: string): { [key: string]: string } => {
 	try {
@@ -86,7 +230,7 @@ const getJSONObject = (tag: string): { [key: string]: string } => {
 };
 
 export const getCurrentTenantId = (): string | undefined =>
-	getStorage()?.getItem(STORAGE_TAG_CURRENT_TENANT) ?? undefined;
+	getTabInbox().tenantId ?? undefined;
 
 export const storeCurrentTenantId = (tenantId: string) => {
 	// Drafts are kept per inbox. The first inbox known on this device adopts
@@ -99,7 +243,10 @@ export const storeCurrentTenantId = (tenantId: string) => {
 		}
 		getStorage()?.removeItem(STORAGE_TAG_MESSAGE_DRAFTS);
 	}
-	getStorage()?.setItem(STORAGE_TAG_CURRENT_TENANT, tenantId);
+	updateTabInbox({ tenantId });
+	if (isSharedInboxOwn()) {
+		getStorage()?.setItem(STORAGE_TAG_CURRENT_TENANT, tenantId);
+	}
 };
 
 // Per username, then per inbox: two accounts on one browser can be members of
@@ -165,12 +312,6 @@ export const clearTenantTokens = () =>
 // Every inbox a token was saved for, of any account
 const getTenantIdsWithTokens = () =>
 	Object.values(getTenantTokens()).flatMap((byTenant) => Object.keys(byTenant));
-
-// Logout: which inbox the app is in. The inboxes' tokens and the inbox each
-// username used last stay.
-export const clearCurrentTenant = () => {
-	getStorage()?.removeItem(STORAGE_TAG_CURRENT_TENANT);
-};
 
 export const getLastTenantId = (username: string): string | undefined =>
 	getJSONObject(STORAGE_TAG_LAST_TENANTS)[username];
@@ -274,18 +415,21 @@ export const isDirectSendAcknowledged = () =>
 export const storeDirectSendAcknowledged = () =>
 	getStorage().setItem(STORAGE_TAG_DIRECT_SEND_ACKNOWLEDGED, 'true');
 
+// One copy, of the inbox that stored it last: another inbox's tab sees none and
+// fetches its own
 export const getContactProvidersData = () => {
 	clearContactProvidersDataIfExpired();
 
-	const data = getStorage().getItem(STORAGE_TAG_CONTACT_PROVIDERS_DATA);
-	return data ? JSON.parse(data) ?? {} : {};
+	const stored = getStorage().getItem(STORAGE_TAG_CONTACT_PROVIDERS_DATA);
+	const { inbox, data } = stored ? JSON.parse(stored) ?? {} : ({} as any);
+	return inbox === getInboxKey() ? data ?? {} : {};
 };
 
 export const storeContactProvidersData = (data: any) => {
 	try {
 		getStorage().setItem(
 			STORAGE_TAG_CONTACT_PROVIDERS_DATA,
-			JSON.stringify(data)
+			JSON.stringify({ inbox: getInboxKey(), data })
 		);
 	} catch (e) {
 		if (isQuotaExceededError(e)) {

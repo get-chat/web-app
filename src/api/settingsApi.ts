@@ -6,6 +6,7 @@ import {
 	UpdateProfileAboutRequest,
 	UserAvailabilitySettings,
 } from '@src/types/settings';
+import { AxiosRequestConfig } from 'axios';
 import api from '@src/api/axiosInstance';
 
 export const fetchBusinessProfileSettings = async (signal?: AbortSignal) => {
@@ -71,10 +72,13 @@ export const updateProfilePhoto = async (
 
 // Whether the user availability feature set is enabled for this inbox
 // (toggleable by clients at runtime, requires being logged in)
-export const fetchUserAvailabilitySettings = async (signal?: AbortSignal) => {
+export const fetchUserAvailabilitySettings = async (
+	signal?: AbortSignal,
+	config?: AxiosRequestConfig
+) => {
 	const response = await api.get<UserAvailabilitySettings>(
 		'/settings/useravailability/',
-		{ signal }
+		{ ...config, signal }
 	);
 	return response.data;
 };
