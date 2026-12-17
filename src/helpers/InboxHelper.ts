@@ -12,6 +12,7 @@ import {
 	getTenantToken,
 	getToken,
 	isStorageLostOnLoad,
+	markPageWithInbox,
 	removeTenantToken,
 	storeCurrentTenantId,
 	storeInboxForNextPage,
@@ -178,7 +179,11 @@ export const openInbox = async (
 	tenantId?: string,
 	path = '/main'
 ) => {
+	const isLoggedIn = !!getToken();
 	await moveAvailability(token);
+	// Logged out in another tab meanwhile: this would log in again
+	if (isLoggedIn && !getToken()) return;
+
 	window.AndroidWebInterface?.registerUserToken(token);
 	const nextPath = withoutOneTimeParams(path);
 
@@ -188,6 +193,7 @@ export const openInbox = async (
 		storeToken(token);
 		if (tenantId) storeCurrentTenantId(tenantId);
 		window.history.pushState(null, '', nextPath);
+		markPageWithInbox();
 		window.dispatchEvent(new PopStateEvent('popstate'));
 		return;
 	}

@@ -19,6 +19,7 @@ export const storeTenantToken = jest.fn();
 export const removeTenantToken = jest.fn();
 export const forgetTabInbox = jest.fn();
 export const isPageOfOtherInbox = jest.fn(() => false);
+export const isPageUnmarked = jest.fn(() => false);
 export const getInboxOfPage = jest.fn();
 export const markPageWithInbox = jest.fn();
 export const clearRefusedToken = jest.fn();
