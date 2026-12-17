@@ -2,6 +2,7 @@ import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { fetchChatHandoverEvents } from '@src/api/chatsApi';
+import { fetchAllChatNotes } from '@src/api/chatNotesApi';
 import { fetchMessages } from '@src/api/messagesApi';
 import { retrievePerson } from '@src/api/personsApi';
 import { fromIncomingMessageWabaPayload } from '@src/helpers/MessageHelper';
@@ -25,6 +26,11 @@ jest.mock('@src/hooks/useMBAStatus');
 
 // Mock API
 jest.mock('@src/api/chatsApi');
+jest.mock('@src/api/chatNotesApi', () => ({
+	createChatNote: jest.fn(),
+	fetchAllChatNotes: jest.fn(),
+	readMention: jest.fn(() => Promise.resolve()),
+}));
 jest.mock('@src/api/messagesApi');
 jest.mock('@src/api/personsApi');
 jest.mock('@src/api/chatTaggingApi');
@@ -52,6 +58,7 @@ describe('ChatView - Message Receiving', () => {
 
 	beforeEach(() => {
 		jest.clearAllMocks();
+		jest.mocked(fetchAllChatNotes).mockResolvedValue([]);
 
 		mockSubscribe.mockReturnValue('mock-token');
 	});
@@ -112,36 +119,52 @@ describe('ChatView - Message Receiving', () => {
 	});
 
 	it.each([
-		{ onFirstPage: true, changeSelection: false },
-		{ onFirstPage: false, changeSelection: false },
-		{ onFirstPage: false, changeSelection: true },
+		{ onFirstPage: true, pendingRequest: 'none' },
+		{ onFirstPage: false, pendingRequest: 'none' },
+		{ onFirstPage: false, pendingRequest: 'messages' },
+		{ onFirstPage: false, pendingRequest: 'notes' },
 	])(
-		'positions the selected message (on first page: $onFirstPage, selection changed: $changeSelection)',
-		async ({ onFirstPage, changeSelection }) => {
+		'positions the selected message (on first page: $onFirstPage, pending request at reselection: $pendingRequest)',
+		async ({ onFirstPage, pendingRequest }) => {
 			let release!: () => void;
 			const pending = new Promise<void>((resolve) => {
 				release = resolve;
 			});
 			requests.mockImplementation(async ({ before_time, since_time }) => {
-				if (changeSelection && since_time) await pending;
+				if (pendingRequest === 'messages' && since_time) await pending;
 				const page = onFirstPage || since_time ? [latest, match] : [latest];
 				const results = before_time ? [] : page;
 				return { results, count: results.length, next: null, previous: null };
 			});
 
+			const notes = jest.mocked(fetchAllChatNotes);
+			if (pendingRequest === 'notes') {
+				notes.mockImplementation(async (_, params) => {
+					if (params.since_time === target.timestamp - 1) await pending;
+					return [];
+				});
+			}
+
 			const body = renderChat(target);
-			if (changeSelection) {
-				await waitFor(() =>
-					expect(
-						requests.mock.calls.some(([params]) => params.since_time)
-					).toBe(true)
-				);
+			if (pendingRequest !== 'none') {
+				await waitFor(() => {
+					const calls =
+						pendingRequest === 'notes'
+							? notes.mock.calls.map(([, params]) => params)
+							: requests.mock.calls.map(([params]) => params);
+					expect(calls.some((p) => p.since_time === target.timestamp - 1)).toBe(
+						true
+					);
+				});
 				await act(async () => {
 					publish(EVENT_TOPIC_GO_TO_MSG_ID, latest);
 					release();
 				});
 				expect(body.querySelector('[data-blink]')?.id).toBe('message_latest');
 				expect(body.querySelector('#message_msg-123')).toBeNull();
+				expect(body.scroll).toHaveBeenLastCalledWith(
+					expect.objectContaining({ behavior: 'auto' })
+				);
 				return;
 			}
 			await waitFor(() =>

@@ -5,6 +5,7 @@ export type { IconComponent, IconProps } from './createIcon';
 export { default as AccountBox } from './AccountBox';
 export { default as Add } from './Add';
 export { default as AdminPanelSettings } from './AdminPanelSettings';
+export { default as AlternateEmail } from './AlternateEmail';
 export { default as ArrowBack } from './ArrowBack';
 export { default as ArrowDownward } from './ArrowDownward';
 export { default as ArrowForward } from './ArrowForward';

@@ -20,6 +20,7 @@ import {
 	COMMAND_TEMPLATE_ALIAS,
 	EVENT_TOPIC_CHAT_ASSIGNMENT,
 	EVENT_TOPIC_CHAT_HANDOVER,
+	EVENT_TOPIC_CHAT_NOTE,
 	EVENT_TOPIC_CHAT_MESSAGE_STATUS_CHANGE,
 	EVENT_TOPIC_CHAT_TAGGING,
 	EVENT_TOPIC_CLEAR_TEXT_MESSAGE_INPUT,
@@ -174,6 +175,19 @@ import {
 	Person,
 } from '@src/types/persons';
 import { fetchChatTaggingEvents } from '@src/api/chatTaggingApi';
+import { createChatNote, fetchAllChatNotes } from '@src/api/chatNotesApi';
+import {
+	applyChatNoteEvent,
+	extractMentionedUserIds,
+	fromChatNote,
+	fromChatNotes,
+	getMentionableUsers,
+} from '@src/helpers/ChatNoteHelper';
+import { getNoteRequestError } from '@src/helpers/ChatNoteErrors';
+import { ChatNoteEvent } from '@src/types/chatNotes';
+import ComposingIndicator from '@src/components/ComposingIndicator';
+import useMarkMentionsRead from '@src/hooks/useMarkMentionsRead';
+import { NOTE_TEXT_MAX_LENGTH } from '@src/components/ChatNoteView/ChatNoteView';
 import { fetchChatAssignmentEvents } from '@src/api/chatAssignmentApi';
 import { createMedia } from '@src/api/mediaApi';
 import { setCurrentChatTags } from '@src/store/reducers/currentChatTagsReducer';
@@ -183,6 +197,10 @@ const SCROLL_OFFSET = 15;
 const SCROLL_LAST_MESSAGE_VISIBILITY_OFFSET = 150;
 const SCROLL_TOP_OFFSET_TO_LOAD_MORE = 2000;
 const MESSAGES_PER_PAGE = 30;
+// The notes of a window of messages, fetched page by page
+const NOTES_PER_PAGE = 100;
+// In place of the last message's id: the chat has none, so none is missing
+const NO_MESSAGES = '';
 
 interface Props {
 	createSavedResponse: (value: string) => void;
@@ -253,6 +271,14 @@ const ChatView: React.FC<Props> = (props) => {
 	const [isDirectSendMode, setDirectSendMode] = useState(false);
 	const [isDirectSendDialogVisible, setDirectSendDialogVisible] =
 		useState(false);
+	// The composer writes an internal note instead of a message (GC-80)
+	const [isNoteModeChosen, setNoteMode] = useState(false);
+	// No reply can be sent (a read-only inbox, a blocked contact, a group
+	// that takes no messages), but the team can still write notes: set from
+	// the chat and the contact once they are known
+	const [isNoteOnly, setNoteOnly] = useState(false);
+	const isNoteMode = isNoteModeChosen || isNoteOnly;
+	const currentUser = useAppSelector((state) => state.currentUser.value);
 
 	const handleIfUnauthorized = (error: AxiosError) => {
 		if (error.response?.status === 401) {
@@ -287,6 +313,7 @@ const ChatView: React.FC<Props> = (props) => {
 		handleIfUnauthorized,
 		MESSAGES_PER_PAGE,
 		isDirectSendMode,
+		isNoteMode,
 	});
 
 	const [isLoadingMoreMessages, setLoadingMoreMessages] = useState(false);
@@ -309,6 +336,16 @@ const ChatView: React.FC<Props> = (props) => {
 	// The latest chat, for message loading that started in an earlier render
 	const chatRef = useRef(chat);
 	chatRef.current = chat;
+	// The open chat and its composer, for a request that started before
+	const waIdRef = useRef(waId);
+	waIdRef.current = waId;
+	const composerRef = useRef({ input, isNoteMode });
+	composerRef.current = { input, isNoteMode };
+	// The chats a note is being saved in
+	const savingNoteWaIdsRef = useRef(new Set<string>());
+
+	// The open chat's notes that mention the user are read once it has loaded
+	useMarkMentionsRead(isLoaded ? waId : undefined, chat?.wa_id);
 
 	const [isScrollButtonVisible, setScrollButtonVisible] = useState(false);
 	const [hasOlderMessagesToLoad, setHasOlderMessagesToLoad] = useState(true);
@@ -325,8 +362,11 @@ const ChatView: React.FC<Props> = (props) => {
 
 	const [lastMessageId, setLastMessageId] = useState<string>();
 	const isAtBottom =
-		lastMessageId === undefined ||
-		Object.prototype.hasOwnProperty.call(messages, lastMessageId);
+		lastMessageId === NO_MESSAGES ||
+		(lastMessageId !== undefined &&
+			Object.prototype.hasOwnProperty.call(messages, lastMessageId));
+	const isAtBottomRef = useRef(isAtBottom);
+	isAtBottomRef.current = isAtBottom;
 
 	const [chosenTemplate, setChosenTemplate] = useState<Template>();
 	const [isSendTemplateDialogVisible, setSendTemplateDialogVisible] =
@@ -614,12 +654,12 @@ const ChatView: React.FC<Props> = (props) => {
 		setChat(undefined);
 		dispatch(setState({ currentWhatsAppGroup: undefined }));
 		setMessages({});
+		setLastMessageId(undefined);
 		setReactions({});
 		setHasOlderMessagesToLoad(true);
 		dispatch(
 			setState({ isTemplatesVisible: false, isSavedResponsesVisible: false })
 		);
-		setLastMessageId(undefined);
 		setScrollButtonVisible(false);
 
 		setPreviewSendMediaVisible(false);
@@ -627,6 +667,7 @@ const ChatView: React.FC<Props> = (props) => {
 
 		setDirectSendMode(false);
 		setDirectSendDialogVisible(false);
+		setNoteMode(false);
 
 		dispatch(setPreviewMediaObject(undefined));
 
@@ -1126,6 +1167,25 @@ const ChatView: React.FC<Props> = (props) => {
 			onChatHandover
 		);
 
+		// Internal notes written, edited or deleted, here or by the team
+		const onChatNote = function (msg: string, event: ChatNoteEvent) {
+			// The note has the chat's canonical wa_id, which may differ from
+			// the one the chat was opened by
+			const noteWaId = event.note.wa_id;
+			if (noteWaId !== waId && noteWaId !== chatRef.current?.wa_id) return;
+			if (event.action === 'created' && !event.note.deleted_at) {
+				const prepared = fromChatNote(event.note);
+				addMessagesData({ [prepared.id]: prepared });
+			} else {
+				setMessages((prevState) => applyChatNoteEvent(prevState, event));
+			}
+		};
+
+		const chatNoteEventToken = PubSub.subscribe(
+			EVENT_TOPIC_CHAT_NOTE,
+			onChatNote
+		);
+
 		// Refresh chat/messages when displaying assignment and tagging history is toggled
 		const onForceRefreshChat = function (msg: string, data: any) {
 			if (waId) {
@@ -1155,6 +1215,7 @@ const ChatView: React.FC<Props> = (props) => {
 			PubSub.unsubscribe(chatAssignmentEventToken);
 			PubSub.unsubscribe(chatTaggingEventToken);
 			PubSub.unsubscribe(chatHandoverEventToken);
+			PubSub.unsubscribe(chatNoteEventToken);
 			PubSub.unsubscribe(forceRefreshChatEventToken);
 		};
 	}, [
@@ -1228,6 +1289,18 @@ const ChatView: React.FC<Props> = (props) => {
 		setScrollButtonVisible(true);
 	};
 
+	// Replaces the messages shown with the latest ones
+	const loadLatestMessages = () =>
+		listMessages(
+			false,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			false,
+			true
+		);
+
 	const handleScrollButtonClick = () => {
 		if (isAtBottom) {
 			const el = messagesContainer.current;
@@ -1236,15 +1309,7 @@ const ChatView: React.FC<Props> = (props) => {
 				behavior: 'smooth',
 			});
 		} else {
-			listMessages(
-				false,
-				undefined,
-				undefined,
-				undefined,
-				undefined,
-				false,
-				true
-			);
+			loadLatestMessages();
 		}
 
 		//setScrollButtonVisible(false);
@@ -1383,8 +1448,11 @@ const ChatView: React.FC<Props> = (props) => {
 			return;
 		}
 
-		if (scrollToChild(msgId, 'smooth')) {
-			messagePageRef.current?.abort();
+		// A pending history update can interrupt a smooth scroll to a second selection.
+		const pendingPage = messagePageRef.current;
+		if (scrollToChild(msgId, pendingPage ? 'auto' : 'smooth')) {
+			pendingPage?.abort();
+			messagePageRef.current = null;
 			setLoadingMoreMessages(false);
 		} else {
 			loadMessagePage(msgId, timestamp);
@@ -1434,8 +1502,9 @@ const ChatView: React.FC<Props> = (props) => {
 	useEffect(() => {
 		if (!selectedFiles) return;
 		// Files also arrive dropped on the chat in the sidebar, which no check
-		// guards: nothing is sent to a read-only inbox or a blocked contact
-		if (isSendingDisabled) {
+		// guards: nothing is sent to a read-only inbox or a blocked contact, nor
+		// to the customer while a note is written
+		if (isSendingDisabled || isNoteMode) {
 			setSelectedFiles(undefined);
 			return;
 		}
@@ -1532,6 +1601,8 @@ const ChatView: React.FC<Props> = (props) => {
 		if (!waId) return;
 		try {
 			const data = await fetchChat(waId);
+			// Another chat was opened in the meantime
+			if (waIdRef.current !== waId) return;
 			setChat(data);
 			dispatch(setCurrentChatTags(data.tags));
 		} catch (error) {
@@ -1541,6 +1612,9 @@ const ChatView: React.FC<Props> = (props) => {
 
 	const doRetrievePerson = async (loadMessages: boolean) => {
 		const initialPage = initialPageRef.current;
+		const isCurrent = () =>
+			waIdRef.current === waId &&
+			(!loadMessages || initialPage === initialPageRef.current);
 		// The response reflects every event received until now
 		personUpdateEvents.forEach((events) => events.resetPending());
 		try {
@@ -1548,7 +1622,7 @@ const ChatView: React.FC<Props> = (props) => {
 				waId ?? '',
 				abortControllerRef.current?.signal
 			);
-			if (loadMessages && initialPage !== initialPageRef.current) return;
+			if (!isCurrent()) return;
 			setPerson(
 				personUpdateEvents.reduce(
 					(prepared, events) => events.applyPending(prepared),
@@ -1560,7 +1634,7 @@ const ChatView: React.FC<Props> = (props) => {
 			// PersonView information is loaded, now load messages
 			if (loadMessages) listMessages(true);
 		} catch (error: any | AxiosError) {
-			if (loadMessages && initialPage !== initialPageRef.current) return;
+			if (!isCurrent()) return;
 			if (error.response?.status === 404) {
 				if (location.state?.person) {
 					createPersonAndStartChat(
@@ -1602,7 +1676,7 @@ const ChatView: React.FC<Props> = (props) => {
 		initialPageRef.current = undefined;
 		setLoaded(true);
 		setLoadingMoreMessages(false);
-		setLastMessageId(undefined);
+		setLastMessageId(NO_MESSAGES);
 		// New chat without a stored contact: listMessages is never called,
 		// so dismiss the loading skeleton here
 		setInitialMessagesRendered(true);
@@ -1676,12 +1750,14 @@ const ChatView: React.FC<Props> = (props) => {
 			let beforeTimeForEvents = beforeTime;
 			let sinceTimeForEvents = sinceTime;
 
+			// A page of newer messages that has even newer ones after it ends at
+			// its last message. The latest page has no end: notes and events
+			// may follow the last message
+			const isLatestPage = !beforeTime && !offset;
 			if (isInitial) {
 				beforeTimeForEvents = undefined;
-			} else {
-				if (!beforeTime) {
-					beforeTimeForEvents = getMessageTimestamp(lastMessage);
-				}
+			} else if (!beforeTime && !isLatestPage) {
+				beforeTimeForEvents = getMessageTimestamp(lastMessage);
 			}
 
 			if (!sinceTime) {
@@ -1704,7 +1780,7 @@ const ChatView: React.FC<Props> = (props) => {
 				loadedChat !== undefined &&
 				loadedChat.wa_id === waId &&
 				!loadedChat.thread_controller;
-			const [assignmentEvents, taggingEvents, handoverEvents] =
+			const [assignmentEvents, taggingEvents, handoverEvents, notes] =
 				await Promise.all([
 					displayHistory
 						? listChatAssignmentEvents(beforeTimeForEvents, sinceTimeForEvents)
@@ -1715,14 +1791,16 @@ const ChatView: React.FC<Props> = (props) => {
 					hasNoHandovers
 						? {}
 						: listChatHandoverEvents(beforeTimeForEvents, sinceTimeForEvents),
+					// Internal notes are always shown
+					listChatNotes(beforeTimeForEvents, sinceTimeForEvents),
 				]);
 
-			if (request.signal.aborted) return;
+			if (request.signal.aborted || waIdRef.current !== waId) return;
 			messagePageRef.current = null;
 			if (replaceAll) setHasOlderMessagesToLoad(true);
 			if (isInitial || (replaceAll && !sinceTime)) {
-				// Messages arrive newest first. History events get new IDs on every fetch.
-				const newestId = Object.keys(preparedMessages)[0];
+				// Messages arrive newest first. Track a message before adding notes and events, which can disappear or change IDs.
+				const newestId = Object.keys(preparedMessages)[0] ?? NO_MESSAGES;
 				// A live arrival may be newer than the page we just fetched.
 				setLastMessageId((current) =>
 					isInitial ||
@@ -1739,6 +1817,7 @@ const ChatView: React.FC<Props> = (props) => {
 					...assignmentEvents,
 					...taggingEvents,
 					...handoverEvents,
+					...notes,
 				},
 				preparedReactions,
 				isInitial,
@@ -1964,6 +2043,30 @@ const ChatView: React.FC<Props> = (props) => {
 		} catch (error: any | AxiosError) {
 			// Same as the other event lists: abort on chat switch, otherwise
 			// render the messages without these events
+			if (axios.isCancel(error)) throw error;
+			console.error(error);
+			return {};
+		}
+	};
+
+	const listChatNotes = async (
+		beforeTimeForEvents?: number,
+		sinceTimeForEvents?: number
+	): Promise<ChatMessageList> => {
+		try {
+			const notes = await fetchAllChatNotes(
+				waId ?? '',
+				{
+					before_time: beforeTimeForEvents,
+					since_time: sinceTimeForEvents,
+					limit: NOTES_PER_PAGE,
+				},
+				abortControllerRef.current?.signal
+			);
+			return fromChatNotes(notes);
+		} catch (error: any | AxiosError) {
+			// Same as the event lists: abort on chat switch, otherwise render
+			// the messages without the notes
 			if (axios.isCancel(error)) throw error;
 			console.error(error);
 			return {};
@@ -2347,6 +2450,63 @@ const ChatView: React.FC<Props> = (props) => {
 		return false;
 	};
 
+	// The members who may be mentioned in this chat's notes
+	const mentionableUsers = useMemo(
+		() => getMentionableUsers(users, chat, currentUser?.id),
+		[users, chat, currentUser?.id]
+	);
+
+	// In note mode the composer writes an internal note: the team sees it,
+	// the customer never does, and it never takes the chat over
+	const sendNoteFromComposer: typeof sendMessage = async (_willQueue, e) => {
+		e?.preventDefault();
+		const text = decode(translateHTMLInputToText(input)).trim();
+		if (!waId || text === '') return false;
+		// Enter pressed again before the note is saved
+		if (savingNoteWaIdsRef.current.has(waId)) return false;
+		if (text.length > NOTE_TEXT_MAX_LENGTH) {
+			window.displayCustomError(
+				t('A note can be at most %s characters long.', NOTE_TEXT_MAX_LENGTH)
+			);
+			return false;
+		}
+		savingNoteWaIdsRef.current.add(waId);
+		try {
+			const note = await createChatNote(waId, {
+				text,
+				mentioned_user_ids: extractMentionedUserIds(text, mentionableUsers),
+			}).finally(() => savingNoteWaIdsRef.current.delete(waId));
+			// Another chat was opened in the meantime: the note loads with its
+			// own chat
+			if (waIdRef.current !== waId) return false;
+			// Unless something else was typed meanwhile
+			const composer = composerRef.current;
+			if (composer.isNoteMode && composer.input === input) setInput('');
+			if (isAtBottomRef.current) {
+				const prepared = fromChatNote(note);
+				flushSync(() => {
+					setMessages((prevState) =>
+						sortMessagesAsc({ ...prevState, [prepared.id]: prepared })
+					);
+				});
+				scrollToBottom(true);
+			} else {
+				// After older history it would hide that messages in between
+				// are not loaded
+				await loadLatestMessages();
+			}
+		} catch (error: any | AxiosError) {
+			if (axios.isAxiosError(error) && error.response?.status === 401) {
+				handleIfUnauthorized(error);
+				return false;
+			}
+			window.displayCustomError(
+				getNoteRequestError(error) ?? t('The note could not be saved.')
+			);
+		}
+		return false;
+	};
+
 	// The media preview and the voice recorder close once they hand the files
 	// over, so a cancelled take-over reopens the preview with the files and
 	// their captions instead of dropping them
@@ -2494,6 +2654,12 @@ const ChatView: React.FC<Props> = (props) => {
 		chat?.is_group && !canSendToWhatsAppGroup(chat.whatsapp_group)
 			? getWhatsAppGroupComposerNotice(chat.whatsapp_group?.status, t)
 			: undefined;
+
+	const isReplyBlocked =
+		isTenantReadOnly || isContactBlocked || Boolean(whatsAppGroupNotice);
+	useEffect(() => {
+		setNoteOnly(isReplyBlocked);
+	}, [isReplyBlocked]);
 
 	return (
 		<div
@@ -2654,6 +2820,7 @@ const ChatView: React.FC<Props> = (props) => {
 									isLastBeforeHandover={lastMessageIdsBeforeHandover.has(
 										message[0]
 									)}
+									mentionableUsers={mentionableUsers}
 								/>
 							</ErrorBoundary>
 						);
@@ -2802,29 +2969,51 @@ const ChatView: React.FC<Props> = (props) => {
 				<ChatFooterNotice>{whatsAppGroupNotice}</ChatFooterNotice>
 			)}
 
-			{!isReadOnly &&
-				!isTenantReadOnly &&
-				!isContactBlocked &&
-				!whatsAppGroupNotice && (
-					<ChatFooter
-						waId={waId}
-						isExpired={isExpired}
-						input={input}
-						setInput={setInput}
-						sendMessage={sendMessageFromComposer}
-						setSelectedFiles={setSelectedFiles}
-						accept={accept}
-						sendHandledChosenFiles={sendHandledChosenFilesFromComposer}
-						setAccept={setAccept}
-						processCommand={processCommand}
-						isDirectSendMode={isDirectSendMode}
-						// Groups take text, media and templates only
-						onStartDirectSend={chat?.is_group ? undefined : startDirectSend}
-						onStopDirectSend={stopDirectSend}
-						isWhatsAppGroup={Boolean(chat?.is_group)}
-						isAgentAnswering={isTakeOverConfirmationNeeded}
-					/>
-				)}
+			<ComposingIndicator
+				waId={waId}
+				chatWaId={chat?.wa_id}
+				currentUserId={currentUser?.id}
+			/>
+
+			{!isReadOnly && (
+				<ChatFooter
+					waId={waId}
+					isExpired={isExpired}
+					input={input}
+					setInput={setInput}
+					sendMessage={
+						isNoteMode ? sendNoteFromComposer : sendMessageFromComposer
+					}
+					setSelectedFiles={setSelectedFiles}
+					accept={accept}
+					sendHandledChosenFiles={sendHandledChosenFilesFromComposer}
+					setAccept={setAccept}
+					processCommand={processCommand}
+					isDirectSendMode={isDirectSendMode}
+					// Groups take text, media and templates only
+					onStartDirectSend={chat?.is_group ? undefined : startDirectSend}
+					onStopDirectSend={stopDirectSend}
+					isWhatsAppGroup={Boolean(chat?.is_group)}
+					isAgentAnswering={isTakeOverConfirmationNeeded}
+					isNoteMode={isNoteMode}
+					onToggleNoteMode={
+						isNoteOnly
+							? undefined
+							: () => {
+									setNoteMode((prevState) => !prevState);
+									setDirectSendMode(false);
+									dispatch(
+										setState({
+											isTemplatesVisible: false,
+											isSavedResponsesVisible: false,
+											isInteractiveMessagesVisible: false,
+										})
+									);
+							  }
+					}
+					mentionableUsers={mentionableUsers}
+				/>
+			)}
 
 			{!waId && (
 				<div className="absolute inset-0 z-100 flex flex-col items-center justify-center border-s border-ink/5 bg-gray-light p-7.5">

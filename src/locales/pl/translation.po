@@ -2050,3 +2050,72 @@ msgstr "Język"
 
 msgid "Current language"
 msgstr "Bieżący język"
+
+msgid "New mention"
+msgstr "Nowa wzmianka"
+
+msgid "%s mentioned you in a note"
+msgstr "%s wspomniał(a) o Tobie w notatce"
+
+msgid "Deleted user"
+msgstr "Usunięty użytkownik"
+
+msgid "The note could not be saved."
+msgstr "Nie udało się zapisać notatki."
+
+msgid "The note could not be deleted."
+msgstr "Nie udało się usunąć notatki."
+
+msgid "Internal note"
+msgstr "Notatka wewnętrzna"
+
+msgid "(edited)"
+msgstr "(edytowano)"
+
+msgid "Edit"
+msgstr "Edytuj"
+
+msgid "Save"
+msgstr "Zapisz"
+
+msgid "Edit note"
+msgstr "Edytuj notatkę"
+
+msgid "Delete note"
+msgstr "Usuń notatkę"
+
+msgid "Are you sure you want to delete this note?"
+msgstr "Czy na pewno chcesz usunąć tę notatkę?"
+
+msgid "A note can be at most %s characters long."
+msgstr "Notatka może mieć najwyżej %s znaków."
+
+msgid "%s is replying…"
+msgstr "%s odpowiada…"
+
+msgid "%s and %s are replying…"
+msgstr "%s i %s odpowiadają…"
+
+msgid "Several people are replying…"
+msgstr "Kilka osób odpowiada…"
+
+msgid "Mention a team member"
+msgstr "Wspomnij członka zespołu"
+
+msgid "No one in this chat matches."
+msgstr "Nikt w tym czacie nie pasuje."
+
+msgid "Only your team sees it. Type @ to mention someone."
+msgstr "Widzi ją tylko Twój zespół. Wpisz @, aby kogoś wspomnieć."
+
+msgid "Back to replying"
+msgstr "Wróć do odpowiadania"
+
+msgid "Write an internal note"
+msgstr "Napisz notatkę wewnętrzną"
+
+msgid "Save note"
+msgstr "Zapisz notatkę"
+
+msgid "Unread mentions: %s"
+msgstr "Nieprzeczytane wzmianki: %s"

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
 	AttachFile,
 	Mood as InsertEmoticon,
@@ -14,6 +14,16 @@ import NotesIcon from '@src/components/icons/Notes';
 import MicIcon from '@src/components/icons/Mic';
 import ReceiptLongIcon from '@src/components/icons/ReceiptLong';
 import CloseIcon from '@src/components/icons/Close';
+import StickyNoteIcon from '@src/components/icons/StickyNote2';
+import MentionMenu from '@src/components/MentionMenu';
+import {
+	filterMentionableUsers,
+	getMentionQuery,
+	insertMentionIntoHtml,
+	isComposingText,
+} from '@src/helpers/ChatNoteHelper';
+import { sendComposing } from '@src/lib/liveSocket';
+import { User } from '@src/types/users';
 // @ts-ignore
 import { Emoji, NimblePicker } from 'emoji-mart';
 import 'emoji-mart/css/emoji-mart.css';
@@ -72,6 +82,11 @@ interface Props {
 	// Meta Business Agent holds the chat: a reply takes it over (and is
 	// confirmed first)
 	isAgentAnswering?: boolean;
+	// The composer writes an internal note (GC-80) instead of a message
+	isNoteMode?: boolean;
+	onToggleNoteMode?: () => void;
+	// Who an @ in a note can mention
+	mentionableUsers?: User[];
 }
 
 interface FooterActionButtonProps extends React.ComponentProps<typeof Button> {
@@ -121,6 +136,9 @@ const ChatFooter: React.FC<Props> = ({
 	onStopDirectSend,
 	isWhatsAppGroup = false,
 	isAgentAnswering = false,
+	isNoteMode = false,
+	onToggleNoteMode,
+	mentionableUsers = [],
 }) => {
 	const { t } = useTranslation();
 
@@ -144,7 +162,8 @@ const ChatFooter: React.FC<Props> = ({
 		!!onStartDirectSend;
 	// Nothing can be typed: the window is closed and no utility message is
 	// being written
-	const isLocked = isExpired && !isDirectSendMode;
+	// A note can be written whatever the window
+	const isLocked = isExpired && !isDirectSendMode && !isNoteMode;
 
 	const fileInput = useRef<HTMLInputElement>(null);
 	const editable = useRef<HTMLDivElement>(null);
@@ -158,6 +177,76 @@ const ChatFooter: React.FC<Props> = ({
 		useState(false);
 
 	const [isRecording, setRecording] = useState(false);
+
+	// @mentions in a note: the @ being typed at the end of the text, the
+	// suggestion picked with the arrow keys, and an @ the user dismissed
+	const mentionQuery = isNoteMode
+		? getMentionQuery(translateHTMLInputToText(input))
+		: undefined;
+	const [mentionActiveIndex, setMentionActiveIndex] = useState(0);
+	const [dismissedMentionInput, setDismissedMentionInput] = useState<string>();
+	const mentionSuggestions = useMemo(
+		() =>
+			mentionQuery === undefined
+				? []
+				: filterMentionableUsers(mentionableUsers, mentionQuery).slice(0, 8),
+		[mentionQuery, mentionableUsers]
+	);
+	const isMentionMenuVisible =
+		mentionQuery !== undefined && dismissedMentionInput !== input;
+
+	useEffect(() => {
+		setMentionActiveIndex(0);
+	}, [mentionQuery]);
+
+	const selectMention = (user: User) => {
+		const el = editable.current;
+		if (!el) return;
+		const html = insertMentionIntoHtml(el.innerHTML, user.username);
+		el.innerHTML = html;
+		setInput(html);
+		// The caret after the mention
+		el.focus();
+		const selection = window.getSelection();
+		if (selection) {
+			const range = document.createRange();
+			range.selectNodeContents(el);
+			range.collapse(false);
+			selection.removeAllRanges();
+			selection.addRange(range);
+		}
+	};
+
+	// While the mention list is open, the composer's arrow, Enter, Tab and
+	// Escape keys work it; returns whether the key was taken
+	const handleMentionKey = (e: React.KeyboardEvent) => {
+		if (!isMentionMenuVisible || isComposingText(e)) return false;
+		const count = mentionSuggestions.length;
+		switch (e.key) {
+			case 'ArrowDown':
+				if (count === 0) return false;
+				setMentionActiveIndex((index) => (index + 1) % count);
+				break;
+			case 'ArrowUp':
+				if (count === 0) return false;
+				setMentionActiveIndex((index) => (index - 1 + count) % count);
+				break;
+			case 'Enter':
+			case 'Tab':
+				if (count === 0) return false;
+				selectMention(
+					mentionSuggestions[Math.min(mentionActiveIndex, count - 1)]
+				);
+				break;
+			case 'Escape':
+				setDismissedMentionInput(input);
+				break;
+			default:
+				return false;
+		}
+		e.preventDefault();
+		return true;
+	};
 
 	const { insertAtCursor, handleCopy } = useChatFooter({ setInput });
 
@@ -185,6 +274,12 @@ const ChatFooter: React.FC<Props> = ({
 		timeout.current = setTimeout(function () {
 			setInput((event.target as HTMLDivElement).innerHTML);
 		}, 5);
+
+		// The chat's other readers see that someone is replying; a note is
+		// not a reply
+		if (!isNoteMode) {
+			sendComposing(waId);
+		}
 	};
 
 	useEffect(() => {
@@ -217,25 +312,38 @@ const ChatFooter: React.FC<Props> = ({
 	}, [editable.current, isLocked]);
 
 	useEffect(() => {
-		if (isDirectSendMode) {
+		if (isDirectSendMode || isNoteMode) {
 			editable.current?.focus();
 		}
-	}, [isDirectSendMode]);
+	}, [isDirectSendMode, isNoteMode]);
 
 	useEffect(() => {
+		// Quick Actions message the customer: a note has none
+		if (isNoteMode) return;
 		const preparedInput = translateHTMLInputToText(input).trim();
 		if (preparedInput.startsWith('/')) {
 			displayQuickActionsMenu();
 		}
 	}, [input]);
 
+	useEffect(() => {
+		if (isNoteMode) setQuickActionsMenuVisible(false);
+	}, [isNoteMode]);
+
 	// Track waId to detect chat switches (for draft restoration)
 	const prevWaIdRef = useRef<string | undefined>(undefined);
 	const prevInputRef = useRef(input);
+	const prevNoteModeRef = useRef(isNoteMode);
 
 	useEffect(() => {
 		if (editable.current) {
 			const waIdChanged = prevWaIdRef.current !== waId;
+			// Note mode swaps the note for the reply draft
+			const noteModeChanged = prevNoteModeRef.current !== isNoteMode;
+			if (waIdChanged || noteModeChanged) {
+				// A keystroke not read yet belongs to the text just swapped out
+				clearTimeout(timeout.current);
+			}
 			const inputCleared = prevInputRef.current !== '' && input === '';
 			// Also detect when input goes from empty to non-empty (draft restored after initial render)
 			const inputRestored =
@@ -247,7 +355,7 @@ const ChatFooter: React.FC<Props> = ({
 			// 1. waId changed (draft restoration when switching chats)
 			// 2. input was cleared (message sent or cleared externally)
 			// 3. input was restored (draft loaded after initial render)
-			if (waIdChanged || inputCleared || inputRestored) {
+			if (waIdChanged || noteModeChanged || inputCleared || inputRestored) {
 				editable.current.innerHTML = input;
 
 				// Move cursor to the end if there is actual text content
@@ -284,7 +392,8 @@ const ChatFooter: React.FC<Props> = ({
 		}
 		prevWaIdRef.current = waId;
 		prevInputRef.current = input;
-	}, [editable, input, waId]);
+		prevNoteModeRef.current = isNoteMode;
+	}, [editable, input, waId, isNoteMode]);
 
 	const toggleTemplateMessages = () => {
 		// If messages container is already scrolled to bottom
@@ -422,7 +531,16 @@ const ChatFooter: React.FC<Props> = ({
 			className="relative flex flex-col border-s border-[lightgray] max-md:border-s-0"
 			onDrop={(event: React.DragEvent) => event.preventDefault()}
 		>
-			{isQuickActionsMenuVisible && (
+			{isMentionMenuVisible && (
+				<MentionMenu
+					users={mentionSuggestions}
+					activeIndex={mentionActiveIndex}
+					onActiveIndexChange={setMentionActiveIndex}
+					onSelect={selectMention}
+				/>
+			)}
+
+			{isQuickActionsMenuVisible && !isNoteMode && (
 				<QuickActionsMenu
 					input={translateHTMLInputToText(input).trim()}
 					setInput={setInput}
@@ -479,6 +597,41 @@ const ChatFooter: React.FC<Props> = ({
 									: 'bg-white shadow-[var(--shadow-sm),0_0_0_1px_rgba(94,56,38,0.06)] focus-within:shadow-[var(--shadow-sm),0_0_0_1px_var(--color-primary),0_0_0_4px_rgba(101,203,172,0.2)]'
 							)}
 						>
+							{isNoteMode && (
+								// The colours of the note it will become
+								<div
+									className="flex animate-grow-in items-center gap-1.5 border-b border-warning-soft bg-warning-faint py-1 pe-1 ps-3.75 text-[12px]"
+									data-testid="note-mode-strip"
+								>
+									<StickyNoteIcon className="size-4! text-warning!" />
+									<span className="font-semibold whitespace-nowrap text-warning">
+										{t('Internal note')}
+									</span>
+									<span className="min-w-0 flex-1 leading-4 text-pretty text-ink/60">
+										{t('Only your team sees it. Type @ to mention someone.')}
+									</span>
+									{/* Gone when no reply can be sent: notes only */}
+									{onToggleNoteMode && (
+										<SimpleTooltip
+											title={t('Back to replying')}
+											side="top"
+											disableHoverableContent
+										>
+											<Button
+												type="button"
+												variant="ghost"
+												color="neutral"
+												size="icon-xs"
+												className="rounded-full"
+												aria-label={t('Back to replying')}
+												onClick={onToggleNoteMode}
+											>
+												<CloseIcon className="size-4! text-chat-icon!" />
+											</Button>
+										</SimpleTooltip>
+									)}
+								</div>
+							)}
 							{isDirectSendMode && (
 								// Business-initiated yellow, like the bubble it will become
 								<div
@@ -529,6 +682,8 @@ const ChatFooter: React.FC<Props> = ({
 															'This chat has expired. You need to answer with template messages.'
 													  )}
 											</span>
+										) : isNoteMode ? (
+											<span>{t('Write an internal note')}</span>
 										) : isDirectSendMode ? (
 											<span>
 												{t('Type an update, like an order or booking change')}
@@ -565,6 +720,7 @@ const ChatFooter: React.FC<Props> = ({
 										handleEditableChange(event)
 									}
 									onKeyDown={(e: React.KeyboardEvent) => {
+										if (handleMentionKey(e)) return;
 										if (e.keyCode === 13 && !e.shiftKey) {
 											e.preventDefault();
 											// A draft left over in a closed window waits for a
@@ -588,22 +744,46 @@ const ChatFooter: React.FC<Props> = ({
 
 			<div className="flex gap-[7px] px-2.5 pt-1.25 pb-2.5">
 				<div className="flex items-center gap-[7px]">
-					<SimpleTooltip
-						title={t('Quick Actions')}
-						side="top"
-						disableHoverableContent
-					>
-						<FooterActionButton
-							isActive={isQuickActionsMenuVisible}
-							onClick={displayQuickActionsMenu}
+					{!isNoteMode && (
+						<SimpleTooltip
+							title={t('Quick Actions')}
+							side="top"
+							disableHoverableContent
 						>
-							<KeyboardCommandKeyIcon />
-						</FooterActionButton>
-					</SimpleTooltip>
+							<FooterActionButton
+								isActive={isQuickActionsMenuVisible}
+								onClick={displayQuickActionsMenu}
+							>
+								<KeyboardCommandKeyIcon />
+							</FooterActionButton>
+						</SimpleTooltip>
+					)}
 
-					{!(isUserActionsRestricted && isLocked) && <ActionSeparator />}
+					{onToggleNoteMode && (
+						<SimpleTooltip
+							title={isNoteMode ? t('Back to replying') : t('Internal note')}
+							side="top"
+							disableHoverableContent
+						>
+							<FooterActionButton
+								isActive={isNoteMode}
+								// The recording is a reply: send or cancel it first
+								disabled={isRecording}
+								onClick={onToggleNoteMode}
+								aria-pressed={isNoteMode}
+								aria-label={t('Internal note')}
+								data-testid="note-mode-button"
+							>
+								<StickyNoteIcon />
+							</FooterActionButton>
+						</SimpleTooltip>
+					)}
 
-					{!isUserActionsRestricted && (
+					{!isNoteMode && !(isUserActionsRestricted && isLocked) && (
+						<ActionSeparator />
+					)}
+
+					{!isUserActionsRestricted && !isNoteMode && (
 						<SimpleTooltip
 							title={t('Templates')}
 							side="top"
@@ -642,23 +822,26 @@ const ChatFooter: React.FC<Props> = ({
 						</SimpleTooltip>
 					)}
 
-					{!isLocked && !isUserActionsRestricted && !isWhatsAppGroup && (
-						<SimpleTooltip
-							title={t('Interactive Messages')}
-							side="top"
-							disableHoverableContent
-						>
-							<FooterActionButton
-								onClick={toggleInteractiveMessages}
-								isActive={isInteractiveMessagesVisible}
-								className={cn(isAttachmentOptionsVisible && 'max-md:hidden')}
+					{!isLocked &&
+						!isUserActionsRestricted &&
+						!isWhatsAppGroup &&
+						!isNoteMode && (
+							<SimpleTooltip
+								title={t('Interactive Messages')}
+								side="top"
+								disableHoverableContent
 							>
-								<TryIcon />
-							</FooterActionButton>
-						</SimpleTooltip>
-					)}
+								<FooterActionButton
+									onClick={toggleInteractiveMessages}
+									isActive={isInteractiveMessagesVisible}
+									className={cn(isAttachmentOptionsVisible && 'max-md:hidden')}
+								>
+									<TryIcon />
+								</FooterActionButton>
+							</SimpleTooltip>
+						)}
 
-					{!isExpired && (
+					{!isExpired && !isNoteMode && (
 						<SimpleTooltip
 							title={t('Quick Replies')}
 							side="top"
@@ -674,7 +857,10 @@ const ChatFooter: React.FC<Props> = ({
 						</SimpleTooltip>
 					)}
 
-					{!isLocked && <ActionSeparator />}
+					{/* Notes only: nothing comes before the emoji button */}
+					{!isLocked && !(isNoteMode && !onToggleNoteMode) && (
+						<ActionSeparator />
+					)}
 
 					{!isLocked && (
 						<SimpleTooltip
@@ -691,7 +877,7 @@ const ChatFooter: React.FC<Props> = ({
 						</SimpleTooltip>
 					)}
 
-					{!isExpired && (
+					{!isExpired && !isNoteMode && (
 						<div
 							className={cn(
 								'flex gap-1.25 rounded-[20px]',
@@ -773,15 +959,16 @@ const ChatFooter: React.FC<Props> = ({
 				</div>
 
 				<div className="flex flex-1 items-center justify-end gap-[7px]">
-					<div className={!isRecording ? 'hidden' : ''}>
+					<div className={!isRecording || isNoteMode ? 'hidden' : ''}>
 						<VoiceRecord
 							voiceRecordCase="chat"
+							isDisabled={isNoteMode}
 							setRecording={setRecording}
 							sendHandledChosenFiles={sendHandledChosenFiles}
 						/>
 					</div>
 
-					{!isExpired && !hasInput() && !isRecording && (
+					{!isExpired && !isNoteMode && !hasInput() && !isRecording && (
 						<SimpleTooltip
 							title={t('Voice')}
 							side="top"
@@ -799,7 +986,13 @@ const ChatFooter: React.FC<Props> = ({
 
 					{hasInput() && !isLocked && (
 						<SimpleTooltip
-							title={isDirectSendMode ? t('Send utility message') : t('Send')}
+							title={
+								isNoteMode
+									? t('Save note')
+									: isDirectSendMode
+									? t('Send utility message')
+									: t('Send')
+							}
 							side="top"
 							disableHoverableContent
 						>

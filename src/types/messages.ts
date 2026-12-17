@@ -12,6 +12,12 @@ import {
 	WhatsAppGroupUpdateEvent,
 } from '@src/types/whatsappGroups';
 import { ChatHandoverEvent } from '@src/types/chatHandover';
+import {
+	ChatMention,
+	ChatNote,
+	ChatNoteEvent,
+	ComposingEvent,
+} from '@src/types/chatNotes';
 
 export interface FetchMessagesRequest {
 	wa_id?: string;
@@ -70,6 +76,8 @@ export interface Message {
 	assignment_event?: ChatAssignmentEvent;
 	tagging_event?: ChatTagging;
 	handover_event?: ChatHandoverEvent;
+	// An internal note shown in the chat's timeline (GC-80)
+	note?: ChatNote;
 	// Sent by Meta Business Agent while it held the chat
 	sent_by_mba?: boolean;
 	forwarded?: boolean;
@@ -307,6 +315,12 @@ export interface LegacyWabaWebhookWabaPayload {
 	tenant_access?: object;
 	// A WhatsApp group was created, changed, suspended or deleted
 	whatsapp_group_update?: WhatsAppGroupUpdateEvent;
+	// An internal note was written, edited or deleted in a chat the user reads
+	chat_note?: ChatNoteEvent;
+	// The user was mentioned in a note
+	mention?: ChatMention;
+	// Someone else is typing a reply in a chat the user reads
+	composing?: ComposingEvent;
 }
 
 export interface ChatTagging {
