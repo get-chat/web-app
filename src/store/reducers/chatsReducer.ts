@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { CHAT_KEY_PREFIX } from '@src/Constants';
 import { ChatList } from '@src/types/chats';
 import { ContactSavedName } from '@src/types/persons';
+import { ThreadController } from '@src/types/chatHandover';
 
 interface ChatsState {
 	value: ChatList;
@@ -83,6 +84,31 @@ const chatsSlice = createSlice({
 				state.value = { ...state.value };
 			}
 		},
+		setChatBlocked: (
+			state,
+			action: PayloadAction<{ waId: string; blocked: boolean }>
+		) => {
+			const existingChat = state.value[CHAT_KEY_PREFIX + action.payload.waId];
+			if (existingChat) {
+				existingChat.contact.blocked = action.payload.blocked;
+				// Trigger update
+				state.value = { ...state.value };
+			}
+		},
+		setChatThreadController: (
+			state,
+			action: PayloadAction<{
+				waId: string;
+				threadController: ThreadController;
+			}>
+		) => {
+			const existingChat = state.value[CHAT_KEY_PREFIX + action.payload.waId];
+			if (existingChat) {
+				existingChat.thread_controller = action.payload.threadController;
+				// Trigger update
+				state.value = { ...state.value };
+			}
+		},
 		setChatSavedNames: (state, action: PayloadAction<ContactSavedName[]>) => {
 			let isChanged = false;
 			action.payload.forEach(({ wa_id, saved_name, initials }) => {
@@ -109,6 +135,8 @@ export const {
 	setChatAssignment,
 	setChatTagging,
 	setChatResolved,
+	setChatBlocked,
+	setChatThreadController,
 	setChatSavedNames,
 } = chatsSlice.actions;
 

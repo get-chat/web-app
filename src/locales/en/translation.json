@@ -773,5 +773,13 @@
 	"Back to replying": "",
 	"Write an internal note": "",
 	"Save note": "",
-	"Unread mentions: %s": ""
+	"Unread mentions: %s": "",
+	"Waiting": "",
+	"Open chats": "",
+	"Change maximum of open chats": "",
+	"Maximum of open chats": "",
+	"Inbox default": "",
+	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "",
+	"Change the default of the inbox": "",
+	"Enter a whole number, or leave the field empty.": ""
 }

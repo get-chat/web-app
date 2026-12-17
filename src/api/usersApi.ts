@@ -7,13 +7,18 @@ import {
 	CreateUserResponse,
 	UpdateUserAvailabilityRequest,
 	UpdateUserAvailabilityResponse,
+	UpdateUserRequest,
 	User,
 } from '@src/types/users';
 import api from './axiosInstance';
 
-export const fetchUsers = async (limit?: number) => {
+// `includeOpenChats` adds `open_chats` and `effective_max_open_chats` to the users
+export const fetchUsers = async (limit?: number, includeOpenChats = false) => {
 	const response = await axios.get<PaginatedResponse<User>>('/users/', {
-		params: limit ? { limit } : {},
+		params: {
+			...(limit && { limit }),
+			...(includeOpenChats && { include_open_chats: true }),
+		},
 	});
 	return response.data;
 };
@@ -33,6 +38,12 @@ export const updateUserAvailability = async (
 		`/users/${user_id}/availability`,
 		data
 	);
+	return response.data;
+};
+
+// Admin only
+export const updateUser = async (user_id: number, data: UpdateUserRequest) => {
+	const response = await api.patch<User>(`/users/${user_id}/`, data);
 	return response.data;
 };
 

@@ -1,4 +1,4 @@
-import { isChatExpired } from '@src/helpers/ChatHelper';
+import { isChatExpired, isChatWaiting } from '@src/helpers/ChatHelper';
 import { Chat } from '@src/types/chats';
 
 /**
@@ -103,5 +103,64 @@ describe('isChatExpired', () => {
 
 	it('treats a missing chat as expired', () => {
 		expect(isChatExpired(undefined)).toBe(true);
+	});
+});
+
+/**
+ * The same rule as the API's `waiting=true` filter: `Contact.waiting_q()` in
+ * the `inbox` repo (GC-82).
+ */
+describe('isChatWaiting', () => {
+	const buildWaitingChat = (
+		chat: Partial<Chat> = {},
+		contact: Partial<Chat['contact']> = {}
+	): Chat =>
+		({
+			wa_id: '905383192532',
+			assigned_to_user: null,
+			assigned_group: null,
+			thread_controller: null,
+			...chat,
+			contact: {
+				wa_id: '905383192532',
+				resolved: false,
+				blocked: false,
+				...contact,
+			},
+		} as unknown as Chat);
+
+	it('is an unresolved chat without a user', () => {
+		expect(isChatWaiting(buildWaitingChat())).toBe(true);
+	});
+
+	it('may have a group', () => {
+		const chat = buildWaitingChat({ assigned_group: { id: 5, name: 'Sales' } });
+		expect(isChatWaiting(chat)).toBe(true);
+	});
+
+	it('may have been handed over by Meta Business Agent', () => {
+		const chat = buildWaitingChat({ thread_controller: 'inbox' });
+		expect(isChatWaiting(chat)).toBe(true);
+	});
+
+	it.each([
+		[
+			'assigned to a user',
+			buildWaitingChat({
+				assigned_to_user: { id: 1 } as Chat['assigned_to_user'],
+			}),
+		],
+		['resolved', buildWaitingChat({}, { resolved: true })],
+		['blocked', buildWaitingChat({}, { blocked: true })],
+		[
+			'answered by Meta Business Agent',
+			buildWaitingChat({ thread_controller: 'mba' }),
+		],
+	])('is not a chat that is %s', (_, chat) => {
+		expect(isChatWaiting(chat)).toBe(false);
+	});
+
+	it('is false without a chat', () => {
+		expect(isChatWaiting(undefined)).toBe(false);
 	});
 });

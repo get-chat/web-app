@@ -1,5 +1,7 @@
 import chatsReducer, {
+	setChatBlocked,
 	setChatSavedNames,
+	setChatThreadController,
 } from '@src/store/reducers/chatsReducer';
 import { Chat } from '@src/types/chats';
 
@@ -89,5 +91,50 @@ describe('setChatSavedNames', () => {
 		);
 
 		expect(state).toBe(before);
+	});
+});
+
+/** What takes a chat out of the waiting chats without an assignment (GC-82) */
+describe('setChatBlocked and setChatThreadController', () => {
+	const WA_ID = '905383192532';
+
+	it('marks a contact as blocked and unblocked', () => {
+		const before = initialState();
+		const blocked = chatsReducer(
+			before,
+			setChatBlocked({ waId: WA_ID, blocked: true })
+		);
+		expect(blocked.value.chat_905383192532.contact.blocked).toBe(true);
+		// A new list, so that the sidebar filters again
+		expect(blocked.value).not.toBe(before.value);
+
+		const unblocked = chatsReducer(
+			blocked,
+			setChatBlocked({ waId: WA_ID, blocked: false })
+		);
+		expect(unblocked.value.chat_905383192532.contact.blocked).toBe(false);
+	});
+
+	it('records who answers the chat', () => {
+		const before = initialState();
+		const state = chatsReducer(
+			before,
+			setChatThreadController({ waId: WA_ID, threadController: 'mba' })
+		);
+		expect(state.value.chat_905383192532.thread_controller).toBe('mba');
+		expect(state.value).not.toBe(before.value);
+	});
+
+	it('leaves the state untouched for chats that are not loaded', () => {
+		const before = initialState();
+		expect(
+			chatsReducer(before, setChatBlocked({ waId: '1', blocked: true }))
+		).toBe(before);
+		expect(
+			chatsReducer(
+				before,
+				setChatThreadController({ waId: '1', threadController: 'mba' })
+			)
+		).toBe(before);
 	});
 });

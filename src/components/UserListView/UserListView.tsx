@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import BidiText from '@src/components/BidiText';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PersonAddAltIcon from '@src/components/icons/PersonAdd';
 import InfoOutlinedIcon from '@src/components/icons/Info';
 import CloseIcon from '@src/components/icons/Close';
+import EditIcon from '@src/components/icons/Edit';
 import { fetchUsers, updateUserAvailability } from '@src/api/usersApi';
 import { User, UserAvailabilityEvent, UserList } from '@src/types/users';
 import CustomAvatar from '@src/components/CustomAvatar';
@@ -19,6 +20,8 @@ import PanelHeader from '@src/components/PanelHeader';
 import { cn } from '@src/lib/utils';
 import { useAppSelector } from '@src/store/hooks';
 import { getUserRoleLabel, sortUsers } from '@src/helpers/UserHelper';
+import MaxOpenChatsDialog from '@src/components/MaxOpenChatsDialog';
+import OpenChatsCount from '@src/components/OpenChatsCount';
 import CreateUserDialog from '@src/components/CreateUserDialog';
 import { Button } from '@src/components/ui/button';
 import { Spinner } from '@src/components/ui/spinner';
@@ -46,12 +49,14 @@ const UserListView: React.FC<Props> = ({
 	const isAdmin = currentUser?.profile?.role === 'admin';
 	const canChangeAvailability = isUserAvailabilityFeatureEnabled && isAdmin;
 	const canCreateUsers = isAdmin && !isReadOnly;
+	const canChangeMaxOpenChats = canChangeAvailability && !isReadOnly;
 
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [error, setError] = useState<string>();
 	const [users, setUsers] = useState<UserList>({});
 	const [isCreateUserDialogVisible, setCreateUserDialogVisible] =
 		useState(false);
+	const [maxOpenChatsUser, setMaxOpenChatsUser] = useState<User>();
 
 	useEffect(() => {
 		listUsers();
@@ -88,11 +93,20 @@ const UserListView: React.FC<Props> = ({
 		};
 	}, [users]);
 
-	const listUsers = async () => {
-		setIsLoading(true);
-		setError(undefined);
+	// Counts the requests: an earlier one may answer after a later one
+	const lastRequest = useRef(0);
+
+	// `isRefresh` keeps the list on screen meanwhile, and if it fails
+	const listUsers = async (isRefresh = false) => {
+		const request = ++lastRequest.current;
+		if (!isRefresh) {
+			setIsLoading(true);
+			setError(undefined);
+		}
 		try {
-			const data = await fetchUsers(1000);
+			const data = await fetchUsers(1000, true);
+			if (request !== lastRequest.current) return;
+
 			const userList: UserList = {};
 			data.results.forEach((user: User) => {
 				userList[user.id] = user;
@@ -100,9 +114,9 @@ const UserListView: React.FC<Props> = ({
 			setUsers(userList);
 		} catch (error) {
 			console.error('Error in listUsers', error);
-			setError('Users could not be loaded.');
+			if (!isRefresh) setError('Users could not be loaded.');
 		} finally {
-			setIsLoading(false);
+			if (!isRefresh) setIsLoading(false);
 		}
 	};
 
@@ -132,6 +146,8 @@ const UserListView: React.FC<Props> = ({
 			});
 			// Update local state
 			updateSingleUserAvailability(userId, data.is_available);
+			// It also hands out chats, or takes them away
+			listUsers(true);
 		} catch (error: any | AxiosError) {
 			console.error(error);
 		}
@@ -222,6 +238,25 @@ const UserListView: React.FC<Props> = ({
 									>
 										{details}
 									</div>
+									{isUserAvailabilityFeatureEnabled && (
+										// No maximum applies without that feature
+										<div className="flex items-center gap-1 text-[12px] text-muted-foreground">
+											<span>{t('Open chats')}:</span>
+											<OpenChatsCount user={user} />
+											{canChangeMaxOpenChats && (
+												<Button
+													variant="ghost"
+													color="neutral"
+													size="none"
+													className="size-5 rounded-full [&_.app-icon]:size-3.5!"
+													aria-label={t('Change maximum of open chats')}
+													onClick={() => setMaxOpenChatsUser(user)}
+												>
+													<EditIcon />
+												</Button>
+											)}
+										</div>
+									)}
 								</div>
 
 								{isUserAvailabilityFeatureEnabled &&
@@ -273,8 +308,17 @@ const UserListView: React.FC<Props> = ({
 			<CreateUserDialog
 				open={isCreateUserDialogVisible}
 				setOpen={setCreateUserDialogVisible}
-				onCreated={listUsers}
+				onCreated={() => listUsers()}
 			/>
+
+			{maxOpenChatsUser && (
+				<MaxOpenChatsDialog
+					user={maxOpenChatsUser}
+					onClose={() => setMaxOpenChatsUser(undefined)}
+					// A higher maximum hands over waiting chats at once
+					onSaved={() => listUsers(true)}
+				/>
+			)}
 		</div>
 	);
 };

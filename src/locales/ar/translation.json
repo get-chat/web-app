@@ -797,5 +797,13 @@
 	"Back to replying": "العودة إلى الرد",
 	"Write an internal note": "اكتب ملاحظة داخلية",
 	"Save note": "حفظ الملاحظة",
-	"Unread mentions: %s": "إشارات غير مقروءة: %s"
+	"Unread mentions: %s": "إشارات غير مقروءة: %s",
+	"Waiting": "في الانتظار",
+	"Open chats": "المحادثات المفتوحة",
+	"Change maximum of open chats": "تغيير الحد الأقصى للمحادثات المفتوحة",
+	"Maximum of open chats": "الحد الأقصى للمحادثات المفتوحة",
+	"Inbox default": "القيمة الافتراضية",
+	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "يتخطى الإسناد التلقائي هذا المستخدم عندما يصل عدد محادثاته المفتوحة إلى هذا الحد. اتركه فارغًا لاستخدام القيمة الافتراضية لصندوق الوارد، أو أدخل 0 لعدم إسناد أي محادثات تلقائيًا.",
+	"Change the default of the inbox": "تغيير القيمة الافتراضية لصندوق الوارد",
+	"Enter a whole number, or leave the field empty.": "أدخل عددًا صحيحًا أو اترك الحقل فارغًا."
 }

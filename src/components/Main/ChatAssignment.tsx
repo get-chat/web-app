@@ -5,11 +5,14 @@ import { prepareUserLabel, sortUsers } from '@src/helpers/UserHelper';
 import { AxiosError } from 'axios';
 import { sortGroups } from '@src/helpers/GroupsHelper';
 import { GroupList } from '@src/types/groups';
+import { UserList } from '@src/types/users';
 import { fetchGroups } from '@src/api/groupsApi';
+import { fetchUsers } from '@src/api/usersApi';
 import {
 	fetchChatAssignment,
 	updateChatAssignment,
 } from '@src/api/chatAssignmentApi';
+import OpenChatsCount from '@src/components/OpenChatsCount';
 import { Button } from '@src/components/ui/button';
 import {
 	Dialog,
@@ -52,6 +55,8 @@ const ChatAssignment: React.FC<Props> = ({ open, setOpen, waId }) => {
 
 	const [isLoading, setLoading] = useState(true);
 	const [groups, setGroups] = useState<GroupList>({});
+	// The users again, with how many open chats they have right now
+	const [usersWithOpenChats, setUsersWithOpenChats] = useState<UserList>({});
 	const [assignedToUser, setAssignedToUser] = useState<number | null>(null);
 	const [assignedGroup, setAssignedGroup] = useState<number | null>(null);
 	const [tempAssignedToUser, setTempAssignedToUser] = useState('null');
@@ -60,6 +65,7 @@ const ChatAssignment: React.FC<Props> = ({ open, setOpen, waId }) => {
 
 	useEffect(() => {
 		listGroups();
+		listOpenChats();
 	}, []);
 
 	const close = () => {
@@ -120,6 +126,18 @@ const ChatAssignment: React.FC<Props> = ({ open, setOpen, waId }) => {
 			console.error(error);
 		} finally {
 			await retrieveChatAssignment();
+		}
+	};
+
+	// The dialog does not wait for it, and works without it
+	const listOpenChats = async () => {
+		try {
+			const data = await fetchUsers(5000, true);
+			setUsersWithOpenChats(
+				Object.fromEntries(data.results.map((user) => [user.id, user]))
+			);
+		} catch (error) {
+			console.error(error);
 		}
 	};
 
@@ -201,6 +219,11 @@ const ChatAssignment: React.FC<Props> = ({ open, setOpen, waId }) => {
 										key={user.id?.toString()}
 										value={user.id?.toString()}
 										disabled={isAdmin ? false : user.id !== currentUser?.id}
+										trailing={
+											usersWithOpenChats[user.id] && (
+												<OpenChatsCount user={usersWithOpenChats[user.id]} />
+											)
+										}
 									>
 										{prepareUserLabel(user)}
 									</SelectItem>

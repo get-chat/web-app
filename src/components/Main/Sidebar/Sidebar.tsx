@@ -95,6 +95,7 @@ import DateRangeIcon from '@src/components/icons/DateRange';
 import SettingsIcon from '@src/components/icons/Settings';
 import FilterOption from '@src/components/FilterOption';
 import PersonIcon from '@src/components/icons/Person';
+import HourglassBottomIcon from '@src/components/icons/HourglassBottom';
 import GroupIcon from '@src/components/icons/Group';
 import GroupsIcon from '@src/components/icons/Groups';
 import FilterListIcon from '@src/components/icons/FilterList';
@@ -117,7 +118,6 @@ import {
 	mergeNewMessages,
 	setNewMessages,
 } from '@src/store/reducers/newMessagesReducer';
-import { isUserInGroup } from '@src/helpers/UserHelper';
 import { mergeMessagingWindow } from '@src/helpers/PersonHelper';
 import { getChatPath } from '@src/helpers/RouteHelper';
 import { Tag } from '@src/types/tags';
@@ -129,6 +129,9 @@ import {
 	getChatContactProfileName,
 	getLastIncomingMessageTimestamp,
 	getLastMessageTimestamp,
+	isChatAssignedToGroupId,
+	isChatAssignedToUser,
+	isChatAssignedToUserAnyGroup,
 	setChatContactName,
 } from '@src/helpers/ChatHelper';
 import {
@@ -239,6 +242,8 @@ const Sidebar: React.FC<Props> = ({
 		setFilterUnread,
 		filterIsGroup,
 		setFilterIsGroup,
+		filterWaiting,
+		setFilterWaiting,
 	} = useChatFilters();
 
 	const { waId } = useParams();
@@ -270,11 +275,13 @@ const Sidebar: React.FC<Props> = ({
 				filterAssignedToMe,
 				filterAssignedGroupId,
 				filterUnread,
-				filterIsGroup
+				filterIsGroup,
+				filterWaiting
 			);
 		});
 	}, [
 		filterIsGroup,
+		filterWaiting,
 		chats,
 		currentUser,
 		newMessages,
@@ -298,6 +305,42 @@ const Sidebar: React.FC<Props> = ({
 		() => getObjLength(filteredChats),
 		[filteredChats]
 	);
+
+	// How many of the loaded chats the API counts too, to load more from there.
+	// Not all of them: some have left the filter since they were loaded.
+	const loadedChatsCount = useMemo(() => {
+		if (!currentUser || !filterAssignedGroupId) return filteredChatsCount;
+
+		// `assigned_group` returns the user's own chats and those of all their
+		// groups, whichever group is chosen. The list hides the others.
+		return Object.values(chats).filter(
+			(chat) =>
+				(isChatAssignedToUser(chat, currentUser) ||
+					isChatAssignedToUserAnyGroup(chat, currentUser)) &&
+				filterChat(
+					currentUser,
+					chat,
+					newMessages,
+					filterTagId,
+					filterAssignedToMe,
+					undefined,
+					filterUnread,
+					filterIsGroup,
+					filterWaiting
+				)
+		).length;
+	}, [
+		filteredChatsCount,
+		filterIsGroup,
+		filterWaiting,
+		chats,
+		currentUser,
+		newMessages,
+		filterTagId,
+		filterAssignedToMe,
+		filterAssignedGroupId,
+		filterUnread,
+	]);
 
 	const [searchedKeyword, setSearchedKeyword] = useState('');
 	const [chatMessages, setChatMessages] = useState<ChatMessageList>({});
@@ -414,6 +457,7 @@ const Sidebar: React.FC<Props> = ({
 		filterEndDate,
 		filterUnread,
 		filterIsGroup,
+		filterWaiting,
 	]);
 
 	useEffect(() => {
@@ -576,7 +620,12 @@ const Sidebar: React.FC<Props> = ({
 	useEffect(() => {
 		const onChatAssignment = function (msg: string, data: any) {
 			// Handle event inside helper method
-			const result = handleChatAssignmentEvent(currentUser, { ...chats }, data);
+			const result = handleChatAssignmentEvent(
+				currentUser,
+				{ ...chats },
+				data,
+				filterWaiting
+			);
 
 			const isChatsChanged = result?.isChatsChanged ?? false;
 			const chatsCurrentState = result?.chats ?? {};
@@ -589,7 +638,8 @@ const Sidebar: React.FC<Props> = ({
 				dispatch(setChats({ ...sortedNextState }));
 			}
 
-			if (newMissingChats.length > 0) {
+			// Not while searching: they may not match the keyword
+			if (newMissingChats.length > 0 && keyword.trim().length === 0) {
 				setMissingChats((prevState) => {
 					let nextState = prevState.concat(newMissingChats);
 
@@ -607,7 +657,7 @@ const Sidebar: React.FC<Props> = ({
 		return () => {
 			PubSub.unsubscribe(chatAssignmentEventToken);
 		};
-	}, [chats, missingChats]);
+	}, [chats, missingChats, filterWaiting, keyword]);
 
 	useEffect(() => {
 		let intervalId = setInterval(function () {
@@ -652,6 +702,7 @@ const Sidebar: React.FC<Props> = ({
 		filterAssignedToMe,
 		filterAssignedGroupId,
 		filterIsGroup,
+		filterWaiting,
 	]);
 
 	useEffect(() => {
@@ -679,7 +730,7 @@ const Sidebar: React.FC<Props> = ({
 						el.scrollHeight - el.scrollTop - el.clientHeight <
 						CHAT_LIST_SCROLL_OFFSET
 					) {
-						listChats(false, getObjLength(chats), false);
+						listChats(false, loadedChatsCount, false);
 					}
 				}
 			}, 100);
@@ -691,7 +742,7 @@ const Sidebar: React.FC<Props> = ({
 			clearTimeout(debounceTimer);
 			chatsContainerCopy?.removeEventListener('scroll', handleScroll);
 		};
-	}, [chats, keyword, filterTagId]);
+	}, [chats, loadedChatsCount, keyword, filterTagId]);
 
 	const search = async (_keyword: string) => {
 		setKeyword(_keyword);
@@ -753,6 +804,7 @@ const Sidebar: React.FC<Props> = ({
 					messages_since_time: messagesSinceTime,
 					unread: filterUnread ? true : undefined,
 					is_group: filterIsGroup ? true : undefined,
+					waiting: filterWaiting ? true : undefined,
 				},
 				dynamicFilters,
 				abortControllerRef.current?.signal
@@ -872,10 +924,7 @@ const Sidebar: React.FC<Props> = ({
 					return;
 				}
 			} else if (filterAssignedGroupId) {
-				if (
-					!data.assigned_group ||
-					isUserInGroup(currentUser, data.assigned_group.id)
-				) {
+				if (!isChatAssignedToGroupId(data, filterAssignedGroupId)) {
 					console.log(
 						'Chat will not be displayed as it does not belong to current tab.'
 					);
@@ -1036,7 +1085,8 @@ const Sidebar: React.FC<Props> = ({
 			filterTagId ||
 			filterStartDate ||
 			filterUnread ||
-			filterIsGroup
+			filterIsGroup ||
+			filterWaiting
 	);
 	const isForceDisplayFilters = isFiltersVisible || isAnyActiveFilter;
 	const activeFilterTag = tags?.find((item) => item.id === filterTagId);
@@ -1324,6 +1374,13 @@ const Sidebar: React.FC<Props> = ({
 									isActive={filterAssignedToMe}
 									onClick={() => setFilterAssignedToMe(!filterAssignedToMe)}
 									onClear={() => setFilterAssignedToMe(false)}
+								/>
+								<FilterOption
+									icon={<HourglassBottomIcon />}
+									label={t('Waiting')}
+									isActive={filterWaiting}
+									onClick={() => setFilterWaiting(!filterWaiting)}
+									onClear={() => setFilterWaiting(false)}
 								/>
 								<FilterOption
 									icon={<GroupIcon />}

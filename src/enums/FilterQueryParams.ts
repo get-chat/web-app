@@ -9,6 +9,7 @@ enum FilterQueryParams {
 	MESSAGES_BEFORE_TIME = 'cf_messages_before_time',
 	UNREAD = 'cf_unread',
 	IS_GROUP = 'cf_is_group',
+	WAITING = 'cf_waiting',
 }
 
 export default FilterQueryParams;

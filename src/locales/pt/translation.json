@@ -685,5 +685,13 @@
 	"Back to replying": "Voltar a responder",
 	"Write an internal note": "Escreva uma nota interna",
 	"Save note": "Salvar nota",
-	"Unread mentions: %s": "Menções não lidas: %s"
+	"Unread mentions: %s": "Menções não lidas: %s",
+	"Waiting": "Aguardando",
+	"Open chats": "Bate-papos abertos",
+	"Change maximum of open chats": "Alterar o máximo de bate-papos abertos",
+	"Maximum of open chats": "Máximo de bate-papos abertos",
+	"Inbox default": "Valor padrão",
+	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "A atribuição automática ignora este usuário quando ele atinge este número de bate-papos abertos. Deixe em branco para usar o padrão da caixa de entrada ou digite 0 para não atribuir bate-papos automaticamente.",
+	"Change the default of the inbox": "Alterar o padrão da caixa de entrada",
+	"Enter a whole number, or leave the field empty.": "Digite um número inteiro ou deixe o campo em branco."
 }

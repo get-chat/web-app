@@ -2118,3 +2118,27 @@ msgstr "Guardar nota"
 
 msgid "Unread mentions: %s"
 msgstr "Menciones sin leer: %s"
+
+msgid "Waiting"
+msgstr "En espera"
+
+msgid "Open chats"
+msgstr "Chats abiertos"
+
+msgid "Change maximum of open chats"
+msgstr "Cambiar el máximo de chats abiertos"
+
+msgid "Maximum of open chats"
+msgstr "Máximo de chats abiertos"
+
+msgid "Inbox default"
+msgstr "Valor predeterminado"
+
+msgid "Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats."
+msgstr "La asignación automática omite a este usuario cuando alcanza este número de chats abiertos. Déjelo vacío para usar el valor predeterminado de la bandeja de entrada o introduzca 0 para no asignarle chats automáticamente."
+
+msgid "Change the default of the inbox"
+msgstr "Cambiar el valor predeterminado de la bandeja de entrada"
+
+msgid "Enter a whole number, or leave the field empty."
+msgstr "Introduzca un número entero o deje el campo vacío."

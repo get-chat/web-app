@@ -688,5 +688,13 @@
 	"Back to replying": "Wróć do odpowiadania",
 	"Write an internal note": "Napisz notatkę wewnętrzną",
 	"Save note": "Zapisz notatkę",
-	"Unread mentions: %s": "Nieprzeczytane wzmianki: %s"
+	"Unread mentions: %s": "Nieprzeczytane wzmianki: %s",
+	"Waiting": "Oczekujące",
+	"Open chats": "Otwarte czaty",
+	"Change maximum of open chats": "Zmień maksymalną liczbę otwartych czatów",
+	"Maximum of open chats": "Maksymalna liczba otwartych czatów",
+	"Inbox default": "Wartość domyślna",
+	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "Automatyczne przypisywanie pomija tego użytkownika, gdy ma tyle otwartych czatów. Pozostaw puste, aby użyć wartości domyślnej skrzynki odbiorczej, lub wpisz 0, aby nie przypisywać czatów automatycznie.",
+	"Change the default of the inbox": "Zmień wartość domyślną skrzynki odbiorczej",
+	"Enter a whole number, or leave the field empty.": "Wpisz liczbę całkowitą lub pozostaw pole puste."
 }

@@ -7,6 +7,7 @@ export interface UserPreference {
 		filterEndDate?: number;
 		filterUnread?: boolean;
 		filterIsGroup?: boolean;
+		filterWaiting?: boolean;
 	};
 	dynamicFilters?: { [key: string]: any };
 	weekStartsOn?: number;
