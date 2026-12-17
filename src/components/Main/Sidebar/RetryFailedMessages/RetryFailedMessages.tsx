@@ -40,7 +40,10 @@ const RetryFailedMessages: React.FC<Props> = ({
 
 	const dateFormat = 'H:mm';
 
-	const resendMessage = () => {
+	const resendMessage = (event: React.MouseEvent) => {
+		// It navigates itself, below
+		event.preventDefault();
+
 		// Set all failed pending message as willRetry so queue will retry automatically
 		dispatch(retryFailedPendingMessages());
 
