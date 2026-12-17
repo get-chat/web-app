@@ -46,6 +46,8 @@ const useIntegrationApiBaseURL = () => {
 				if (error.response?.status !== 403) {
 					// Revert api base url
 					api.defaults.baseURL = storedApiBaseURL ?? config.API_BASE_URL;
+					onComplete?.();
+					return;
 				}
 
 				inboxRespondsCallback();

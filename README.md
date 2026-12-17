@@ -22,7 +22,6 @@ Before you run it, you must create the `config.json` file in `public` folder if 
 	"APP_GOOGLE_MAPS_API_KEY": "${APP_GOOGLE_MAPS_API_KEY}",
 	"APP_IS_READ_ONLY": "${APP_IS_READ_ONLY}"
 }
-
 ```
 
 ### API Base URL
@@ -31,9 +30,10 @@ Specify the Rest API URL as the value of `API_BASE_URL` inside the config.
 
 `API_BASE_URL` should be set to `/api/v1/` to use same address as get.chat Web App runs on.
 
-
 ### Sentry
+
 Sentry is a developer-first error tracking and performance monitoring platform that helps developers see what actually matters, solve quicker, and learn continuously about their applications.
+
 #### Change Sentry DSN Key
 
 If you forked this project and want to keep Sentry integration enabled, please make sure to use your own Sentry DSN key (https://docs.sentry.io/product/sentry-basics/dsn-explainer/).
@@ -96,7 +96,6 @@ axios
 
 In order to display Google Maps Embed API in location messages, you need to provide a `Google Maps API key` in `public/config.json` for `APP_GOOGLE_MAPS_API_KEY`.
 
-
 ## Environment variables
 
 `REACT_APP_TITLE`: Application (page) title.
@@ -122,14 +121,14 @@ In order to display Google Maps Embed API in location messages, you need to prov
 ## How to add translations of a new language
 
 - Find the ISO 639-1 code of the language you will be adding. For example `es` for Spanish.
-You can find the full list of languages codes in 639-1 at https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
+  You can find the full list of languages codes in 639-1 at https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
 
 - Create a new folder in `/src/locales/` with the language code as its name.
 
 - Copy the main PO file `/src/locales/en/translation.po` into the new language directory and add the translations.
 
 - Run the following command by changing `en` to the new language code:
-`lang="en";i18next-conv --compatibilityJSON v4 -l $lang -s ./src/locales/${lang}/translation.po -t ./src/locales/${lang}/translation.json`
+  `lang="en";i18next-conv --compatibilityJSON v4 -l $lang -s ./src/locales/${lang}/translation.po -t ./src/locales/${lang}/translation.json`
 
 - Open `/src/i18n.ts` and add the new language to `resources` object in `init` options by importing the JSON translation output.
 
@@ -194,7 +193,7 @@ Use the theme tokens instead of raw values:
 
 - `keep_refresh_token`: Option to keep refresh token after use. See for more information: https://docs.get.chat/wa-integration-api/#tag/Authorization/operation/convertRefreshToken
 
-- `integration_api_base_url`: Changes the API base URL for the inbox.
+- `integration_api_base_url`: Changes the API base URL for the inbox. Only get.chat inboxes are accepted (`*.inbox.getchat.360dialog.io`); any other server is ignored, as it would receive the user's credentials. A self-hosted web app sets its server with `API_BASE_URL`.
 
 - `cf_<any_chat_filter>`: Filters the chats initially. Any chat filter documented here can be used with `cf_` prefix: https://docs.get.chat/wa-integration-api/#tag/Chats/operation/listChats
 
@@ -221,11 +220,7 @@ This happens because the **Clipboard API** (e.g., `navigator.clipboard.writeText
 Add the `allow="clipboard-write"` attribute to the `<iframe>` tag to enable clipboard operations:
 
 ```html
-<iframe
-  src="https://..."
-  allow="clipboard-write"
-  ...>
-</iframe>
+<iframe src="https://..." allow="clipboard-write" ...> </iframe>
 ```
 
 This permission is required for any clipboard-related features to work inside the iframe context.
@@ -269,7 +264,6 @@ Check all files and output the result of the check to the console
 ### `pnpm lint:prettier:fix`
 
 Check all files and auto fix all of them
-
 
 ## Testing
 
