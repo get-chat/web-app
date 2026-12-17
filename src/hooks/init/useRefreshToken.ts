@@ -1,7 +1,8 @@
 import { getURLParams } from '@src/helpers/URLHelper';
 import { clearUserSession } from '@src/helpers/ApiHelper';
 import { AxiosError } from 'axios';
-import { clearHubPartnerId, storeToken } from '@src/helpers/StorageHelper';
+import { clearHubLink, getHubLink, getToken } from '@src/helpers/StorageHelper';
+import { enterInbox, setAvailableOnEntry } from '@src/helpers/InboxHelper';
 import { convertRefreshToken } from '@src/api/authApi';
 
 const useRefreshToken = () => {
@@ -9,8 +10,12 @@ const useRefreshToken = () => {
 		const refreshToken = getURLParams().get('refresh_token');
 		const keepRefreshToken = getURLParams().get('keep_refresh_token') === '1';
 		if (refreshToken) {
-			// Clear existing user session
-			clearUserSession(undefined, undefined, undefined);
+			// A link moves a logged-in user to its inbox, like the inbox switcher
+			const isSwitchingInbox = !!getToken() && !!getHubLink().channelId;
+			if (!isSwitchingInbox) {
+				// Clear existing user session
+				clearUserSession(undefined, undefined, undefined);
+			}
 
 			// Converting refresh token
 			try {
@@ -18,11 +23,13 @@ const useRefreshToken = () => {
 					refresh_token: refreshToken,
 					keep_refresh_token: keepRefreshToken,
 				});
-				// Store token in local storage
-				storeToken(data.token);
-				// The Hub link's partner did its job; a failed conversion keeps
-				// it for the retry
-				clearHubPartnerId();
+				await enterInbox(data.token);
+				if (isSwitchingInbox) {
+					await setAvailableOnEntry().catch(console.error);
+				}
+				// The Hub link did its job; a failed conversion keeps it for
+				// the retry
+				clearHubLink();
 			} catch (error: any | AxiosError) {
 				const reason = btoa(error.response?.data?.reason ?? '');
 

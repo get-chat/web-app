@@ -394,40 +394,41 @@ export const clearMessageDrafts = () => {
 	);
 };
 
-// The partner a Hub link opens this Inbox as (GC-86): "Login with 360dialog"
-// signs in to 360dialog as that partner. sessionStorage, as it belongs to
-// the Hub link this tab was opened with.
-const SESSION_TAG_HUB_PARTNER_ID = 'hub_partner_id';
+// What the link this tab was opened with asks of the login. sessionStorage, as
+// it belongs to this tab: a failed 360dialog login comes back without it, and
+// the retry needs it.
+export interface HubLink {
+	// The partner to log in to 360dialog as (GC-86)
+	partnerId?: string;
+	// The 360dialog channel whose inbox to open, as a shared instance has many
+	channelId?: string;
+}
 
-// A browser that blocks storage throws on window.sessionStorage: the hint is
+const SESSION_TAG_HUB_LINK = 'hub_link';
+
+// A browser that blocks storage throws on window.sessionStorage: the link is
 // then simply not kept
-const getSessionStorage = (): Storage | null => {
+export const getHubLink = (): HubLink => {
 	try {
-		return window.sessionStorage;
+		return JSON.parse(
+			window.sessionStorage.getItem(SESSION_TAG_HUB_LINK) ?? '{}'
+		);
 	} catch (e) {
-		return null;
+		return {};
 	}
 };
 
-export const getHubPartnerId = (): string | null => {
+export const storeHubLink = (link: HubLink) => {
 	try {
-		return getSessionStorage()?.getItem(SESSION_TAG_HUB_PARTNER_ID) ?? null;
-	} catch (e) {
-		return null;
-	}
-};
-
-export const storeHubPartnerId = (partnerId: string) => {
-	try {
-		getSessionStorage()?.setItem(SESSION_TAG_HUB_PARTNER_ID, partnerId);
+		window.sessionStorage.setItem(SESSION_TAG_HUB_LINK, JSON.stringify(link));
 	} catch (e) {
 		// Not kept
 	}
 };
 
-export const clearHubPartnerId = () => {
+export const clearHubLink = () => {
 	try {
-		getSessionStorage()?.removeItem(SESSION_TAG_HUB_PARTNER_ID);
+		window.sessionStorage.removeItem(SESSION_TAG_HUB_LINK);
 	} catch (e) {
 		// Nothing kept
 	}

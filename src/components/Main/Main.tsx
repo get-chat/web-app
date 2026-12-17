@@ -75,6 +75,7 @@ import { setGroups } from '@src/store/reducers/groupsReducer';
 import useResolveContacts from '@src/hooks/useResolveContacts';
 import useUnmountTransition from '@src/hooks/useUnmountTransition';
 import useLoadBranding from '@src/hooks/useLoadBranding';
+import useFollowLoginInOtherTab from '@src/hooks/useFollowLoginInOtherTab';
 import { getLogoUrl } from '@src/helpers/BrandingHelper';
 import { cn } from '@src/lib/utils';
 import MessageStatuses from '@src/components/MessageStatuses';
@@ -143,6 +144,8 @@ function useQuery() {
 
 const Main: React.FC = () => {
 	const config = useContext(AppConfigContext);
+
+	useFollowLoginInOtherTab();
 
 	const {
 		loadingProgress,

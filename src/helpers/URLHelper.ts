@@ -1,3 +1,5 @@
+import type { HubLink } from '@src/helpers/StorageHelper';
+
 export const isLocalHost = () => {
 	return ['localhost', '127.0.0.1', '10.0.2.2'].includes(
 		window.location.hostname
@@ -35,14 +37,15 @@ export const getHubURL = (apiBaseURL: string) => {
  * with a refresh_token query parameter appended after a successful login.
  * With switchAccount, the current 360dialog session is logged out first so
  * that 360dialog offers picking an account instead of silently reusing it.
- * partnerId, from the Hub's link for a partner user, makes 360dialog log in
- * as that partner; the backend still decides whether it may enter.
+ * hubLink, from the link that brought the user here: partnerId makes 360dialog
+ * log in as that partner, and channelId opens that channel's inbox instead of
+ * the one used last; the backend still decides whether the account may enter.
  */
 export const get360dialogLoginPageURL = (
 	apiBaseURL: string,
 	redirectUrl: string,
 	switchAccount = false,
-	partnerId: string | null = null
+	{ partnerId, channelId }: HubLink = {}
 ) => {
 	// apiBaseURL can be relative (same-origin deployments, e.g. "/api/v1/")
 	const origin = new URL(apiBaseURL, window.location.origin).origin;
@@ -50,7 +53,7 @@ export const get360dialogLoginPageURL = (
 		redirectUrl
 	)}${switchAccount ? '&sso_switch=1' : ''}${
 		partnerId ? `&partner_id=${encodeURIComponent(partnerId)}` : ''
-	}`;
+	}${channelId ? `&channel_id=${encodeURIComponent(channelId)}` : ''}`;
 };
 
 export const getBaseURL = () => {

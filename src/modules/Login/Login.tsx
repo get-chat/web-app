@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
 	createSearchParams,
 	useLocation,
@@ -15,10 +15,9 @@ import {
 	storeCurrentTenantId,
 	storeLastTenantId,
 	storeTenantToken,
-	storeToken,
-	clearHubPartnerId,
-	getHubPartnerId,
-	storeHubPartnerId,
+	clearHubLink,
+	getHubLink,
+	storeHubLink,
 } from '@src/helpers/StorageHelper';
 import { useTranslation } from 'react-i18next';
 import packageJson from '../../../package.json';
@@ -48,8 +47,10 @@ import {
 import { fetchBase } from '@src/api/healthApi';
 import api from '@src/api/axiosInstance';
 import { fetchCurrentUser } from '@src/api/usersApi';
+import { fetchCurrentTenant } from '@src/api/tenantsApi';
 import {
 	acceptInviteKeepingToken,
+	enterInbox,
 	setAvailableOnEntry,
 } from '@src/helpers/InboxHelper';
 import InboxList, {
@@ -147,9 +148,15 @@ const Login: React.FC = () => {
 
 	const [searchParams] = useSearchParams();
 
+	// What the link that brought the user here asks of the login
+	const hubLink = useRef(getHubLink());
+	// The account of the password form is not for the link's inbox
+	const isPasswordRefusedByLink = useRef(false);
+
 	useEffect(() => {
 		// Remove consumed params (if they exist) from the URL below
 		const params = Object.fromEntries(searchParams.entries());
+		const ssoError = params['360dialog_login_error'];
 		let hasConsumedParams = false;
 
 		if ('integration_api_base_url' in params) {
@@ -159,7 +166,7 @@ const Login: React.FC = () => {
 
 		// Error reported by the "Login with 360dialog" flow (d360_sso_button.js
 		// in the backend sends the user back here with this param on failure)
-		if ('360dialog_login_error' in params) {
+		if (ssoError) {
 			const ssoErrorMessages: { [key: string]: string } = {
 				// The account was logged out at 360dialog after this error,
 				// so trying again offers logging in with another account
@@ -169,9 +176,14 @@ const Login: React.FC = () => {
 					'Could not retrieve your 360dialog session. Please try again.',
 			};
 			setLoginError(
-				ssoErrorMessages[params['360dialog_login_error']] ??
+				ssoErrorMessages[ssoError] ??
 					'Logging in with 360dialog has failed. Please try again later.'
 			);
+			if (ssoError === 'unauthorized') {
+				// Trying another account, here, is still for the link. Coming back
+				// to the login page is not: the account may have its own inboxes.
+				clearHubLink();
+			}
 			delete params['360dialog_login_error'];
 			hasConsumedParams = true;
 		}
@@ -197,35 +209,77 @@ const Login: React.FC = () => {
 			}
 		}
 
-		// A Hub link decides whom "Login with 360dialog" signs in as: a partner
-		// user's carries partner_id, a client user's client_id. Kept for the
-		// tab, as a failed 360dialog login comes back here without it.
-		if (params['partner_id']) {
-			storeHubPartnerId(params['partner_id']);
-		} else if (
+		// A Hub link decides whom "Login with 360dialog" signs in as (a partner
+		// user's carries partner_id, a client user's client_id) and which inbox
+		// the login opens (channel_id)
+		if (
 			'partner_id' in params ||
 			'client_id' in params ||
+			'channel_id' in params ||
 			params['sso'] === '360dialog'
 		) {
-			clearHubPartnerId();
+			hubLink.current = {
+				partnerId: params['partner_id'],
+				channelId: params['channel_id'],
+			};
+			storeHubLink(hubLink.current);
 		}
 
 		// Start the "Login with 360dialog" flow automatically when requested via
 		// ?sso=360dialog, so it can be linked to directly without clicking the
-		// button. Skipped when already logged in (doFetchBase handles that). The
-		// SSO redirect target uses only the path, so the param is dropped on the
-		// way back and the flow does not restart.
-		if (
-			params['sso'] === '360dialog' &&
-			is360dialogLoginEnabled(config) &&
-			!getToken()
-		) {
-			doLoginWith360dialog();
-			return;
+		// button. The SSO redirect target uses only the path, so the param is
+		// dropped on the way back and the flow does not restart.
+		const isSsoRequested =
+			params['sso'] === '360dialog' && is360dialogLoginEnabled(config);
+
+		if (isSsoRequested || params['channel_id']) {
+			openHubLink(isSsoRequested);
+		} else if (ssoError) {
+			// Not on to an inbox logged in to: it would pass for the link's
+			offerSession();
+		} else {
+			doFetchBase();
+		}
+	}, []);
+
+	const openHubLink = async (isSsoRequested: boolean) => {
+		const { channelId } = hubLink.current;
+
+		if (getToken()) {
+			setValidatingToken(true);
+			if (!channelId || (await isLoggedInTo(channelId))) {
+				doFetchBase();
+				return;
+			}
+			setValidatingToken(false);
 		}
 
-		doFetchBase();
-	}, []);
+		if (isSsoRequested) {
+			doLoginWith360dialog();
+		} else {
+			offerSession();
+		}
+	};
+
+	// Whether the stored token is for the channel's inbox. Also when that can't
+	// be told: older backends do not name the channel, and the request may fail.
+	const isLoggedInTo = async (channelId: string) => {
+		try {
+			const tenant = await fetchCurrentTenant();
+			// Message drafts are kept per inbox: before leaving this one, its
+			// drafts have to be known as its own
+			storeCurrentTenantId(tenant.id);
+			return tenant.channel_id === undefined || tenant.channel_id === channelId;
+		} catch (error: any | AxiosError) {
+			console.error(error);
+			if ([401, 403].includes(error.response?.status)) {
+				// Not valid anymore
+				clearToken();
+				return false;
+			}
+			return true;
+		}
+	};
 
 	const doFetchBase = async () => {
 		// Token stored in local storage has priority over the backend session
@@ -236,8 +290,8 @@ const Login: React.FC = () => {
 			try {
 				await fetchBase();
 
-				// Signed in already: a Hub link's partner has nothing left to do
-				clearHubPartnerId();
+				// Signed in already: a Hub link has nothing left to do
+				clearHubLink();
 
 				// Redirect to main route
 				navigate('/main');
@@ -254,9 +308,16 @@ const Login: React.FC = () => {
 		}
 
 		// No (valid) token, check if there is a backend session (admin panel or SSO)
-		// Skipped for invalidToken error case as the session is being cleared then
-		// and while an activation link's user is choosing their password
-		if (!getToken() && errorCase !== 'invalidToken' && !activationCode) {
+		if (!getToken()) {
+			await offerSession();
+		}
+	};
+
+	// Offers to continue as the user logged in to the backend, if there is one.
+	// Skipped for invalidToken error case as the session is being cleared then
+	// and while an activation link's user is choosing their password
+	const offerSession = async () => {
+		if (errorCase !== 'invalidToken' && !activationCode) {
 			try {
 				// withCredentials sends the session cookie also cross-origin (local dev)
 				setSessionUser(await fetchCurrentUser({ withCredentials: true }));
@@ -267,6 +328,13 @@ const Login: React.FC = () => {
 	};
 
 	const continueWithSession = async () => {
+		if (getToken()) {
+			// Logged in to an inbox, but not to the one of the link
+			clearHubLink();
+			navigate('/main');
+			return;
+		}
+
 		setLoggingIn(true);
 
 		try {
@@ -289,19 +357,13 @@ const Login: React.FC = () => {
 		tenant?: Tenant,
 		account = username
 	) => {
-		// Store token in local storage
-		storeToken(token);
-		clearHubPartnerId();
+		await enterInbox(token);
+		clearHubLink();
 
 		if (tenant) {
 			storeCurrentTenantId(tenant.id);
 			storeTenantToken(account, tenant.id, token);
 			storeLastTenantId(account, tenant.id);
-		}
-
-		// Android web interface
-		if (window.AndroidWebInterface) {
-			window.AndroidWebInterface.registerUserToken(token ?? '');
 		}
 
 		// Set as available on login, if the user availability feature set is
@@ -337,10 +399,30 @@ const Login: React.FC = () => {
 			return;
 		}
 
+		const channelId = isPasswordRefusedByLink.current
+			? undefined
+			: hubLink.current.channelId;
+
 		try {
-			const data = await login({ username, password });
+			const data = await login({
+				username,
+				password,
+				...(channelId && { tenant: channelId }),
+			});
 			await completeLogin(data.token);
 		} catch (error: any | AxiosError) {
+			if (channelId && error.response?.status === 403) {
+				// The password is right, but not for the link's inbox: the next try
+				// is for the account's own
+				isPasswordRefusedByLink.current = true;
+				setLoggingIn(false);
+				setLoginError(
+					error.response.data?.reason ??
+						'An error has occurred. Please try again later.'
+				);
+				return;
+			}
+
 			// The account is in several inboxes: the inbox it used last on this
 			// device, else the user picks one
 			const tenants: Tenant[] | undefined =
@@ -469,6 +551,7 @@ const Login: React.FC = () => {
 	const doLoginWith360dialog = () => {
 		// Display the loading animation until the browser navigates away
 		setLoggingIn(true);
+		storeHubLink(hubLink.current);
 
 		// The backend login page runs the SSO round trip with 360dialog and
 		// comes back to this URL with a refresh_token query parameter, which
@@ -485,7 +568,7 @@ const Login: React.FC = () => {
 			// A backend session already offers "Continue as": using the button
 			// anyway means logging in with a different 360dialog account
 			!!sessionUser,
-			getHubPartnerId()
+			hubLink.current
 		);
 	};
 

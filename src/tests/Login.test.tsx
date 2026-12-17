@@ -10,6 +10,10 @@ import Login from '@src/modules/Login';
 
 jest.mock('@src/api/authApi');
 jest.mock('@src/helpers/StorageHelper');
+jest.mock('@src/api/tenantsApi');
+jest.mock('@src/api/healthApi');
+jest.mock('@src/api/settingsApi');
+jest.mock('@src/api/usersApi');
 
 describe('Login Component - Successful Login', () => {
 	const user = userEvent.setup();
@@ -145,7 +149,7 @@ describe('Login Component - Login with 360dialog', () => {
 			expect.any(String),
 			expect.any(String),
 			false,
-			'NXRdnAPA'
+			{ partnerId: 'NXRdnAPA' }
 		);
 
 		spy.mockRestore();
@@ -153,7 +157,7 @@ describe('Login Component - Login with 360dialog', () => {
 
 	it('keeps the partner for the retry after a failed 360dialog login', async () => {
 		// The Hub link stored it; the failed login comes back without it
-		sessionStorage.setItem('hub_partner_id', 'NXRdnAPA');
+		sessionStorage.setItem('hub_link', '{"partnerId":"NXRdnAPA"}');
 		const spy = jest
 			.spyOn(URLHelper, 'get360dialogLoginPageURL')
 			.mockReturnValue('http://backend/api/v1/auth/login/?sso=360dialog');
@@ -173,14 +177,14 @@ describe('Login Component - Login with 360dialog', () => {
 			expect.any(String),
 			expect.any(String),
 			false,
-			'NXRdnAPA'
+			{ partnerId: 'NXRdnAPA' }
 		);
 
 		spy.mockRestore();
 	});
 
 	it("a client's Hub link forgets a partner from an earlier link", () => {
-		sessionStorage.setItem('hub_partner_id', 'NXRdnAPA');
+		sessionStorage.setItem('hub_link', '{"partnerId":"NXRdnAPA"}');
 		const spy = jest
 			.spyOn(URLHelper, 'get360dialogLoginPageURL')
 			.mockReturnValue('http://backend/api/v1/auth/login/?sso=360dialog');
@@ -197,11 +201,201 @@ describe('Login Component - Login with 360dialog', () => {
 			expect.any(String),
 			expect.any(String),
 			false,
-			null
+			{}
 		);
-		expect(sessionStorage.getItem('hub_partner_id')).toBeNull();
+		expect(sessionStorage.getItem('hub_link')).toBe('{}');
 
 		spy.mockRestore();
+	});
+
+	describe('with a link to one inbox (channel_id)', () => {
+		const CONFIG = {
+			API_BASE_URL: 'http://test-api.com',
+			APP_IS_360DIALOG_LOGIN_ENABLED: 'true',
+		};
+		const LINK = '/?sso=360dialog&channel_id=sAnDbCH';
+		const STORED_LINK = '{"channelId":"sAnDbCH"}';
+		const storage = require('@src/helpers/StorageHelper');
+		const { fetchCurrentTenant } = require('@src/api/tenantsApi');
+		const { fetchBase } = require('@src/api/healthApi');
+		const { fetchUserAvailabilitySettings } = require('@src/api/settingsApi');
+		const users = require('@src/api/usersApi');
+		const { login } = require('@src/api/authApi');
+		let spy: jest.SpyInstance;
+
+		beforeEach(() => {
+			spy = jest
+				.spyOn(URLHelper, 'get360dialogLoginPageURL')
+				.mockReturnValue('http://backend/api/v1/auth/login/?sso=360dialog');
+			fetchCurrentTenant.mockReset();
+			fetchBase.mockReset().mockResolvedValue({});
+			fetchUserAvailabilitySettings
+				.mockReset()
+				.mockResolvedValue({ feature_set_enabled: true });
+			users.fetchCurrentUser.mockReset().mockRejectedValue(new Error());
+			users.updateUserAvailability.mockReset().mockResolvedValue({});
+			login.mockReset().mockResolvedValue({ token: 'new' });
+			storage.storeToken.mockClear();
+			storage.clearToken.mockClear();
+		});
+
+		afterEach(() => {
+			storage.getToken.mockReset();
+			spy.mockRestore();
+		});
+
+		const logInToAnotherInbox = (channelId: string | null = 'oThErCH') => {
+			storage.getToken.mockReturnValue('token');
+			fetchCurrentTenant.mockResolvedValue({ id: 'b', channel_id: channelId });
+			users.fetchCurrentUser.mockResolvedValue({
+				id: 7,
+				username: 'agent',
+				profile: { is_available: true },
+			});
+		};
+
+		const expectLoginToTheInbox = () =>
+			waitFor(() =>
+				expect(spy).toHaveBeenLastCalledWith(
+					expect.any(String),
+					expect.any(String),
+					expect.any(Boolean),
+					expect.objectContaining({ channelId: 'sAnDbCH' })
+				)
+			);
+
+		const logInWithPassword = async () => {
+			await userEvent.type(screen.getByLabelText(/Username/i), 'agent');
+			await userEvent.type(screen.getByLabelText(/Password/i), 'secret');
+			await userEvent.click(screen.getByRole('button', { name: /^Log in$/i }));
+		};
+
+		it('logs in to that inbox', async () => {
+			renderWithConfig(CONFIG, [LINK]);
+
+			await expectLoginToTheInbox();
+			expect(fetchCurrentTenant).not.toHaveBeenCalled();
+		});
+
+		it.each(['oThErCH', null])(
+			'logs in to it when logged in to another inbox (channel %s)',
+			async (channelId) => {
+				logInToAnotherInbox(channelId);
+
+				renderWithConfig(CONFIG, [LINK]);
+
+				await expectLoginToTheInbox();
+				// The other inbox is left only once that has worked
+				expect(storage.clearToken).not.toHaveBeenCalled();
+				expect(users.updateUserAvailability).not.toHaveBeenCalled();
+			}
+		);
+
+		it('logs in to it when the stored token is not valid anymore', async () => {
+			storage.getToken.mockReturnValue('token');
+			fetchCurrentTenant.mockRejectedValue({ response: { status: 401 } });
+
+			renderWithConfig(CONFIG, [LINK]);
+
+			await expectLoginToTheInbox();
+			expect(storage.clearToken).toHaveBeenCalled();
+		});
+
+		it.each([
+			['logged in to it already', { id: 'a', channel_id: 'sAnDbCH' }],
+			['the backend does not name the channel', { id: 'a' }],
+		])('stays logged in when %s', async (_, tenant) => {
+			storage.getToken.mockReturnValue('token');
+			fetchCurrentTenant.mockResolvedValue(tenant);
+
+			renderWithConfig(CONFIG, [LINK]);
+
+			await waitFor(() => expect(fetchBase).toHaveBeenCalled());
+			expect(spy).not.toHaveBeenCalled();
+		});
+
+		it('stays logged in when the inbox can not be told', async () => {
+			storage.getToken.mockReturnValue('token');
+			fetchCurrentTenant.mockRejectedValue(new Error('Network Error'));
+
+			renderWithConfig(CONFIG, [LINK]);
+
+			await waitFor(() => expect(fetchBase).toHaveBeenCalled());
+			expect(spy).not.toHaveBeenCalled();
+		});
+
+		it('offers the inbox logged in to after a refusal, but does not open it', async () => {
+			sessionStorage.setItem('hub_link', STORED_LINK);
+			logInToAnotherInbox();
+
+			renderWithConfig(CONFIG, ['/?360dialog_login_error=unauthorized']);
+
+			expect(
+				screen.getByText(/does not have access to this inbox/)
+			).toBeInTheDocument();
+			expect(
+				await screen.findByTestId('continue-with-session')
+			).toBeInTheDocument();
+			expect(fetchBase).not.toHaveBeenCalled();
+
+			// Another account is tried for the link's inbox
+			await userEvent.click(screen.getByTestId('login-with-360dialog'));
+			await expectLoginToTheInbox();
+			expect(sessionStorage.getItem('hub_link')).toBe(STORED_LINK);
+		});
+
+		it('forgets a refused link when the login page is opened again', () => {
+			sessionStorage.setItem('hub_link', STORED_LINK);
+
+			renderWithConfig(CONFIG, ['/?360dialog_login_error=unauthorized']);
+
+			expect(sessionStorage.getItem('hub_link')).toBeNull();
+		});
+
+		it('logs in to it with a password, leaving the other inbox', async () => {
+			logInToAnotherInbox();
+
+			renderWithConfig({ ...CONFIG, APP_IS_360DIALOG_LOGIN_ENABLED: 'false' }, [
+				LINK,
+			]);
+			await screen.findByTestId('continue-with-session');
+			await logInWithPassword();
+
+			await waitFor(() =>
+				expect(storage.storeToken).toHaveBeenCalledWith('new')
+			);
+			expect(login).toHaveBeenCalledWith({
+				username: 'agent',
+				password: 'secret',
+				tenant: 'sAnDbCH',
+			});
+			expect(users.updateUserAvailability).toHaveBeenCalledWith(7, {
+				is_available: false,
+			});
+		});
+
+		it('tells why a password does not open it, then opens the own inbox', async () => {
+			sessionStorage.setItem('hub_link', STORED_LINK);
+			login.mockRejectedValueOnce({
+				response: { status: 403, data: { reason: 'No access to it.' } },
+			});
+
+			renderWithConfig(CONFIG, ['/?360dialog_login_error=failed']);
+			await logInWithPassword();
+			expect(await screen.findByText('No access to it.')).toBeInTheDocument();
+
+			await userEvent.click(screen.getByRole('button', { name: /^Log in$/i }));
+			await waitFor(() =>
+				expect(login).toHaveBeenLastCalledWith({
+					username: 'agent',
+					password: 'secret',
+				})
+			);
+
+			// "Login with 360dialog" is still for the link
+			await userEvent.click(screen.getByTestId('login-with-360dialog'));
+			await expectLoginToTheInbox();
+		});
 	});
 
 	it('does not auto-start the flow without the query param', () => {

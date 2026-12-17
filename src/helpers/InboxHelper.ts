@@ -9,11 +9,15 @@ import { fetchCurrentUser, updateUserAvailability } from '@src/api/usersApi';
 import { fetchWhatsAppAccounts } from '@src/api/whatsAppAccountsApi';
 import { fetchUserAvailabilitySettings } from '@src/api/settingsApi';
 import {
+	clearContactProvidersData,
+	clearCurrentTenant,
 	getCurrentTenantId,
 	getTenantToken,
+	getToken,
 	removeTenantToken,
 	storeCurrentTenantId,
 	storeTenantToken,
+	storeToken,
 } from '@src/helpers/StorageHelper';
 import { AcceptInviteRequest, Tenant } from '@src/types/tenants';
 
@@ -140,18 +144,17 @@ export const loadTenants = async (token: string, username: string) => {
 	return { tenants, currentTenantId: current?.id };
 };
 
-// Entering an inbox marks the user available in it, if that feature is on
-// there (a backend setting). Leaving one marks them unavailable, like a
-// logout, so it stops assigning chats to somebody who is not looking.
-export const setAvailableOnEntry = async () => {
+const setAvailability = async (isAvailable: boolean) => {
 	try {
 		const { feature_set_enabled } = await fetchUserAvailabilitySettings();
 
 		if (feature_set_enabled) {
 			const userData = await fetchCurrentUser();
 
-			if (userData.profile && !userData.profile.is_available) {
-				await updateUserAvailability(userData.id, { is_available: true });
+			if (userData.profile && !!userData.profile.is_available !== isAvailable) {
+				await updateUserAvailability(userData.id, {
+					is_available: isAvailable,
+				});
 			}
 		}
 	} catch (error: any | AxiosError) {
@@ -161,4 +164,25 @@ export const setAvailableOnEntry = async () => {
 			throw error;
 		}
 	}
+};
+
+// Entering an inbox marks the user available in it, if that feature is on
+// there (a backend setting). Leaving one marks them unavailable, like a
+// logout, so it stops assigning chats to somebody who is not looking.
+export const setAvailableOnEntry = () => setAvailability(true);
+
+// Puts this browser into the inbox of `token`. An inbox it was logged in to is
+// left as when switching in the app: its message drafts stay.
+export const enterInbox = async (token: string) => {
+	if (getToken()) {
+		try {
+			await setAvailability(false);
+		} catch (error) {
+			console.error(error);
+		}
+	}
+	clearContactProvidersData();
+	clearCurrentTenant();
+	storeToken(token);
+	window.AndroidWebInterface?.registerUserToken(token);
 };

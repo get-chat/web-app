@@ -1,30 +1,33 @@
-import {
-	clearHubPartnerId,
-	getHubPartnerId,
-	storeHubPartnerId,
-} from './StorageHelper';
+import { clearHubLink, getHubLink, storeHubLink } from './StorageHelper';
 
-describe('Hub partner id', () => {
+describe('Hub link', () => {
+	const LINK = { partnerId: 'NXRdnAPA', channelId: 'sAnDbCH' };
+
 	afterEach(() => {
 		jest.restoreAllMocks();
 		sessionStorage.clear();
 	});
 
 	it('is kept in sessionStorage until cleared', () => {
-		expect(getHubPartnerId()).toBeNull();
-		storeHubPartnerId('NXRdnAPA');
-		expect(sessionStorage.getItem('hub_partner_id')).toBe('NXRdnAPA');
-		expect(getHubPartnerId()).toBe('NXRdnAPA');
-		clearHubPartnerId();
-		expect(getHubPartnerId()).toBeNull();
+		expect(getHubLink()).toEqual({});
+		storeHubLink(LINK);
+		expect(getHubLink()).toEqual(LINK);
+		clearHubLink();
+		expect(getHubLink()).toEqual({});
+	});
+
+	it('replaces all of an earlier link', () => {
+		storeHubLink(LINK);
+		storeHubLink({ partnerId: undefined, channelId: 'oThErCH' });
+		expect(getHubLink()).toEqual({ channelId: 'oThErCH' });
 	});
 
 	it('is simply not kept when the browser blocks storage', () => {
 		jest.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
 			throw new DOMException('blocked', 'SecurityError');
 		});
-		expect(() => storeHubPartnerId('NXRdnAPA')).not.toThrow();
-		expect(getHubPartnerId()).toBeNull();
-		expect(() => clearHubPartnerId()).not.toThrow();
+		expect(() => storeHubLink(LINK)).not.toThrow();
+		expect(getHubLink()).toEqual({});
+		expect(() => clearHubLink()).not.toThrow();
 	});
 });
