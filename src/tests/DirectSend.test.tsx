@@ -16,6 +16,7 @@ import { useIsDirectSendEnabled } from '@src/hooks/useIsDirectSendEnabled';
 import { isDirectSendEnabled } from '@src/helpers/ConfigHelper';
 import { AppConfig } from '@src/config/application';
 import { Message, MessageType } from '@src/types/messages';
+import { setPendingMessageFailed } from '@src/store/reducers/pendingMessagesReducer';
 
 jest.mock('@src/api/messagesApi', () => ({
 	createMessage: jest.fn(),
@@ -75,6 +76,7 @@ jest.mock('@src/components/PrintMessage', () => ({
 }));
 
 global.window.displayCustomError = jest.fn();
+global.window.displayError = jest.fn();
 
 const WA_ID = '905383192532';
 
@@ -153,6 +155,7 @@ describe('useChat - utility messages', () => {
 
 	it('says so when the inbox does not support utility messages', async () => {
 		(createMessage as jest.Mock).mockRejectedValue({
+			isAxiosError: true,
 			response: {
 				status: 453,
 				data: '{"reason": "Customer care messaging window expired."}',
@@ -168,6 +171,7 @@ describe('useChat - utility messages', () => {
 
 	it('explains a refused utility message', async () => {
 		(createMessage as jest.Mock).mockRejectedValue({
+			isAxiosError: true,
 			response: {
 				status: 400,
 				data: { text: ['Direct Send does not support link previews.'] },
@@ -181,14 +185,37 @@ describe('useChat - utility messages', () => {
 		);
 	});
 
-	it('does not toast for refused regular messages', async () => {
-		(createMessage as jest.Mock).mockRejectedValue({
-			response: { status: 453, data: {} },
-		});
+	it('gives the reason of a refused regular message', async () => {
+		const error = {
+			isAxiosError: true,
+			response: { status: 453, data: { reason: 'Window expired.' } },
+		};
+		(createMessage as jest.Mock).mockRejectedValue(error);
 
 		await sendTypedMessage(false, 'Hello');
 
+		expect(window.displayError).toHaveBeenCalledWith(error);
 		expect(window.displayCustomError).not.toHaveBeenCalled();
+	});
+
+	it('keeps one for a retry while too many wait to be sent', async () => {
+		(createMessage as jest.Mock).mockRejectedValue({
+			isAxiosError: true,
+			response: { status: 423, data: { reason: 'Queue is full.' } },
+		});
+		const { result } = renderHook(() => useChat(useChatProps(false)));
+
+		await act(async () => {
+			await result.current.sendMessage(false, undefined, {
+				wa_id: WA_ID,
+				type: 'text',
+				text: { body: 'Hello' },
+				pending_message_unique_id: 'one',
+			} as any);
+		});
+
+		expect(mockDispatch).toHaveBeenCalledWith(setPendingMessageFailed('one'));
+		expect(window.displayError).not.toHaveBeenCalled();
 	});
 });
 

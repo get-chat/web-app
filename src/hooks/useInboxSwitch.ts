@@ -7,7 +7,7 @@ import {
 	storeTenantToken,
 } from '@src/helpers/StorageHelper';
 import { useAppDispatch, useAppSelector } from '@src/store/hooks';
-import { setState } from '@src/store/reducers/UIReducer';
+import { clearPendingMessages } from '@src/store/reducers/pendingMessagesReducer';
 import { Tenant } from '@src/types/tenants';
 
 export type SwitchResult = 'switched' | 'needsPassword' | 'cancelled';
@@ -20,15 +20,15 @@ const useInboxSwitch = () => {
 	const location = useLocation();
 
 	const currentUser = useAppSelector((state) => state.currentUser.value);
-	const hasFailedMessages = useAppSelector(
-		(state) => state.UI.hasFailedMessages
+	const hasUnsentMessages = useAppSelector(
+		(state) => state.pendingMessages.value.length > 0
 	);
 
 	const username = currentUser?.username ?? '';
 
 	const enter = async (tenant: Tenant, token: string) => {
 		// Confirmed already: the browser would ask again
-		dispatch(setState({ hasFailedMessages: false }));
+		dispatch(clearPendingMessages());
 
 		storeTenantToken(username, tenant.id, token);
 		if (username) storeLastTenantId(username, tenant.id);
@@ -37,7 +37,7 @@ const useInboxSwitch = () => {
 
 	// Unsent messages are lost when the app leaves the inbox
 	const confirmLeaving = () =>
-		!hasFailedMessages ||
+		!hasUnsentMessages ||
 		window.confirm(
 			t(
 				'There are unsent messages in the chat. If you continue, they will be deleted. Are you sure you want to continue?'

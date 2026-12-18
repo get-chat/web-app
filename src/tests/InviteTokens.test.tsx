@@ -48,7 +48,8 @@ const { useAppSelector } = require('@src/store/hooks');
 const withState = (ui: object) =>
 	useAppSelector.mockImplementation((selector: (state: any) => any) =>
 		selector({
-			UI: { hasFailedMessages: false, ...ui },
+			UI: { ...ui },
+			pendingMessages: { value: [] },
 			currentUser: { value: { id: 1, username: 'agent' } },
 			isUserAvailable: { value: false },
 			isUserAvailabilityFeatureEnabled: { value: false },
