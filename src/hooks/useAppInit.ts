@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppConfig } from '@src/config/application';
+import { isPageOfOtherInbox, isPageUnmarked } from '@src/helpers/StorageHelper';
+import { getURLParams } from '@src/helpers/URLHelper';
 import useRefreshToken from '@src/hooks/init/useRefreshToken';
 import useIntegrationApiBaseURL from '@src/hooks/init/useIntegrationApiBaseURL';
 
@@ -25,12 +27,32 @@ const useAppInit = () => {
 			await handleIntegrationApiBaseURL(configRef.current!!, () => {
 				// Task 2
 				handleRefreshToken(() => {
+					leaveOtherInboxChat();
 					// Finish loading
 					setLoading(false);
 				});
 			});
 		} catch (error) {
 			console.error(error);
+		}
+	};
+
+	// The Back or Forward button loaded this page
+	const isWentBackTo = () => {
+		const [load] = window.performance?.getEntriesByType?.('navigation') ?? [];
+		return (load as PerformanceNavigationTiming)?.type === 'back_forward';
+	};
+
+	const leaveOtherInboxChat = () => {
+		const { pathname, search } = window.location;
+		// A link that logs in names the inbox itself
+		const isInboxNamed = getURLParams().has('refresh_token');
+		if (
+			pathname.startsWith('/main/chat/') &&
+			!isInboxNamed &&
+			(isPageOfOtherInbox() || (isWentBackTo() && isPageUnmarked()))
+		) {
+			window.history.replaceState(null, '', '/main' + search);
 		}
 	};
 

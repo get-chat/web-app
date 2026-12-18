@@ -138,7 +138,7 @@ import ReactionDetails from '@src/components/ReactionDetails';
 import ChosenFileClass from '@src/ChosenFileClass';
 import ReactionList from '@src/interfaces/ReactionList';
 import ChosenFileList from '@src/interfaces/ChosenFileList';
-import { setPendingMessages } from '@src/store/reducers/pendingMessagesReducer';
+import { completePendingMessage } from '@src/store/reducers/pendingMessagesReducer';
 import { Template } from '@src/types/templates';
 import { findTemplate } from '@src/helpers/TemplateMessageHelper';
 import {
@@ -306,7 +306,8 @@ const ChatView: React.FC<Props> = (props) => {
 		sendMessage,
 		queueMessage,
 		handleFailedMessage,
-		handleRefusedDirectSend,
+		isRetryable,
+		handleSendError,
 	} = useChat({
 		waId,
 		isLoaded,
@@ -578,13 +579,7 @@ const ChatView: React.FC<Props> = (props) => {
 				// Run original callback of sent message
 				pendingMessageToSend.completeCallback?.();
 
-				// Delete sent message from state
-				const updatedState = pendingMessages.filter(function (pendingMessage) {
-					return pendingMessage.id !== pendingMessageToSend.id;
-				});
-
-				// Update state after deleting sent one
-				dispatch(setPendingMessages(updatedState));
+				dispatch(completePendingMessage(pendingMessageToSend.id));
 				dispatch(setState({ isSendingPendingMessages: false }));
 			};
 
@@ -2194,19 +2189,15 @@ const ChatView: React.FC<Props> = (props) => {
 			// Hide dialog by this event
 			PubSub.publish(EVENT_TOPIC_SENT_TEMPLATE_MESSAGE, requestBody);
 		} catch (error: any | AxiosError) {
-			if (error.response) {
-				const errors = error.response.data?.waba_response?.errors;
-				PubSub.publish(EVENT_TOPIC_SEND_TEMPLATE_MESSAGE_ERROR, errors);
-
-				const status = error.response.status;
-
-				if (status === 453) {
-					setExpired(true);
-				} else if (status >= 500) {
-					handleFailedMessage(requestBody);
-				}
-
-				handleIfUnauthorized(error);
+			handleSendError(error, requestBody);
+			if (isRetryable(error)) {
+				// Kept for a retry: close the dialog, or the user sends it twice
+				PubSub.publish(EVENT_TOPIC_SENT_TEMPLATE_MESSAGE, requestBody);
+			} else {
+				PubSub.publish(
+					EVENT_TOPIC_SEND_TEMPLATE_MESSAGE_ERROR,
+					error.response?.data?.waba_response?.errors
+				);
 			}
 		} finally {
 			completeCallback?.();
@@ -2253,21 +2244,7 @@ const ChatView: React.FC<Props> = (props) => {
 
 			successCallback?.();
 		} catch (error: any | AxiosError) {
-			if (error.response) {
-				const status = error.response.status;
-
-				if ((requestBody as CreateMessageRequest).category) {
-					handleRefusedDirectSend(status, error.response.data);
-				}
-
-				if (status === 453) {
-					setExpired(true);
-				} else if (status >= 500) {
-					handleFailedMessage(requestBody);
-				}
-
-				handleIfUnauthorized(error);
-			}
+			handleSendError(error, requestBody);
 		} finally {
 			completeCallback?.();
 		}
@@ -2293,7 +2270,8 @@ const ChatView: React.FC<Props> = (props) => {
 				function () {
 					completeCallback();
 					dispatch(setState({ isUploadingMedia: false }));
-				}
+				},
+				payload?.pending_message_unique_id
 			);
 		} catch (error: any | AxiosError) {
 			console.error(error);
@@ -2302,6 +2280,7 @@ const ChatView: React.FC<Props> = (props) => {
 			} else {
 				window.displayError(error);
 			}
+			if (isRetryable(error)) handleFailedMessage(payload);
 
 			completeCallback();
 			dispatch(setState({ isUploadingMedia: false }));
@@ -2313,7 +2292,8 @@ const ChatView: React.FC<Props> = (props) => {
 		fileURL: string | undefined,
 		chosenFile: ChosenFileClass | undefined,
 		customPayload: object | undefined,
-		completeCallback?: () => void
+		completeCallback?: () => void,
+		pendingMessageId?: string
 	) => {
 		let requestBody: object = {};
 
@@ -2326,6 +2306,7 @@ const ChatView: React.FC<Props> = (props) => {
 				wa_id: receiverWaId,
 				recipient_type: 'individual',
 				to: receiverWaId,
+				pending_message_unique_id: pendingMessageId,
 			};
 		}
 
@@ -2339,17 +2320,7 @@ const ChatView: React.FC<Props> = (props) => {
 			// Send next request (or resend callback)
 			completeCallback?.();
 		} catch (error: any | AxiosError) {
-			if (error.response) {
-				const status = error.response.status;
-
-				if (status === 453) {
-					setExpired(true);
-				} else if (status >= 500) {
-					handleFailedMessage(requestBody);
-				}
-
-				handleIfUnauthorized(error);
-			}
+			handleSendError(error, requestBody);
 
 			// Send next when it fails, a retry can be considered
 			// If custom payload is empty, it means it is resending, so it is just a success callback

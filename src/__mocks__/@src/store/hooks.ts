@@ -15,7 +15,7 @@ export const useAppSelector = jest.fn((selector) =>
 		templates: { value: {} },
 		savedResponses: { value: {} },
 		previewMediaObject: { value: null },
-		inboxes: { tenants: [], currentTenantId: undefined, generation: 0 },
+		inboxes: { tenants: [], currentTenantId: undefined },
 		branding: { value: undefined },
 		phoneNumber: { value: undefined },
 		mentions: { unread: {} },

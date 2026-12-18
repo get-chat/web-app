@@ -8,10 +8,11 @@ import {
 } from 'react-router-dom';
 import OpenInNewRoundedIcon from '@src/components/icons/OpenInNew';
 import {
-	clearToken,
+	clearRefusedToken,
 	getApiBaseURLsMergedWithConfig,
 	getLastTenantId,
 	getToken,
+	isPageOfOtherInbox,
 	storeCurrentTenantId,
 	storeLastTenantId,
 	storeTenantToken,
@@ -48,22 +49,16 @@ import { fetchBase } from '@src/api/healthApi';
 import api from '@src/api/axiosInstance';
 import { fetchCurrentUser } from '@src/api/usersApi';
 import { fetchCurrentTenant } from '@src/api/tenantsApi';
-import {
-	acceptInviteKeepingToken,
-	enterInbox,
-	setAvailableOnEntry,
-} from '@src/helpers/InboxHelper';
-import InboxList, {
-	getInboxTitle,
-} from '@src/components/InboxSwitcher/InboxList';
+import { acceptInviteKeepingToken, openInbox } from '@src/helpers/InboxHelper';
+import InboxList from '@src/components/InboxSwitcher/InboxList';
 import InviteHero from '@src/components/InboxSwitcher/InviteHero';
 import { getInviteError } from '@src/components/InboxSwitcher/AcceptInviteDialog';
 import { Tenant } from '@src/types/tenants';
-import { toast } from 'sonner';
 import { User } from '@src/types/users';
 import CustomAvatar from '@src/components/CustomAvatar';
 import { generateInitialsHelper } from '@src/helpers/Helpers';
 import { useAppDispatch, useAppSelector } from '@src/store/hooks';
+import { clearPendingMessages } from '@src/store/reducers/pendingMessagesReducer';
 import { setState } from '@src/store/reducers/UIReducer';
 import SetPasswordForm from './SetPasswordForm';
 import useLoadBranding from '@src/hooks/useLoadBranding';
@@ -275,7 +270,7 @@ const Login: React.FC = () => {
 			console.error(error);
 			if ([401, 403].includes(error.response?.status)) {
 				// Not valid anymore
-				clearToken();
+				clearRefusedToken();
 			}
 			return false;
 		}
@@ -302,7 +297,7 @@ const Login: React.FC = () => {
 				setValidatingToken(false);
 
 				if (error.response?.status == 403) {
-					clearToken();
+					clearRefusedToken();
 				}
 			}
 		}
@@ -357,23 +352,18 @@ const Login: React.FC = () => {
 		tenant?: Tenant,
 		account = username
 	) => {
-		await enterInbox(token);
 		clearHubLink();
+		// Unsent ones of the last login, which may have been another inbox's
+		dispatch(clearPendingMessages());
 
 		if (tenant) {
-			storeCurrentTenantId(tenant.id);
 			storeTenantToken(account, tenant.id, token);
 			storeLastTenantId(account, tenant.id);
 		}
 
-		// Set as available on login, if the user availability feature set is
-		// enabled (backend setting, requires the token stored above)
-		await setAvailableOnEntry();
-
-		// Redirect to main route
-		navigate(
-			(location.state?.nextPath ?? '/main') + location.state?.search ?? ''
-		);
+		const { nextPath, search = '', inbox } = location.state ?? {};
+		const isOwn = nextPath && !isPageOfOtherInbox(inbox, token);
+		await openInbox(token, tenant?.id, (isOwn ? nextPath : '/main') + search);
 	};
 
 	const doLogin = async (event: React.FormEvent) => {
@@ -536,14 +526,7 @@ const Login: React.FC = () => {
 		dispatch(setState({ inviteCode: undefined }));
 		// The invite's token opens the inbox; older backends send none, then
 		// the password does
-		if (await loginToTenant(tenant, token, account)) {
-			toast.success(
-				t('You now have access to %s', {
-					postProcess: 'sprintf',
-					sprintf: [getInboxTitle(tenant)],
-				})
-			);
-		} else {
+		if (!(await loginToTenant(tenant, token, account))) {
 			setLoggingIn(false);
 		}
 	};

@@ -18,16 +18,18 @@ import {
 	translateHTMLInputToText,
 } from '@src/helpers/Helpers';
 import { createMessage } from '@src/api/messagesApi';
-import { AxiosError } from 'axios';
+import { AxiosError, isAxiosError } from 'axios';
 import PubSub from 'pubsub-js';
 import { EVENT_TOPIC_EMOJI_PICKER_VISIBILITY } from '@src/Constants';
 // @ts-ignore
 import decode from 'unescape';
 import ChosenFileClass from '@src/ChosenFileClass';
-import { setPendingMessages } from '@src/store/reducers/pendingMessagesReducer';
+import {
+	addPendingMessage,
+	setPendingMessageFailed,
+} from '@src/store/reducers/pendingMessagesReducer';
 import { flushSync } from 'react-dom';
 import { getUnixTimestamp } from '@src/helpers/DateHelper';
-import { setPendingMessageFailed } from '@src/helpers/PendingMessagesHelper';
 import { setState } from '@src/store/reducers/UIReducer';
 import {
 	getMessageDraft,
@@ -120,6 +122,9 @@ const useChat = ({
 
 	const dispatch = useAppDispatch();
 
+	const waIdRef = useRef(waId);
+	waIdRef.current = waId;
+
 	const sendMessage = async (
 		willQueue: boolean,
 		e?: Event | React.KeyboardEvent | React.MouseEvent,
@@ -132,10 +137,16 @@ const useChat = ({
 		// Check if there is internet connection
 		if (!hasInternetConnection()) {
 			window.displayCustomError('Check your internet connection.');
+			// One from the queue waits for a retry, and the next is tried
+			if (customPayload?.pending_message_unique_id && !willQueue) {
+				handleFailedMessage(customPayload);
+				completeCallback?.();
+			}
 			return false;
 		}
 
-		if (!waId) return false;
+		// A queued one names its recipient: the user may have left the chat since
+		if (!waId && !customPayload) return false;
 
 		let requestBody: CreateMessageRequest = {};
 
@@ -215,20 +226,7 @@ const useChat = ({
 			}
 			successCallback?.();
 		} catch (error: any | AxiosError) {
-			if (error.response) {
-				const status = error.response.status;
-				if (requestBody.category) {
-					handleRefusedDirectSend(status, error.response.data);
-				}
-				// Switch to expired mode if status code is 453
-				if (status === 453) {
-					setExpired(true);
-				} else if (status >= 500) {
-					handleFailedMessage(requestBody);
-				}
-
-				handleIfUnauthorized(error);
-			}
+			handleSendError(error, requestBody);
 		} finally {
 			completeCallback?.();
 		}
@@ -269,19 +267,55 @@ const useChat = ({
 		}
 	};
 
+	// Whether a message that was not sent can be retried: the server did not
+	// answer, or could not take it right now (423: too many wait to be sent)
+	const isRetryable = (error: unknown) => {
+		// Anything else went wrong after it was sent
+		if (!isAxiosError(error)) return false;
+		const status = error.response?.status;
+		return !status || [408, 423, 429].includes(status) || status >= 500;
+	};
+
+	// Keeps a message that was not sent for a retry, or tells why it was refused
+	const handleSendError = (
+		error: unknown,
+		requestBody: CreateMessageRequest
+	) => {
+		if (isRetryable(error)) {
+			handleFailedMessage(requestBody);
+			return;
+		}
+		if (!isAxiosError(error) || !error.response) {
+			console.error(error);
+			return;
+		}
+
+		const { status, data } = error.response;
+		const isOfOpenChat =
+			!requestBody.wa_id || requestBody.wa_id === waIdRef.current;
+		if (status === 453 && isOfOpenChat) {
+			setExpired(true);
+		}
+
+		if (status === 401) {
+			handleIfUnauthorized(error);
+		} else if (requestBody.category) {
+			handleRefusedDirectSend(status, data);
+		} else {
+			window.displayError(error);
+		}
+	};
+
 	const handleFailedMessage = (requestBody: CreateMessageRequest) => {
-		//displayMessageInChatManually(requestBody, false);
+		const pendingMessageId = requestBody.pending_message_unique_id;
+		if (!pendingMessageId) {
+			// Sent without the queue, from a dialog that stays open when it fails
+			window.displayCustomError('An error has occurred.');
+			return;
+		}
 
 		// Mark message in queue as failed
-		dispatch(
-			setPendingMessages([
-				...setPendingMessageFailed(
-					pendingMessages,
-					requestBody.pending_message_unique_id ?? ''
-				),
-			])
-		);
-		dispatch(setState({ isSendingPendingMessages: false }));
+		dispatch(setPendingMessageFailed(pendingMessageId));
 
 		// This will be used to display a warning before refreshing
 		dispatch(setState({ hasFailedMessages: true }));
@@ -294,6 +328,9 @@ const useChat = ({
 		requestBody: CreateMessageRequest,
 		messageId: string
 	) => {
+		// The user may have opened another chat since it was queued
+		if (requestBody.wa_id && requestBody.wa_id !== waIdRef.current) return;
+
 		flushSync(() => {
 			setMessages((prevState) => {
 				const message: Message = {
@@ -328,23 +365,22 @@ const useChat = ({
 	) => {
 		const uniqueID = generateUniqueID();
 
-		// Inject id into requestBody
-		requestBody.pending_message_unique_id = uniqueID;
+		// Inject id into a copy: the store freezes what it is given
+		requestBody = { ...requestBody, pending_message_unique_id: uniqueID };
 
-		const updatedState = [...pendingMessages];
-		updatedState.push({
-			id: uniqueID,
-			requestBody: requestBody,
-			successCallback: successCallback,
-			errorCallback: errorCallback,
-			completeCallback: completeCallback,
-			formData: formData,
-			chosenFile: chosenFile,
-			isFailed: false,
-			willRetry: false,
-		});
-
-		dispatch(setPendingMessages([...updatedState]));
+		dispatch(
+			addPendingMessage({
+				id: uniqueID,
+				requestBody: requestBody,
+				successCallback: successCallback,
+				errorCallback: errorCallback,
+				completeCallback: completeCallback,
+				formData: formData,
+				chosenFile: chosenFile,
+				isFailed: false,
+				willRetry: false,
+			})
+		);
 	};
 
 	const isTimestampsSame = (checkInReverse: boolean = false): boolean => {
@@ -452,7 +488,8 @@ const useChat = ({
 		sendMessage,
 		queueMessage,
 		handleFailedMessage,
-		handleRefusedDirectSend,
+		isRetryable,
+		handleSendError,
 	};
 };
 

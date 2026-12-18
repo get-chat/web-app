@@ -2,23 +2,24 @@ import { AxiosError } from 'axios';
 import { fetchSessionToken } from '@src/api/authApi';
 import {
 	acceptInvite,
+	fetchCurrentTenant,
 	fetchTenants,
 	switchSessionTenant,
 } from '@src/api/tenantsApi';
 import { fetchCurrentUser, updateUserAvailability } from '@src/api/usersApi';
-import { fetchWhatsAppAccounts } from '@src/api/whatsAppAccountsApi';
 import { fetchUserAvailabilitySettings } from '@src/api/settingsApi';
 import {
-	clearContactProvidersData,
-	clearCurrentTenant,
-	getCurrentTenantId,
 	getTenantToken,
 	getToken,
+	isStorageLostOnLoad,
+	markPageWithInbox,
 	removeTenantToken,
 	storeCurrentTenantId,
+	storeInboxForNextPage,
 	storeTenantToken,
 	storeToken,
 } from '@src/helpers/StorageHelper';
+import { navigateTo, withoutOneTimeParams } from '@src/helpers/URLHelper';
 import { AcceptInviteRequest, Tenant } from '@src/types/tenants';
 
 /*
@@ -111,78 +112,100 @@ export const acceptInviteKeepingToken = async (data: AcceptInviteRequest) => {
 	return accepted;
 };
 
-// The current inbox among the account's. Tokens from logins that named no
-// inbox (an account in one inbox, 360dialog login, refresh tokens) do not say
-// which inbox they belong to: the inbox's WhatsApp number tells.
+// The inbox of this tab's token among the account's. Only the backend tells for
+// sure: a guess would name one inbox and send from another.
 const findCurrentTenant = async (tenants: Tenant[]) => {
-	const storedId = getCurrentTenantId();
-	const stored = tenants.find((tenant) => tenant.id === storedId);
-	if (stored || tenants.length <= 1) {
-		return stored ?? tenants[0];
-	}
+	if (tenants.length <= 1) return tenants[0];
 	try {
-		const data = await fetchWhatsAppAccounts(true);
-		const phoneNumber = data.results?.[0]?.phone_number;
-		return phoneNumber
-			? tenants.find((tenant) => tenant.phone_number === phoneNumber)
-			: undefined;
+		const { id } = await fetchCurrentTenant();
+		return tenants.find((tenant) => tenant.id === id);
 	} catch (error) {
 		console.error(error);
 		return undefined;
 	}
 };
 
-// The account's inboxes and which one this is, remembering the token as the
-// account's for that inbox
-export const loadTenants = async (token: string, username: string) => {
+// The account's inboxes and which one this is, remembering this tab's token as
+// the account's for that inbox
+export const loadTenants = async (username: string) => {
 	const { tenants } = await fetchTenants();
 	const current = await findCurrentTenant(tenants);
-	if (current) {
+	const token = getToken();
+	if (current && token) {
 		storeCurrentTenantId(current.id);
 		storeTenantToken(username, current.id, token);
 	}
 	return { tenants, currentTenantId: current?.id };
 };
 
-const setAvailability = async (isAvailable: boolean) => {
+// In the inbox of `token`, or of this page
+const setAvailability = async (isAvailable: boolean, token?: string) => {
+	const config = token
+		? { headers: { Authorization: `Token ${token}` } }
+		: undefined;
 	try {
-		const { feature_set_enabled } = await fetchUserAvailabilitySettings();
+		const { feature_set_enabled } = await fetchUserAvailabilitySettings(
+			undefined,
+			config
+		);
+		if (!feature_set_enabled) return;
 
-		if (feature_set_enabled) {
-			const userData = await fetchCurrentUser();
-
-			if (userData.profile && !!userData.profile.is_available !== isAvailable) {
-				await updateUserAvailability(userData.id, {
-					is_available: isAvailable,
-				});
-			}
+		const { id, profile } = await fetchCurrentUser(config);
+		if (profile && !!profile.is_available !== isAvailable) {
+			await updateUserAvailability(id, { is_available: isAvailable }, config);
 		}
 	} catch (error: any | AxiosError) {
-		// Accounts without a profile (e.g. superadmin) get a 404 here
-		// but can still use the app; Main handles them the same way
-		if (error?.response?.status !== 404) {
-			throw error;
-		}
+		// Accounts without a profile (e.g. superadmin) get a 404 here but can
+		// still use the app. Nothing else is worth keeping anybody out either.
+		if (error?.response?.status !== 404) console.error(error);
 	}
 };
 
 // Entering an inbox marks the user available in it, if that feature is on
 // there (a backend setting). Leaving one marks them unavailable, like a
 // logout, so it stops assigning chats to somebody who is not looking.
-export const setAvailableOnEntry = () => setAvailability(true);
+const moveAvailability = async (token: string) => {
+	if (getToken()) await setAvailability(false);
+	await setAvailability(true, token);
+};
 
-// Puts this browser into the inbox of `token`. An inbox it was logged in to is
-// left as when switching in the app: its message drafts stay.
-export const enterInbox = async (token: string) => {
-	if (getToken()) {
-		try {
-			await setAvailability(false);
-		} catch (error) {
-			console.error(error);
-		}
+/**
+ * Opens the inbox of `token`, on a new page. That is the only way into an inbox
+ * once the app is loaded: whatever this page still has to send or receive
+ * belongs to its own inbox, and ends with it.
+ */
+export const openInbox = async (
+	token: string,
+	tenantId?: string,
+	path = '/main'
+) => {
+	const isLoggedIn = !!getToken();
+	await moveAvailability(token);
+	// Logged out in another tab meanwhile: this would log in again
+	if (isLoggedIn && !getToken()) return;
+
+	window.AndroidWebInterface?.registerUserToken(token);
+	const nextPath = withoutOneTimeParams(path);
+
+	if (isStorageLostOnLoad() && !getToken()) {
+		// A new page would ask to log in again. This one is the login page, and
+		// has had no inbox (clearUserSession).
+		storeToken(token);
+		if (tenantId) storeCurrentTenantId(tenantId);
+		window.history.pushState(null, '', nextPath);
+		markPageWithInbox();
+		window.dispatchEvent(new PopStateEvent('popstate'));
+		return;
 	}
-	clearContactProvidersData();
-	clearCurrentTenant();
+	storeInboxForNextPage(token, tenantId);
+	navigateTo(nextPath);
+};
+
+// Takes this page to the inbox of `token`, while the app loads: nothing of
+// another inbox is on it yet. `isSwitching`: a user logged in to another inbox
+// moves to this one.
+export const enterInboxOnLoad = async (token: string, isSwitching: boolean) => {
+	if (isSwitching) await moveAvailability(token);
 	storeToken(token);
 	window.AndroidWebInterface?.registerUserToken(token);
 };

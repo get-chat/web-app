@@ -76,7 +76,7 @@ import { setGroups } from '@src/store/reducers/groupsReducer';
 import useResolveContacts from '@src/hooks/useResolveContacts';
 import useUnmountTransition from '@src/hooks/useUnmountTransition';
 import useLoadBranding from '@src/hooks/useLoadBranding';
-import useFollowLoginInOtherTab from '@src/hooks/useFollowLoginInOtherTab';
+import useLogoutInOtherTab from '@src/hooks/useLogoutInOtherTab';
 import { getLogoUrl } from '@src/helpers/BrandingHelper';
 import { cn } from '@src/lib/utils';
 import MessageStatuses from '@src/components/MessageStatuses';
@@ -146,11 +146,10 @@ function useQuery() {
 const Main: React.FC = () => {
 	const config = useContext(AppConfigContext);
 
-	useFollowLoginInOtherTab();
+	useLogoutInOtherTab();
 
 	const {
 		loadingProgress,
-		hasFailedMessages,
 		isBlurred,
 		isUploadingMedia,
 		isTemplatesFailed,
@@ -186,6 +185,7 @@ const Main: React.FC = () => {
 	const { t } = useTranslation();
 
 	const { waId } = useParams();
+
 	// The chat the user is looking at, for the websocket handler: a mention
 	// in it needs no notification. The contact has the canonical wa_id, which
 	// may differ from the one the chat was opened by
@@ -226,8 +226,12 @@ const Main: React.FC = () => {
 	const analyticsTransition = useUnmountTransition(isAnalyticsVisible);
 	const navigate = useNavigate();
 	const location = useLocation();
+
 	const query = useQuery();
 
+	const hasUnsentMessages = useAppSelector(
+		(state) => state.pendingMessages.value.length > 0
+	);
 	const confirmationMessage = t(
 		'There are unsent messages in the chat. If you continue, they will be deleted. Are you sure you want to continue?'
 	);
@@ -996,10 +1000,10 @@ const Main: React.FC = () => {
 		return () => {
 			window.removeEventListener('beforeunload', alertUser);
 		};
-	}, [hasFailedMessages]);
+	}, [hasUnsentMessages]);
 
 	const alertUser = (e: BeforeUnloadEvent) => {
-		if (hasFailedMessages) {
+		if (hasUnsentMessages) {
 			if (!window.confirm(confirmationMessage)) {
 				e.preventDefault();
 				e.returnValue = '';
@@ -1101,7 +1105,7 @@ const Main: React.FC = () => {
 
 	const retrieveTenants = async (username: string) => {
 		try {
-			dispatch(setTenants(await loadTenants(getToken(), username)));
+			dispatch(setTenants(await loadTenants(username)));
 		} catch (error) {
 			// Backends before MT 3.6 have no inbox list: no switcher then
 			console.error('Error in retrieveTenants', error);
