@@ -266,7 +266,8 @@ const ChatMessage: React.FC<Props> = ({
 						<img
 							className={cn(
 								messageMediaClassName,
-								'mb-[22px] w-auto cursor-default object-contain'
+								'mb-[22px] w-auto cursor-default object-contain',
+								data.from_us && 'ms-auto'
 							)}
 							src={generateStickerLink(data)}
 							alt={getMessageCaption(data) ?? ''}
