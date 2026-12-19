@@ -253,9 +253,6 @@ importers:
       react-scripts:
         specifier: ^5.0.1
         version: 5.0.1(@babel/plugin-syntax-flow@7.29.7(@babel/core@7.29.7(supports-color@8.1.1)))(@babel/plugin-transform-react-jsx@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/babel__core@7.20.5)(clean-css@5.3.3)(cssnano@5.1.15(postcss@8.5.28))(csso@4.2.0)(debug@4.4.3(supports-color@8.1.1))(eslint@8.57.1(supports-color@8.1.1))(html-minifier-terser@6.1.0)(lightningcss@1.32.0)(react@19.2.8)(supports-color@8.1.1)(type-fest@4.41.0)(typescript@4.9.5)(uglify-js@3.19.3)(webpack-cli@4.10.0)
-      react-string-replace-recursively:
-        specifier: ^0.2.0
-        version: 0.2.0
       react-use-navigate-list:
         specifier: github:get-chat/react-use-navigate-list
         version: https://codeload.github.com/get-chat/react-use-navigate-list/tar.gz/9678592605278b29cb9c9cbd28ed5cfa6cc2aa1f(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -6462,26 +6459,14 @@ packages:
     resolution: {integrity: sha512-z+Uw/vLuy6gQe8cfaFWD7p0wVv8fJl3mbzXh33RS+0oW2wvUqiRXiQ69gLWSLpgB5/6sU+r6BlQR0MBILadqTQ==, tarball: https://registry.npmjs.org/lodash.get/-/lodash.get-4.4.2.tgz}
     deprecated: This package is deprecated. Use the optional chaining (?.) operator instead.
 
-  lodash.identity@3.0.0:
-    resolution: {integrity: sha512-AupTIzdLQxJS5wIYUQlgGyk2XRTfGXA+MCghDHqZk0pzUNYvd3EESS6dkChNauNYVIutcb0dfHw1ri9Q1yPV8Q==, tarball: https://registry.npmjs.org/lodash.identity/-/lodash.identity-3.0.0.tgz}
-
-  lodash.keys@4.2.0:
-    resolution: {integrity: sha512-J79MkJcp7Df5mizHiVNpjoHXLi4HLjh9VLS/M7lQSGoQ+0oQ+lWEigREkqKyizPB1IawvQLLKY8mzEcm1tkyxQ==, tarball: https://registry.npmjs.org/lodash.keys/-/lodash.keys-4.2.0.tgz}
-
   lodash.memoize@4.1.2:
     resolution: {integrity: sha512-t7j+NzmgnQzTAYXcsHYLgimltOV1MXHtlOWf6GjL9Kj8GK5FInw5JotxvbOs+IvV1/Dzo04/fCGfLVs7aXb4Ag==, tarball: https://registry.npmjs.org/lodash.memoize/-/lodash.memoize-4.1.2.tgz}
 
   lodash.merge@4.6.2:
     resolution: {integrity: sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==, tarball: https://registry.npmjs.org/lodash.merge/-/lodash.merge-4.6.2.tgz}
 
-  lodash.omit@4.18.0:
-    resolution: {integrity: sha512-hZXIupXdHtocTnvIJ2aCd2vxKYtxex6gbiGuPvgBRnFQO9yu3AtmDAbVuCXcSsQx3INo/1g71OktlFFA/ES8Xg==, tarball: https://registry.npmjs.org/lodash.omit/-/lodash.omit-4.18.0.tgz}
-
   lodash.once@4.1.1:
     resolution: {integrity: sha512-Sb487aTOCr9drQVL8pIxOzVhafOjZN9UU54hiN8PU3uAiSV7lx1yYNpbNmex2PK6dSJoNTSJUUswT651yww3Mg==, tarball: https://registry.npmjs.org/lodash.once/-/lodash.once-4.1.1.tgz}
-
-  lodash.reduce@4.6.0:
-    resolution: {integrity: sha512-6raRe2vxCYBhpBu+B+TtNGUzah+hQjVdu3E17wfusjyrXBka2nBS8OH/gjVZ5PvHOhWmIZTYri09Z6n/QfnNMw==, tarball: https://registry.npmjs.org/lodash.reduce/-/lodash.reduce-4.6.0.tgz}
 
   lodash.uniq@4.5.0:
     resolution: {integrity: sha512-xfBaXQd9ryd9dlSDvnvI0lvxfLJlYAZzXomUYzLKtUeOQvOP5piqAWuGtrhWeqaXK9hhoM/iyJc5AV+XfsX3HQ==, tarball: https://registry.npmjs.org/lodash.uniq/-/lodash.uniq-4.5.0.tgz}
@@ -7806,9 +7791,6 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
-
-  react-string-replace-recursively@0.2.0:
-    resolution: {integrity: sha512-3ab5wUZ3HM1JFVKFFqmVV2NXoLZDdnkNx1HOVxvF2s/Ays/97h07erGJEIz6FGbxCZvHP/wN4n/9NobSXb23jg==, tarball: https://registry.npmjs.org/react-string-replace-recursively/-/react-string-replace-recursively-0.2.0.tgz}
 
   react-style-singleton@2.2.3:
     resolution: {integrity: sha512-b6jSvxvVnyptAiLjbkWLE/lOnR4lfTtDAl+eUC7RZy+QQWc6wRzIV2CE6xBuMmDxc2qIihtDCZD5NPOFl7fRBQ==, tarball: https://registry.npmjs.org/react-style-singleton/-/react-style-singleton-2.2.3.tgz}
@@ -16632,19 +16614,11 @@ snapshots:
 
   lodash.get@4.4.2: {}
 
-  lodash.identity@3.0.0: {}
-
-  lodash.keys@4.2.0: {}
-
   lodash.memoize@4.1.2: {}
 
   lodash.merge@4.6.2: {}
 
-  lodash.omit@4.18.0: {}
-
   lodash.once@4.1.1: {}
-
-  lodash.reduce@4.6.0: {}
 
   lodash.uniq@4.5.0: {}
 
@@ -18060,13 +18034,6 @@ snapshots:
       - webpack-hot-middleware
       - webpack-plugin-serve
       - yaml
-
-  react-string-replace-recursively@0.2.0:
-    dependencies:
-      lodash.identity: 3.0.0
-      lodash.keys: 4.2.0
-      lodash.omit: 4.18.0
-      lodash.reduce: 4.6.0
 
   react-style-singleton@2.2.3(@types/react@18.3.31)(react@19.2.8):
     dependencies:
