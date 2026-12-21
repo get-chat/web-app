@@ -695,5 +695,15 @@
 	"Inbox default": "Valor predeterminado",
 	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "La asignación automática omite a este usuario cuando alcanza este número de chats abiertos. Déjelo vacío para usar el valor predeterminado de la bandeja de entrada o introduzca 0 para no asignarle chats automáticamente.",
 	"Change the default of the inbox": "Cambiar el valor predeterminado de la bandeja de entrada",
-	"Enter a whole number, or leave the field empty.": "Introduzca un número entero o deje el campo vacío."
+	"Enter a whole number, or leave the field empty.": "Introduzca un número entero o deje el campo vacío.",
+	"All numbers": "Todos los números",
+	"All numbers (%s)": "Todos los números (%s)",
+	"Show only this number": "Mostrar solo este número",
+	"Which number should the chat start from?": "¿Desde qué número empieza el chat?",
+	"Read-only": "Solo lectura",
+	"Load more": "Cargar más",
+	"Unread messages: %s": "Mensajes no leídos: %s",
+	"This view of all numbers is not available.": "Esta vista de todos los números no está disponible.",
+	"Your session has ended. Log in again to see all numbers in one list.": "Tu sesión ha terminado. Vuelve a iniciar sesión para ver todos los números en una lista.",
+	"This inbox could not be opened. Please try again.": "No se pudo abrir este inbox. Inténtalo de nuevo."
 }

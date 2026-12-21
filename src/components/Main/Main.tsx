@@ -36,9 +36,13 @@ import {
 	WS_EVENT_TYPE_WABA,
 } from '@src/Constants';
 import PreviewMedia from './PreviewMedia';
-import { getToken } from '@src/helpers/StorageHelper';
-import { loadTenants } from '@src/helpers/InboxHelper';
-import { setTenants } from '@src/store/reducers/inboxesReducer';
+import { getAllNumbersMode, getToken } from '@src/helpers/StorageHelper';
+import { loadOverviews, loadTenants } from '@src/helpers/InboxHelper';
+import {
+	setAllNumbersClientId,
+	setOverviews,
+	setTenants,
+} from '@src/store/reducers/inboxesReducer';
 import AcceptInviteDialog from '@src/components/InboxSwitcher/AcceptInviteDialog';
 import ChatAssignment from './ChatAssignment';
 import ChatTags from './ChatTags';
@@ -1105,7 +1109,19 @@ const Main: React.FC = () => {
 
 	const retrieveTenants = async (username: string) => {
 		try {
-			dispatch(setTenants(await loadTenants(username)));
+			const inboxes = await loadTenants(username);
+			dispatch(setTenants(inboxes));
+			// A multi-number view needs two numbers or more (PTSS-588)
+			if (inboxes.tenants.length > 1) {
+				const overviews = await loadOverviews(username);
+				dispatch(setOverviews(overviews));
+				// This tab's all-numbers mode, if the account still has that view.
+				// Kept otherwise: the views may only have failed to load.
+				const allNumbersClientId = getAllNumbersMode();
+				if (overviews.some((entry) => entry.client_id === allNumbersClientId)) {
+					dispatch(setAllNumbersClientId(allNumbersClientId));
+				}
+			}
 		} catch (error) {
 			// Backends before MT 3.6 have no inbox list: no switcher then
 			console.error('Error in retrieveTenants', error);

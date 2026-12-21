@@ -2104,3 +2104,33 @@ msgstr "Alterar o padrão da caixa de entrada"
 
 msgid "Enter a whole number, or leave the field empty."
 msgstr "Digite um número inteiro ou deixe o campo em branco."
+
+msgid "All numbers"
+msgstr "Todos os números"
+
+msgid "All numbers (%s)"
+msgstr "Todos os números (%s)"
+
+msgid "Show only this number"
+msgstr "Mostrar apenas este número"
+
+msgid "Which number should the chat start from?"
+msgstr "De qual número a conversa deve começar?"
+
+msgid "Read-only"
+msgstr "Somente leitura"
+
+msgid "Load more"
+msgstr "Carregar mais"
+
+msgid "Unread messages: %s"
+msgstr "Mensagens não lidas: %s"
+
+msgid "This view of all numbers is not available."
+msgstr "Esta visualização de todos os números não está disponível."
+
+msgid "Your session has ended. Log in again to see all numbers in one list."
+msgstr "Sua sessão terminou. Faça login novamente para ver todos os números em uma lista."
+
+msgid "This inbox could not be opened. Please try again."
+msgstr "Não foi possível abrir esta caixa de entrada. Tente novamente."

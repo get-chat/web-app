@@ -698,5 +698,15 @@
 	"Inbox default": "Wartość domyślna",
 	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "Automatyczne przypisywanie pomija tego użytkownika, gdy ma tyle otwartych czatów. Pozostaw puste, aby użyć wartości domyślnej skrzynki odbiorczej, lub wpisz 0, aby nie przypisywać czatów automatycznie.",
 	"Change the default of the inbox": "Zmień wartość domyślną skrzynki odbiorczej",
-	"Enter a whole number, or leave the field empty.": "Wpisz liczbę całkowitą lub pozostaw pole puste."
+	"Enter a whole number, or leave the field empty.": "Wpisz liczbę całkowitą lub pozostaw pole puste.",
+	"All numbers": "Wszystkie numery",
+	"All numbers (%s)": "Wszystkie numery (%s)",
+	"Show only this number": "Pokaż tylko ten numer",
+	"Which number should the chat start from?": "Z którego numeru rozpocząć czat?",
+	"Read-only": "Tylko do odczytu",
+	"Load more": "Wczytaj więcej",
+	"Unread messages: %s": "Nieprzeczytane wiadomości: %s",
+	"This view of all numbers is not available.": "Ten widok wszystkich numerów jest niedostępny.",
+	"Your session has ended. Log in again to see all numbers in one list.": "Twoja sesja wygasła. Zaloguj się ponownie, aby zobaczyć wszystkie numery na jednej liście.",
+	"This inbox could not be opened. Please try again.": "Nie udało się otworzyć tej skrzynki odbiorczej. Spróbuj ponownie."
 }

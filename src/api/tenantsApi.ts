@@ -1,3 +1,4 @@
+import { AxiosRequestConfig } from 'axios';
 import api from '@src/api/axiosInstance';
 import {
 	AcceptInviteRequest,
@@ -13,9 +14,10 @@ export const fetchTenants = async () => {
 	return response.data;
 };
 
-// The inbox of the token, with its access mode (GC-72)
-export const fetchCurrentTenant = async () => {
-	const response = await api.get<CurrentTenant>('/tenants/current/');
+// The inbox of the token, with its access mode (GC-72). `config`: e.g. another
+// token than this tab's
+export const fetchCurrentTenant = async (config?: AxiosRequestConfig) => {
+	const response = await api.get<CurrentTenant>('/tenants/current/', config);
 	return response.data;
 };
 

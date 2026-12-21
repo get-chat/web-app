@@ -22,6 +22,7 @@ export const isPageOfOtherInbox = jest.fn(() => false);
 export const isPageUnmarked = jest.fn(() => false);
 export const getInboxOfPage = jest.fn();
 export const markPageWithInbox = jest.fn();
+export const unmarkPageForOtherInbox = jest.fn();
 export const clearRefusedToken = jest.fn();
 export const STORAGE_TAG_LOGIN_ID = 'login_id';
 export const isStorageLostOnLoad = jest.fn(() => false);
@@ -38,6 +39,25 @@ export const storeHubLink = jest.fn((link: object) =>
 export const clearHubLink = jest.fn(() =>
 	window.sessionStorage.removeItem('hub_link')
 );
+export const getAllNumbersMode = jest.fn(
+	() => window.sessionStorage.getItem('all_numbers') ?? undefined
+);
+export const storeAllNumbersMode = jest.fn((clientId: string) =>
+	window.sessionStorage.setItem('all_numbers', clientId)
+);
+export const clearAllNumbersMode = jest.fn(() =>
+	window.sessionStorage.removeItem('all_numbers')
+);
+export const storePendingNewChat = jest.fn((tenantId: string) =>
+	window.sessionStorage.setItem('all_numbers_new_chat', tenantId)
+);
+export const takePendingNewChat = jest.fn((tenantId: string) => {
+	const pending = window.sessionStorage.getItem('all_numbers_new_chat');
+	window.sessionStorage.removeItem('all_numbers_new_chat');
+	return pending === tenantId;
+});
+export const getCachedAllNumbersChats = jest.fn(() => []);
+export const storeCachedAllNumbersChats = jest.fn();
 
 export const resetStorageHelperMocks = () => {
 	storeToken.mockReset();

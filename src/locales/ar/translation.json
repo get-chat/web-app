@@ -807,5 +807,15 @@
 	"Inbox default": "القيمة الافتراضية",
 	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "يتخطى الإسناد التلقائي هذا المستخدم عندما يصل عدد محادثاته المفتوحة إلى هذا الحد. اتركه فارغًا لاستخدام القيمة الافتراضية لصندوق الوارد، أو أدخل 0 لعدم إسناد أي محادثات تلقائيًا.",
 	"Change the default of the inbox": "تغيير القيمة الافتراضية لصندوق الوارد",
-	"Enter a whole number, or leave the field empty.": "أدخل عددًا صحيحًا أو اترك الحقل فارغًا."
+	"Enter a whole number, or leave the field empty.": "أدخل عددًا صحيحًا أو اترك الحقل فارغًا.",
+	"All numbers": "كل الأرقام",
+	"All numbers (%s)": "كل الأرقام (%s)",
+	"Show only this number": "عرض هذا الرقم فقط",
+	"Which number should the chat start from?": "من أي رقم تبدأ المحادثة؟",
+	"Read-only": "للقراءة فقط",
+	"Load more": "تحميل المزيد",
+	"Unread messages: %s": "رسائل غير مقروءة: %s",
+	"This view of all numbers is not available.": "عرض كل الأرقام هذا غير متاح.",
+	"Your session has ended. Log in again to see all numbers in one list.": "انتهت جلستك. سجّل الدخول مرة أخرى لرؤية كل الأرقام في قائمة واحدة.",
+	"This inbox could not be opened. Please try again.": "تعذّر فتح صندوق الوارد هذا. يُرجى المحاولة مرة أخرى."
 }

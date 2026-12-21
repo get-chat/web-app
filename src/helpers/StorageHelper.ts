@@ -212,6 +212,17 @@ export const markPageWithInbox = () => {
 	);
 };
 
+// This page is left for its own address in another inbox: the browser keeps
+// the state of a page that loads its own address again, and with this inbox's
+// mark the next page would take its chat for another inbox's.
+export const unmarkPageForOtherInbox = () => {
+	if (!getInboxOfPage()) return;
+	window.history.replaceState(
+		{ ...window.history.state, inbox: undefined },
+		''
+	);
+};
+
 export const getInboxOfPage = (): string | undefined =>
 	window.history.state?.inbox;
 
@@ -584,3 +595,87 @@ export const clearHubLink = () => {
 		// Nothing kept
 	}
 };
+
+// The all-numbers mode of this tab (PTSS-588): the 360dialog client whose
+// numbers' chats the sidebar lists. Per tab, like the tab's inbox, so it
+// stays when a chat of another number loads that number's inbox.
+const SESSION_TAG_ALL_NUMBERS = 'all_numbers';
+// A chat to start once the next page has loaded: "New chat" picked another
+// number of the view, whose inbox opens for it
+const SESSION_TAG_PENDING_NEW_CHAT = 'all_numbers_new_chat';
+// The first chats of the combined list, shown at once on the next page
+const SESSION_TAG_ALL_NUMBERS_CHATS = 'all_numbers_chats';
+
+const getSessionItem = (tag: string): string | undefined => {
+	try {
+		return window.sessionStorage.getItem(tag) ?? undefined;
+	} catch (e) {
+		return undefined;
+	}
+};
+
+const setSessionItem = (tag: string, value: string | undefined) => {
+	try {
+		if (value === undefined) {
+			window.sessionStorage.removeItem(tag);
+		} else {
+			window.sessionStorage.setItem(tag, value);
+		}
+	} catch (e) {
+		// Not kept: the tab then shows its own number's chats, as without
+	}
+};
+
+export const getAllNumbersMode = (): string | undefined =>
+	getSessionItem(SESSION_TAG_ALL_NUMBERS);
+
+export const storeAllNumbersMode = (clientId: string) =>
+	setSessionItem(SESSION_TAG_ALL_NUMBERS, clientId);
+
+export const clearAllNumbersMode = () => {
+	setSessionItem(SESSION_TAG_ALL_NUMBERS, undefined);
+	setSessionItem(SESSION_TAG_PENDING_NEW_CHAT, undefined);
+	setSessionItem(SESSION_TAG_ALL_NUMBERS_CHATS, undefined);
+};
+
+export const storePendingNewChat = (tenantId: string) =>
+	setSessionItem(SESSION_TAG_PENDING_NEW_CHAT, tenantId);
+
+// Whether a new chat waits to be started in `tenantId`, the inbox this page
+// opened. Taken either way: one picked for another inbox is not started here,
+// where it would go out from the wrong number.
+export const takePendingNewChat = (tenantId: string): boolean => {
+	const pending = getSessionItem(SESSION_TAG_PENDING_NEW_CHAT);
+	setSessionItem(SESSION_TAG_PENDING_NEW_CHAT, undefined);
+	return pending === tenantId;
+};
+
+// Only `username`'s: another account may log in in this tab next
+export const getCachedAllNumbersChats = <T>(
+	clientId: string,
+	username: string
+): T[] => {
+	try {
+		const cached = JSON.parse(
+			getSessionItem(SESSION_TAG_ALL_NUMBERS_CHATS) ?? 'null'
+		);
+		return username &&
+			cached?.clientId === clientId &&
+			cached.username === username &&
+			Array.isArray(cached.chats)
+			? cached.chats
+			: [];
+	} catch (e) {
+		return [];
+	}
+};
+
+export const storeCachedAllNumbersChats = <T>(
+	clientId: string,
+	username: string,
+	chats: T[]
+) =>
+	setSessionItem(
+		SESSION_TAG_ALL_NUMBERS_CHATS,
+		JSON.stringify({ clientId, username, chats })
+	);

@@ -2148,3 +2148,33 @@ msgstr "Gelen kutusunun varsayılanını değiştir"
 
 msgid "Enter a whole number, or leave the field empty."
 msgstr "Bir tam sayı girin veya alanı boş bırakın."
+
+msgid "All numbers"
+msgstr "Tüm numaralar"
+
+msgid "All numbers (%s)"
+msgstr "Tüm numaralar (%s)"
+
+msgid "Show only this number"
+msgstr "Yalnızca bu numarayı göster"
+
+msgid "Which number should the chat start from?"
+msgstr "Sohbet hangi numaradan başlasın?"
+
+msgid "Read-only"
+msgstr "Salt okunur"
+
+msgid "Load more"
+msgstr "Daha fazla yükle"
+
+msgid "Unread messages: %s"
+msgstr "Okunmamış mesajlar: %s"
+
+msgid "This view of all numbers is not available."
+msgstr "Tüm numaraların bu görünümü kullanılamıyor."
+
+msgid "Your session has ended. Log in again to see all numbers in one list."
+msgstr "Oturumunuz sona erdi. Tüm numaraları tek listede görmek için tekrar giriş yapın."
+
+msgid "This inbox could not be opened. Please try again."
+msgstr "Bu inbox açılamadı. Lütfen tekrar deneyin."

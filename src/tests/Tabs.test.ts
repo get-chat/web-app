@@ -169,6 +169,44 @@ describe('Tabs of one browser', () => {
 		expect(isPageOfOtherInbox(inbox, 'sales-token')).toBe(true);
 		expect(isPageOfOtherInbox(inbox, 'support-token')).toBe(false);
 	});
+
+	it("open the same customer's chat in another inbox", async () => {
+		const tab = openTab();
+		window.history.pushState({ key: 'chat' }, '', '/main/chat/49123');
+		tab.storage.markPageWithInbox();
+
+		// Loading its own address again keeps the page's state
+		await tab.openInbox('sales-token', SALES, '/main/chat/49123');
+		expect(tab.navigateTo).toHaveBeenCalledWith('/main/chat/49123');
+		const switched = tab.reload();
+		expect(switched.storage.isPageOfOtherInbox()).toBe(false);
+		expect(window.history.state.key).toBe('chat');
+	});
+
+	it('start a new chat only in the inbox it was picked for', () => {
+		const tab = openTab();
+
+		// The page opened another inbox than the one picked: not started there
+		tab.storage.storePendingNewChat(SALES);
+		expect(tab.storage.takePendingNewChat(SUPPORT)).toBe(false);
+		expect(tab.storage.takePendingNewChat(SALES)).toBe(false);
+
+		tab.storage.storePendingNewChat(SALES);
+		expect(tab.storage.takePendingNewChat(SALES)).toBe(true);
+	});
+
+	it('keep the mark of a page left for another address', async () => {
+		const tab = openTab();
+		window.history.pushState(null, '', '/main/chat/49123');
+		tab.storage.markPageWithInbox();
+		const chatOfSupport = window.history.state;
+
+		await tab.openInbox('sales-token', SALES, '/main/chat/49777');
+
+		// Back to it, after the switch, is guarded
+		expect(window.history.state).toEqual(chatOfSupport);
+		expect(tab.reload().storage.isPageOfOtherInbox()).toBe(true);
+	});
 });
 
 export {};

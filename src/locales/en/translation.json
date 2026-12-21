@@ -783,5 +783,15 @@
 	"Inbox default": "",
 	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "",
 	"Change the default of the inbox": "",
-	"Enter a whole number, or leave the field empty.": ""
+	"Enter a whole number, or leave the field empty.": "",
+	"All numbers": "",
+	"All numbers (%s)": "",
+	"Show only this number": "",
+	"Which number should the chat start from?": "",
+	"Read-only": "",
+	"Load more": "",
+	"Unread messages: %s": "",
+	"This view of all numbers is not available.": "",
+	"Your session has ended. Log in again to see all numbers in one list.": "",
+	"This inbox could not be opened. Please try again.": ""
 }

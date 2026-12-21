@@ -2381,3 +2381,33 @@ msgstr ""
 
 msgid "Enter a whole number, or leave the field empty."
 msgstr ""
+
+msgid "All numbers"
+msgstr ""
+
+msgid "All numbers (%s)"
+msgstr ""
+
+msgid "Show only this number"
+msgstr ""
+
+msgid "Which number should the chat start from?"
+msgstr ""
+
+msgid "Read-only"
+msgstr ""
+
+msgid "Load more"
+msgstr ""
+
+msgid "Unread messages: %s"
+msgstr ""
+
+msgid "This view of all numbers is not available."
+msgstr ""
+
+msgid "Your session has ended. Log in again to see all numbers in one list."
+msgstr ""
+
+msgid "This inbox could not be opened. Please try again."
+msgstr ""

@@ -2385,3 +2385,33 @@ msgstr "تغيير القيمة الافتراضية لصندوق الوارد"
 
 msgid "Enter a whole number, or leave the field empty."
 msgstr "أدخل عددًا صحيحًا أو اترك الحقل فارغًا."
+
+msgid "All numbers"
+msgstr "كل الأرقام"
+
+msgid "All numbers (%s)"
+msgstr "كل الأرقام (%s)"
+
+msgid "Show only this number"
+msgstr "عرض هذا الرقم فقط"
+
+msgid "Which number should the chat start from?"
+msgstr "من أي رقم تبدأ المحادثة؟"
+
+msgid "Read-only"
+msgstr "للقراءة فقط"
+
+msgid "Load more"
+msgstr "تحميل المزيد"
+
+msgid "Unread messages: %s"
+msgstr "رسائل غير مقروءة: %s"
+
+msgid "This view of all numbers is not available."
+msgstr "عرض كل الأرقام هذا غير متاح."
+
+msgid "Your session has ended. Log in again to see all numbers in one list."
+msgstr "انتهت جلستك. سجّل الدخول مرة أخرى لرؤية كل الأرقام في قائمة واحدة."
+
+msgid "This inbox could not be opened. Please try again."
+msgstr "تعذّر فتح صندوق الوارد هذا. يُرجى المحاولة مرة أخرى."

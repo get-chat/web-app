@@ -55,8 +55,13 @@ import SearchMessageResult from '../../SearchMessageResult/SearchMessageResult';
 import { isMobile, isMobileOnly } from 'react-device-detect';
 import ChatIcon from '@src/components/icons/Chat';
 import StartChat from '../../StartChat';
+import AllNumbersChats from './AllNumbers/AllNumbersChats';
+import NewChatNumberDialog from './AllNumbers/NewChatNumberDialog';
 import useUnmountTransition from '@src/hooks/useUnmountTransition';
-import { clearContactProvidersData } from '@src/helpers/StorageHelper';
+import {
+	clearContactProvidersData,
+	takePendingNewChat,
+} from '@src/helpers/StorageHelper';
 import SelectableChatTag from '../../SelectableChatTag';
 import Notifications from './Notifications';
 import {
@@ -210,6 +215,13 @@ const Sidebar: React.FC<Props> = ({
 	const hasSeveralInboxes = useAppSelector(
 		(state) => state.inboxes.tenants.length > 1
 	);
+	// The all-numbers mode (PTSS-588): all numbers' chats instead of this
+	// number's
+	const allNumbersClientId = useAppSelector(
+		(state) => state.inboxes.allNumbersClientId
+	);
+	// This page's inbox, as the backend answered for its token
+	const tabTenantId = useAppSelector((state) => state.inboxes.currentTenantId);
 	const isUserAvailabilityFeatureEnabled = useAppSelector(
 		(state) => state.isUserAvailabilityFeatureEnabled.value
 	);
@@ -348,6 +360,8 @@ const Sidebar: React.FC<Props> = ({
 	const [isBusinessProfileVisible, setBusinessProfileVisible] = useState(false);
 	const [isUserProfileVisible, setUserProfileVisible] = useState(false);
 	const [isContactsVisible, setContactsVisible] = useState(false);
+	const [isNewChatNumberDialogVisible, setNewChatNumberDialogVisible] =
+		useState(false);
 	const [isChangePasswordDialogVisible, setChangePasswordDialogVisible] =
 		useState(false);
 	const [isOpenInWhatsAppDialogVisible, setOpenInWhatsAppDialogVisible] =
@@ -1066,8 +1080,25 @@ const Sidebar: React.FC<Props> = ({
 	};
 
 	const displayContacts = () => {
-		setContactsVisible(true);
+		// All numbers listed: which of them first
+		if (allNumbersClientId) {
+			setNewChatNumberDialogVisible(true);
+		} else {
+			setContactsVisible(true);
+		}
 	};
+
+	const canStartChats =
+		!isReadOnly && !isUserActionsRestricted && !isTenantReadOnly;
+
+	// "New chat" of the all-numbers mode picked this number, and opened its
+	// inbox for it. Only once the backend has confirmed this page's inbox.
+	useEffect(() => {
+		if (!isLoaded || !tabTenantId) return;
+		if (takePendingNewChat(tabTenantId) && canStartChats) {
+			setContactsVisible(true);
+		}
+	}, [isLoaded, tabTenantId]);
 
 	const cancelSelection = () => {
 		dispatch(setSelectionModeEnabled(false));
@@ -1127,7 +1158,7 @@ const Sidebar: React.FC<Props> = ({
 				</div>
 
 				<div className="flex items-center justify-between">
-					{!isReadOnly && !isUserActionsRestricted && !isTenantReadOnly && (
+					{(canStartChats || (allNumbersClientId && !isReadOnly)) && (
 						<SimpleTooltip title={t('New chat')} disableHoverableContent>
 							<Button
 								variant="ghost"
@@ -1326,362 +1357,394 @@ const Sidebar: React.FC<Props> = ({
 				<WebSocketConnectionIndicator />
 			)}
 
-			<ClickAwayListener
-				onClickAway={() => {
-					if (!keyword && !isAnyActiveFilter && isLoaded) {
-						setFiltersVisible(false);
-					}
-				}}
-			>
-				<div
-					className={cn(
-						'py-2.5 transition-[background-color] duration-200 ease-in',
-						isForceDisplayFilters ? 'bg-gray-light' : 'bg-white'
+			{allNumbersClientId ? (
+				<>
+					{isUserAvailabilityFeatureEnabled && (
+						<UserAvailability className="bg-white" />
 					)}
-				>
-					<SearchBar
-						value={keyword}
-						onChange={(_keyword) => search(_keyword)}
-						placeholder={t('Search, filter by tags, time, etc.')}
-						onFocus={() => setFiltersVisible(true)}
-						className="bg-transparent py-0"
-						// Stays visible on the grey area while a filter is applied;
-						// focusing it adds the usual outline and glow
-						fieldClassName={cn(isForceDisplayFilters && 'bg-white')}
-					/>
-
-					<Collapsible open={isForceDisplayFilters}>
-						<CollapsibleContent>
-							{/* One chip per filter, which turns mint while applied */}
-							<div className="mt-2.5 flex flex-wrap gap-1.5 px-3.75">
-								<FilterOption
-									icon={<GroupsIcon />}
-									label={t('Groups')}
-									isActive={filterIsGroup}
-									onClick={() => setFilterIsGroup(!filterIsGroup)}
-									onClear={() => setFilterIsGroup(false)}
-								/>
-								<FilterOption
-									icon={<MarkChatUnreadIcon />}
-									label={t('Unread')}
-									isActive={filterUnread}
-									onClick={() => setFilterUnread(!filterUnread)}
-									onClear={() => setFilterUnread(false)}
-								/>
-								<FilterOption
-									icon={<PersonIcon />}
-									label={t('Assigned to me')}
-									isActive={filterAssignedToMe}
-									onClick={() => setFilterAssignedToMe(!filterAssignedToMe)}
-									onClear={() => setFilterAssignedToMe(false)}
-								/>
-								<FilterOption
-									icon={<HourglassBottomIcon />}
-									label={t('Waiting')}
-									isActive={filterWaiting}
-									onClick={() => setFilterWaiting(!filterWaiting)}
-									onClear={() => setFilterWaiting(false)}
-								/>
-								<FilterOption
-									icon={<GroupIcon />}
-									label={
-										filterAssignedGroupId
-											? groups[filterAssignedGroupId]?.name ?? t('Unknown')
-											: t('Assigned group')
-									}
-									isActive={Boolean(filterAssignedGroupId)}
-									onClick={(event) =>
-										setGroupsMenuAnchorEl(event.currentTarget)
-									}
-									onClear={() => setFilterAssignedGroupId(undefined)}
-								/>
-								{(tags?.length > 0 || Boolean(filterTagId)) && (
-									<FilterOption
-										icon={
-											<SellIcon
-												style={
-													filterTagId
-														? { fill: activeFilterTag?.web_inbox_color }
-														: undefined
-												}
-											/>
-										}
-										label={
-											filterTagId
-												? activeFilterTag?.name ?? t('Unknown')
-												: t('Tag')
-										}
-										isActive={Boolean(filterTagId)}
-										onClick={(event) =>
-											setTagsMenuAnchorEl(event.currentTarget)
-										}
-										onClear={() => dispatch(setFilterTagId(undefined))}
-									/>
-								)}
-								<FilterOption
-									icon={<DateRangeIcon />}
-									label={
-										filterStartDate
-											? formatDateRangeFilters(filterStartDate, filterEndDate)
-											: t('Time')
-									}
-									isActive={Boolean(filterStartDate)}
-									onClick={() => setDateRangeDialogVisible(true)}
-									onClear={() => {
-										setFilterStartDate(undefined);
-										setFilterEndDate(undefined);
-									}}
-								/>
-								{/* Filters from the URL (cf_...), which have no chip of their own */}
-								{Object.entries(dynamicFilters).map(([key, value]) => (
-									<FilterOption
-										key={key}
-										icon={<FilterListIcon />}
-										label={`${key.slice(CHAT_FILTER_PREFIX.length)}: ${value}`}
-										isActive
-										onClick={() => removeDynamicFilter(key)}
-										onClear={() => removeDynamicFilter(key)}
-									/>
-								))}
-							</div>
-
-							{(keyword || isAnyActiveFilter) && (
-								<div className="flex items-center px-3.75 pt-3.75 text-[12px] font-semibold text-ink/50">
-									{isLoadingChats && (
-										<Spinner size={14} className="-mt-px me-2.5 text-primary" />
-									)}
-									{isLoadingChats ? (
-										t('Loading chats')
-									) : (
-										<Trans
-											count={chatsCount ?? 0}
-											values={{
-												postProcess: 'sprintf',
-												sprintf: [chatsCount ?? 0],
-											}}
-										>
-											%d chat found
-										</Trans>
-									)}
-								</div>
-							)}
-						</CollapsibleContent>
-					</Collapsible>
-
-					<AnchoredDropdownMenu
-						anchorEl={tagsMenuAnchorEl}
-						onClose={() => setTagsMenuAnchorEl(undefined)}
-						align="start"
-					>
-						{tags &&
-							tags.slice(0, 10).map((tag: Tag) => (
-								<DropdownMenuItem
-									onSelect={() => {
-										dispatch(setFilterTagId(tag.id));
-										setTagsMenuAnchorEl(undefined);
-									}}
-									key={tag.id}
-								>
-									<SellIcon
-										style={{
-											fill: tag.web_inbox_color,
-										}}
-									/>
-									{tag.name}
-								</DropdownMenuItem>
-							))}
-						<DropdownMenuSeparator />
-						{tags && tags.length > 10 && (
-							<DropdownMenuItem
-								onSelect={() => {
-									showChatTagsList();
-									setTagsMenuAnchorEl(undefined);
-								}}
-							>
-								<UnfoldMoreIcon />
-								{t('More')}
-							</DropdownMenuItem>
-						)}
-						<DropdownMenuItem asChild>
-							<a
-								href={getHubURL(config?.API_BASE_URL ?? '') + 'main/tag/'}
-								target="_blank"
-							>
-								<SettingsIcon />
-								{t('Manage tags')}
-							</a>
-						</DropdownMenuItem>
-					</AnchoredDropdownMenu>
-
-					<AnchoredDropdownMenu
-						anchorEl={groupsMenuAnchorEl}
-						onClose={() => setGroupsMenuAnchorEl(undefined)}
-						align="start"
-					>
-						{groups &&
-							Object.values(groups)
-								.filter((item) =>
-									currentUser?.groups?.some(
-										(userGroup) => userGroup.id === item.id
-									)
-								)
-								.map((group: Group) => (
-									<DropdownMenuItem
-										onSelect={() => {
-											setFilterAssignedGroupId(group.id);
-											setGroupsMenuAnchorEl(undefined);
-										}}
-										key={group.id}
-									>
-										{group.name}
-									</DropdownMenuItem>
-								))}
-					</AnchoredDropdownMenu>
-
-					{/* Filter or export by date range */}
-					<DateRangeDialog
-						open={isDateRangeDialogVisible}
-						setOpen={setDateRangeDialogVisible}
-						onDone={(startDate, endDate) => {
-							if (isExportChat) {
-								setExportStartDate(startDate);
-								setExportEndDate(endDate);
-
-								// Close export chat UI
-								cancelSelection();
-								dispatch(setExportChat(false));
-
-								// TODO: Export chats by date
-								setTimeout(
-									() =>
-										alert(
-											'TODO: Export chats for: ' +
-												formatDateRangeFilters(startDate, endDate)
-										),
-									1
-								);
-							} else {
-								setFilterStartDate(startDate);
-								setFilterEndDate(endDate);
+					<AllNumbersChats clientId={allNumbersClientId} />
+				</>
+			) : (
+				<>
+					<ClickAwayListener
+						onClickAway={() => {
+							if (!keyword && !isAnyActiveFilter && isLoaded) {
+								setFiltersVisible(false);
 							}
 						}}
-					/>
-				</div>
-			</ClickAwayListener>
-
-			{isUserAvailabilityFeatureEnabled && (
-				// Shares the search area's background, which turns grey while
-				// the filters show, so the two read as one section
-				<UserAvailability
-					className={cn(
-						'transition-[background-color] duration-200 ease-in',
-						isForceDisplayFilters ? 'bg-gray-light' : 'bg-white'
-					)}
-				/>
-			)}
-
-			{/* The list, and its loading overlay anchored to its bottom */}
-			<div className="relative flex min-h-0 flex-1 flex-col">
-				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-white">
-					{isSelectionModeEnabled && (
-						<>
-							{tags && (
-								<>
-									<SectionTitle>{t('Tags')}</SectionTitle>
-									<div>
-										{tags.map((tag) => (
-											<SelectableChatTag key={tag.id} data={tag} />
-										))}
-									</div>
-								</>
-							)}
-						</>
-					)}
-
-					{(searchedKeyword.trim().length > 0 || isSelectionModeEnabled) && (
-						<SectionTitle>{t('Chats')}</SectionTitle>
-					)}
-
-					{!isLoadingChats &&
-						searchedKeyword.trim().length === 0 &&
-						!isAnyActiveFilter &&
-						filteredChatsCount === 0 && (
-							<span className="block px-3.75 py-2.5 text-[14px] [word-break:break-word] text-ink/60">
-								<span>{t("You don't have any chats yet.")}</span>
-							</span>
-						)}
-
-					{filteredChatsCount > 0 && (
+					>
 						<div
 							className={cn(
-								'flex-1 overflow-y-auto',
-								(searchedKeyword.trim().length > 0 || isSelectionModeEnabled) &&
-									'flex-none overflow-y-hidden'
+								'py-2.5 transition-[background-color] duration-200 ease-in',
+								isForceDisplayFilters ? 'bg-gray-light' : 'bg-white'
 							)}
-							ref={chatListRef}
 						>
-							<ViewportList
-								viewportRef={chatListRef}
-								items={filteredChats}
-								overscan={5}
+							<SearchBar
+								value={keyword}
+								onChange={(_keyword) => search(_keyword)}
+								placeholder={t('Search, filter by tags, time, etc.')}
+								onFocus={() => setFiltersVisible(true)}
+								className="bg-transparent py-0"
+								// Stays visible on the grey area while a filter is applied;
+								// focusing it adds the usual outline and glow
+								fieldClassName={cn(isForceDisplayFilters && 'bg-white')}
+							/>
+
+							<Collapsible open={isForceDisplayFilters}>
+								<CollapsibleContent>
+									{/* One chip per filter, which turns mint while applied */}
+									<div className="mt-2.5 flex flex-wrap gap-1.5 px-3.75">
+										<FilterOption
+											icon={<GroupsIcon />}
+											label={t('Groups')}
+											isActive={filterIsGroup}
+											onClick={() => setFilterIsGroup(!filterIsGroup)}
+											onClear={() => setFilterIsGroup(false)}
+										/>
+										<FilterOption
+											icon={<MarkChatUnreadIcon />}
+											label={t('Unread')}
+											isActive={filterUnread}
+											onClick={() => setFilterUnread(!filterUnread)}
+											onClear={() => setFilterUnread(false)}
+										/>
+										<FilterOption
+											icon={<PersonIcon />}
+											label={t('Assigned to me')}
+											isActive={filterAssignedToMe}
+											onClick={() => setFilterAssignedToMe(!filterAssignedToMe)}
+											onClear={() => setFilterAssignedToMe(false)}
+										/>
+										<FilterOption
+											icon={<HourglassBottomIcon />}
+											label={t('Waiting')}
+											isActive={filterWaiting}
+											onClick={() => setFilterWaiting(!filterWaiting)}
+											onClear={() => setFilterWaiting(false)}
+										/>
+										<FilterOption
+											icon={<GroupIcon />}
+											label={
+												filterAssignedGroupId
+													? groups[filterAssignedGroupId]?.name ?? t('Unknown')
+													: t('Assigned group')
+											}
+											isActive={Boolean(filterAssignedGroupId)}
+											onClick={(event) =>
+												setGroupsMenuAnchorEl(event.currentTarget)
+											}
+											onClear={() => setFilterAssignedGroupId(undefined)}
+										/>
+										{(tags?.length > 0 || Boolean(filterTagId)) && (
+											<FilterOption
+												icon={
+													<SellIcon
+														style={
+															filterTagId
+																? { fill: activeFilterTag?.web_inbox_color }
+																: undefined
+														}
+													/>
+												}
+												label={
+													filterTagId
+														? activeFilterTag?.name ?? t('Unknown')
+														: t('Tag')
+												}
+												isActive={Boolean(filterTagId)}
+												onClick={(event) =>
+													setTagsMenuAnchorEl(event.currentTarget)
+												}
+												onClear={() => dispatch(setFilterTagId(undefined))}
+											/>
+										)}
+										<FilterOption
+											icon={<DateRangeIcon />}
+											label={
+												filterStartDate
+													? formatDateRangeFilters(
+															filterStartDate,
+															filterEndDate
+													  )
+													: t('Time')
+											}
+											isActive={Boolean(filterStartDate)}
+											onClick={() => setDateRangeDialogVisible(true)}
+											onClear={() => {
+												setFilterStartDate(undefined);
+												setFilterEndDate(undefined);
+											}}
+										/>
+										{/* Filters from the URL (cf_...), which have no chip of their own */}
+										{Object.entries(dynamicFilters).map(([key, value]) => (
+											<FilterOption
+												key={key}
+												icon={<FilterListIcon />}
+												label={`${key.slice(
+													CHAT_FILTER_PREFIX.length
+												)}: ${value}`}
+												isActive
+												onClick={() => removeDynamicFilter(key)}
+												onClear={() => removeDynamicFilter(key)}
+											/>
+										))}
+									</div>
+
+									{(keyword || isAnyActiveFilter) && (
+										<div className="flex items-center px-3.75 pt-3.75 text-[12px] font-semibold text-ink/50">
+											{isLoadingChats && (
+												<Spinner
+													size={14}
+													className="-mt-px me-2.5 text-primary"
+												/>
+											)}
+											{isLoadingChats ? (
+												t('Loading chats')
+											) : (
+												<Trans
+													count={chatsCount ?? 0}
+													values={{
+														postProcess: 'sprintf',
+														sprintf: [chatsCount ?? 0],
+													}}
+												>
+													%d chat found
+												</Trans>
+											)}
+										</div>
+									)}
+								</CollapsibleContent>
+							</Collapsible>
+
+							<AnchoredDropdownMenu
+								anchorEl={tagsMenuAnchorEl}
+								onClose={() => setTagsMenuAnchorEl(undefined)}
+								align="start"
 							>
-								{(item) => (
-									<ChatListItem
-										key={item.wa_id}
-										chatData={item}
-										keyword={searchedKeyword}
-										contactProvidersData={contactProvidersData}
-										filterAssignedToMe={filterAssignedToMe}
-										filterAssignedGroupId={filterAssignedGroupId}
-									/>
+								{tags &&
+									tags.slice(0, 10).map((tag: Tag) => (
+										<DropdownMenuItem
+											onSelect={() => {
+												dispatch(setFilterTagId(tag.id));
+												setTagsMenuAnchorEl(undefined);
+											}}
+											key={tag.id}
+										>
+											<SellIcon
+												style={{
+													fill: tag.web_inbox_color,
+												}}
+											/>
+											{tag.name}
+										</DropdownMenuItem>
+									))}
+								<DropdownMenuSeparator />
+								{tags && tags.length > 10 && (
+									<DropdownMenuItem
+										onSelect={() => {
+											showChatTagsList();
+											setTagsMenuAnchorEl(undefined);
+										}}
+									>
+										<UnfoldMoreIcon />
+										{t('More')}
+									</DropdownMenuItem>
 								)}
-							</ViewportList>
+								<DropdownMenuItem asChild>
+									<a
+										href={getHubURL(config?.API_BASE_URL ?? '') + 'main/tag/'}
+										target="_blank"
+									>
+										<SettingsIcon />
+										{t('Manage tags')}
+									</a>
+								</DropdownMenuItem>
+							</AnchoredDropdownMenu>
+
+							<AnchoredDropdownMenu
+								anchorEl={groupsMenuAnchorEl}
+								onClose={() => setGroupsMenuAnchorEl(undefined)}
+								align="start"
+							>
+								{groups &&
+									Object.values(groups)
+										.filter((item) =>
+											currentUser?.groups?.some(
+												(userGroup) => userGroup.id === item.id
+											)
+										)
+										.map((group: Group) => (
+											<DropdownMenuItem
+												onSelect={() => {
+													setFilterAssignedGroupId(group.id);
+													setGroupsMenuAnchorEl(undefined);
+												}}
+												key={group.id}
+											>
+												{group.name}
+											</DropdownMenuItem>
+										))}
+							</AnchoredDropdownMenu>
+
+							{/* Filter or export by date range */}
+							<DateRangeDialog
+								open={isDateRangeDialogVisible}
+								setOpen={setDateRangeDialogVisible}
+								onDone={(startDate, endDate) => {
+									if (isExportChat) {
+										setExportStartDate(startDate);
+										setExportEndDate(endDate);
+
+										// Close export chat UI
+										cancelSelection();
+										dispatch(setExportChat(false));
+
+										// TODO: Export chats by date
+										setTimeout(
+											() =>
+												alert(
+													'TODO: Export chats for: ' +
+														formatDateRangeFilters(startDate, endDate)
+												),
+											1
+										);
+									} else {
+										setFilterStartDate(startDate);
+										setFilterEndDate(endDate);
+									}
+								}}
+							/>
 						</div>
+					</ClickAwayListener>
+
+					{isUserAvailabilityFeatureEnabled && (
+						// Shares the search area's background, which turns grey while
+						// the filters show, so the two read as one section
+						<UserAvailability
+							className={cn(
+								'transition-[background-color] duration-200 ease-in',
+								isForceDisplayFilters ? 'bg-gray-light' : 'bg-white'
+							)}
+						/>
 					)}
 
-					{searchedKeyword.trim().length > 0 &&
-						getObjLength(contactResults) > 0 && (
-							<>
-								<SectionTitle>{t('Contacts')}</SectionTitle>
-								<div>
-									{Object.entries(contactResults).map((contactResult) => (
-										<SidebarContactResult
-											key={contactResult[0]}
-											contactData={contactResult[1]}
-											chatData={chats[contactResult[0]]}
-										/>
-									))}
-								</div>
-							</>
-						)}
+					{/* The list, and its loading overlay anchored to its bottom */}
+					<div className="relative flex min-h-0 flex-1 flex-col">
+						<div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-white">
+							{isSelectionModeEnabled && (
+								<>
+									{tags && (
+										<>
+											<SectionTitle>{t('Tags')}</SectionTitle>
+											<div>
+												{tags.map((tag) => (
+													<SelectableChatTag key={tag.id} data={tag} />
+												))}
+											</div>
+										</>
+									)}
+								</>
+							)}
 
-					{searchedKeyword.trim().length > 0 &&
-						getObjLength(chatMessages) > 0 && (
-							<>
-								<SectionTitle>{t('Messages')}</SectionTitle>
-								<div>
-									{Object.entries(chatMessages).map((message) => (
-										<SearchMessageResult
-											key={message[0]}
-											messageData={message[1]}
-											keyword={searchedKeyword}
-											displaySender={true}
-											onClick={(chatMessage: Message) =>
-												goToMessage(chatMessage)
-											}
-										/>
-									))}
-								</div>
-							</>
-						)}
-				</div>
+							{(searchedKeyword.trim().length > 0 ||
+								isSelectionModeEnabled) && (
+								<SectionTitle>{t('Chats')}</SectionTitle>
+							)}
 
-				{isLoadingMoreChats && (
-					<div className="absolute inset-e-1.25 bottom-0 inset-s-0 z-1 flex animate-fade-in justify-center bg-linear-to-t from-white to-white/0 pb-5">
-						<LoadingMoreIndicator className="animate-in fade-in-0 zoom-in-95" />
+							{!isLoadingChats &&
+								searchedKeyword.trim().length === 0 &&
+								!isAnyActiveFilter &&
+								filteredChatsCount === 0 && (
+									<span className="block px-3.75 py-2.5 text-[14px] [word-break:break-word] text-ink/60">
+										<span>{t("You don't have any chats yet.")}</span>
+									</span>
+								)}
+
+							{filteredChatsCount > 0 && (
+								<div
+									className={cn(
+										'flex-1 overflow-y-auto',
+										(searchedKeyword.trim().length > 0 ||
+											isSelectionModeEnabled) &&
+											'flex-none overflow-y-hidden'
+									)}
+									ref={chatListRef}
+								>
+									<ViewportList
+										viewportRef={chatListRef}
+										items={filteredChats}
+										overscan={5}
+									>
+										{(item) => (
+											<ChatListItem
+												key={item.wa_id}
+												chatData={item}
+												keyword={searchedKeyword}
+												contactProvidersData={contactProvidersData}
+												filterAssignedToMe={filterAssignedToMe}
+												filterAssignedGroupId={filterAssignedGroupId}
+											/>
+										)}
+									</ViewportList>
+								</div>
+							)}
+
+							{searchedKeyword.trim().length > 0 &&
+								getObjLength(contactResults) > 0 && (
+									<>
+										<SectionTitle>{t('Contacts')}</SectionTitle>
+										<div>
+											{Object.entries(contactResults).map((contactResult) => (
+												<SidebarContactResult
+													key={contactResult[0]}
+													contactData={contactResult[1]}
+													chatData={chats[contactResult[0]]}
+												/>
+											))}
+										</div>
+									</>
+								)}
+
+							{searchedKeyword.trim().length > 0 &&
+								getObjLength(chatMessages) > 0 && (
+									<>
+										<SectionTitle>{t('Messages')}</SectionTitle>
+										<div>
+											{Object.entries(chatMessages).map((message) => (
+												<SearchMessageResult
+													key={message[0]}
+													messageData={message[1]}
+													keyword={searchedKeyword}
+													displaySender={true}
+													onClick={(chatMessage: Message) =>
+														goToMessage(chatMessage)
+													}
+												/>
+											))}
+										</div>
+									</>
+								)}
+						</div>
+
+						{isLoadingMoreChats && (
+							<div className="absolute inset-e-1.25 bottom-0 inset-s-0 z-1 flex animate-fade-in justify-center bg-linear-to-t from-white to-white/0 pb-5">
+								<LoadingMoreIndicator className="animate-in fade-in-0 zoom-in-95" />
+							</div>
+						)}
 					</div>
-				)}
-			</div>
+				</>
+			)}
+
+			{allNumbersClientId && (
+				<NewChatNumberDialog
+					clientId={allNumbersClientId}
+					open={isNewChatNumberDialogVisible}
+					onClose={() => setNewChatNumberDialogVisible(false)}
+					tabTenantId={tabTenantId}
+					canStartInTab={canStartChats}
+					onPickTabNumber={() => setContactsVisible(true)}
+				/>
+			)}
 
 			{contactsTransition.isMounted && (
 				<StartChat
