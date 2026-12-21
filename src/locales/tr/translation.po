@@ -1921,14 +1921,20 @@ msgstr "Hizmet bildirimleri en fazla %s karakter olabilir."
 msgid "No marketing"
 msgstr "Pazarlama kapalı"
 
-msgid "This customer stopped marketing messages from your business in WhatsApp. Marketing templates are not delivered to them; other messages still are."
-msgstr "Bu müşteri WhatsApp'ta işletmenden gelen pazarlama mesajlarını durdurdu. Pazarlama taslakları ona teslim edilmez; diğer mesajlar edilmeye devam eder."
+msgid "This customer opted out of marketing messages, in WhatsApp or by writing an opt-out keyword. Marketing templates are not delivered to them; other messages still are."
+msgstr "Bu müşteri pazarlama mesajlarından WhatsApp'ta ya da bir abonelikten çıkma anahtar kelimesi yazarak çıktı. Pazarlama taslakları ona teslim edilmez; diğer mesajlar edilmeye devam eder."
 
-msgid "This customer stopped marketing messages"
-msgstr "Bu müşteri pazarlama mesajlarını durdurdu"
+msgid "This customer opted out of marketing messages"
+msgstr "Bu müşteri pazarlama mesajlarından çıktı"
 
-msgid "WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open."
-msgstr "WhatsApp bu pazarlama taslağını ona teslim etmeyecek. Bir hizmet bildirimi taslağı kullan ya da müşteri hizmetleri penceresi açıkken yanıt ver."
+msgid "Marketing templates are not delivered to them. Use a utility template, or reply while the customer care window is open."
+msgstr "Pazarlama taslakları ona teslim edilmez. Bir hizmet bildirimi taslağı kullan ya da müşteri hizmetleri penceresi açıkken yanıt ver."
+
+msgid "The template could not be sent"
+msgstr "Taslak gönderilemedi"
+
+msgid "This customer opted out of marketing messages by writing an opt-out keyword. Marketing templates cannot be sent to them."
+msgstr "Bu müşteri bir abonelikten çıkma anahtar kelimesi yazarak pazarlama mesajlarından çıktı. Ona pazarlama taslakları gönderilemez."
 
 msgid "Reason (optional)"
 msgstr "Neden (isteğe bağlı)"

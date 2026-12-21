@@ -25,19 +25,34 @@ export interface Person {
 	// `referral_conversion` for a Click-to-WhatsApp (CTWA) ad. Null when unknown.
 	messaging_window_origin?: string | null;
 	resolved: boolean;
-	// The customer stopped marketing messages from this business in WhatsApp
-	// (or a marketing template to them failed with 131050). Read-only: WhatsApp
-	// does not deliver MARKETING templates to them, everything else still is.
+	// The customer opted out of marketing messages from this business: in
+	// WhatsApp (or a marketing template to them failed with 131050), or by
+	// writing an opt-out keyword of the chat settings. Read-only. MARKETING
+	// templates do not reach them (WhatsApp drops them, or the API refuses them
+	// for a keyword opt-out); everything else still does.
 	marketing_opt_out?: boolean;
 	// The business blocked this customer from messaging it (WhatsApp's
 	// /block_users). Read-only: change it with blockContact() / unblockContact().
 	blocked: boolean;
 }
 
-// A chat whose customer stopped or resumed marketing messages
+// What changed a customer's marketing opt-out: Meta's `user_preferences`
+// webhook (stop or resume in WhatsApp), a marketing template that failed with
+// 131050, or an opt-out or opt-in keyword they wrote
+export type MarketingPreferenceSource =
+	| 'user_preferences'
+	| 'error_131050'
+	| 'keyword';
+
+// A chat whose customer opted out of marketing messages, or back in
 export interface ContactMarketingPreference {
 	wa_id: string;
+	// Set when the customer hides their number; `wa_id` is then the BSUID too
+	bsuid: string | null;
 	marketing_opt_out: boolean;
+	source: MarketingPreferenceSource;
+	// POSIX seconds
+	timestamp: number;
 }
 
 // A chat whose saved name the WhatsApp Business app address book (Coexistence)

@@ -1888,14 +1888,20 @@ msgstr "يمكن أن يصل طول الرسائل الخدمية إلى %s حر
 msgid "No marketing"
 msgstr "بدون رسائل تسويقية"
 
-msgid "This customer stopped marketing messages from your business in WhatsApp. Marketing templates are not delivered to them; other messages still are."
-msgstr "أوقف هذا العميل استلام الرسائل التسويقية من نشاطك التجاري في واتساب. لن يتم تسليم القوالب التسويقية إليه، بينما لا تزال الرسائل الأخرى تسلم إليه."
+msgid "This customer opted out of marketing messages, in WhatsApp or by writing an opt-out keyword. Marketing templates are not delivered to them; other messages still are."
+msgstr "ألغى هذا العميل الاشتراك في الرسائل التسويقية، في واتساب أو بكتابة كلمة إلغاء اشتراك. لن يتم تسليم القوالب التسويقية إليه، بينما لا تزال الرسائل الأخرى تسلم إليه."
 
-msgid "This customer stopped marketing messages"
-msgstr "أوقف هذا العميل استلام الرسائل التسويقية"
+msgid "This customer opted out of marketing messages"
+msgstr "ألغى هذا العميل الاشتراك في الرسائل التسويقية"
 
-msgid "WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open."
-msgstr "لن يسلم واتساب هذا القالب التسويقي إلى العميل. يمكنك استخدام قالب خدمي، أو الرد أثناء فتح نافذة الـ 24 ساعة."
+msgid "Marketing templates are not delivered to them. Use a utility template, or reply while the customer care window is open."
+msgstr "لن يتم تسليم القوالب التسويقية إليه. يمكنك استخدام قالب خدمي، أو الرد أثناء فتح نافذة خدمة العملاء."
+
+msgid "The template could not be sent"
+msgstr "تعذر إرسال القالب"
+
+msgid "This customer opted out of marketing messages by writing an opt-out keyword. Marketing templates cannot be sent to them."
+msgstr "ألغى هذا العميل الاشتراك في الرسائل التسويقية بكتابة كلمة إلغاء اشتراك. لا يمكن إرسال القوالب التسويقية إليه."
 
 msgid "The invites could not be sent."
 msgstr "تعذر إرسال الدعوات."

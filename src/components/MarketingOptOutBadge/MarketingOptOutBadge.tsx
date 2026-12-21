@@ -15,8 +15,8 @@ interface Props {
 }
 
 /**
- * Marks a contact who stopped marketing messages from the business in
- * WhatsApp (`Person.marketing_opt_out`).
+ * Marks a contact who opted out of marketing messages from the business, in
+ * WhatsApp or by keyword (`Person.marketing_opt_out`).
  */
 const MarketingOptOutBadge: React.FC<Props> = ({
 	size = 'sm',
@@ -30,7 +30,7 @@ const MarketingOptOutBadge: React.FC<Props> = ({
 		</Badge>
 	);
 	const description = t(
-		'This customer stopped marketing messages from your business in WhatsApp. Marketing templates are not delivered to them; other messages still are.'
+		'This customer opted out of marketing messages, in WhatsApp or by writing an opt-out keyword. Marketing templates are not delivered to them; other messages still are.'
 	);
 
 	if (isDescribed) {

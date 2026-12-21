@@ -1921,14 +1921,20 @@ msgstr "Los mensajes de utilidad pueden tener hasta %s caracteres."
 msgid "No marketing"
 msgstr "Sin marketing"
 
-msgid "This customer stopped marketing messages from your business in WhatsApp. Marketing templates are not delivered to them; other messages still are."
-msgstr "Este cliente dejó de recibir mensajes de marketing de tu empresa en WhatsApp. Las plantillas de marketing no se le entregan; los demás mensajes sí."
+msgid "This customer opted out of marketing messages, in WhatsApp or by writing an opt-out keyword. Marketing templates are not delivered to them; other messages still are."
+msgstr "Este cliente se dio de baja de los mensajes de marketing, en WhatsApp o escribiendo una palabra clave de baja. Las plantillas de marketing no se le entregan; los demás mensajes sí."
 
-msgid "This customer stopped marketing messages"
-msgstr "Este cliente dejó de recibir mensajes de marketing"
+msgid "This customer opted out of marketing messages"
+msgstr "Este cliente se dio de baja de los mensajes de marketing"
 
-msgid "WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open."
-msgstr "WhatsApp no le entregará esta plantilla de marketing. Usa una plantilla de utilidad o responde mientras la ventana de atención al cliente esté abierta."
+msgid "Marketing templates are not delivered to them. Use a utility template, or reply while the customer care window is open."
+msgstr "Las plantillas de marketing no se le entregan. Usa una plantilla de utilidad o responde mientras la ventana de atención al cliente esté abierta."
+
+msgid "The template could not be sent"
+msgstr "No se pudo enviar la plantilla"
+
+msgid "This customer opted out of marketing messages by writing an opt-out keyword. Marketing templates cannot be sent to them."
+msgstr "Este cliente se dio de baja de los mensajes de marketing escribiendo una palabra clave de baja. No se le pueden enviar plantillas de marketing."
 
 msgid "Reason (optional)"
 msgstr "Motivo (opcional)"

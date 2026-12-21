@@ -394,3 +394,56 @@ export const componentHasMediaFormat = (comp: TemplateComponent) =>
 	(comp.format === 'IMAGE' ||
 		comp.format === 'VIDEO' ||
 		comp.format === 'DOCUMENT');
+
+// One error the template dialog shows: a title and what went wrong
+export interface TemplateSendError {
+	title?: string;
+	details?: string;
+}
+
+/**
+ * The body of a refused send. `POST /messages/` hands its message gateway's
+ * refusal on as text, so both inboxes answer it as a JSON string of the body
+ * (`"{\"reason\": …}"`); anything that is not JSON stays as it is.
+ */
+const parseRefusalBody = (data: unknown) => {
+	if (typeof data !== 'string') {
+		return data;
+	}
+	try {
+		return JSON.parse(data);
+	} catch {
+		return data;
+	}
+};
+
+/**
+ * The errors the template dialog shows for a send that was refused: WhatsApp's
+ * own (`waba_response.errors`), else the API's `reason` or `detail`, else a
+ * general error, under the title "The template could not be sent". The API's
+ * messages are English and go through `t`: the ones the dialog can expect,
+ * such as the refusal of a MARKETING template to a customer who opted out by
+ * keyword (GC-87), are in the translation files word for word as the inbox
+ * sends them. A send that can be retried (no answer, 408, 423, 429 or 5xx)
+ * never gets here: it stays in the queue, and the dialog closes.
+ */
+export const getTemplateSendErrors = (
+	error: any,
+	t: (key: string) => string
+): TemplateSendError[] => {
+	const title = t('The template could not be sent');
+	const data = parseRefusalBody(error?.response?.data);
+	const wabaErrors = data?.waba_response?.errors;
+	if (Array.isArray(wabaErrors) && wabaErrors.length > 0) {
+		return wabaErrors;
+	}
+	const message = [data?.reason, data?.detail].find(
+		(item) => typeof item === 'string' && item.length > 0
+	);
+	return [
+		{
+			title,
+			details: t(message ?? 'An error has occurred. Please try again later.'),
+		},
+	];
+};
