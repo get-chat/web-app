@@ -8,6 +8,7 @@ import {
 } from '@src/api/tenantsApi';
 import { fetchCurrentUser, updateUserAvailability } from '@src/api/usersApi';
 import { fetchUserAvailabilitySettings } from '@src/api/settingsApi';
+import { fetchOverviews } from '@src/api/overviewApi';
 import {
 	getTenantToken,
 	getToken,
@@ -18,6 +19,7 @@ import {
 	storeInboxForNextPage,
 	storeTenantToken,
 	storeToken,
+	unmarkPageForOtherInbox,
 } from '@src/helpers/StorageHelper';
 import { navigateTo, withoutOneTimeParams } from '@src/helpers/URLHelper';
 import { AcceptInviteRequest, Tenant } from '@src/types/tenants';
@@ -138,6 +140,41 @@ export const loadTenants = async (username: string) => {
 	return { tenants, currentTenantId: current?.id };
 };
 
+// The multi-number views the account can open (PTSS-588), read with the
+// backend session. Only a session of the same account counts: it could be a
+// colleague's admin panel login on a shared machine. None where the backend
+// has no such view, or the browser has no session (a password login before
+// the backend opened one).
+export const loadOverviews = async (username: string) => {
+	try {
+		const overviews = await fetchOverviews();
+		return overviews.username === username ? overviews.views : [];
+	} catch (error) {
+		return [];
+	}
+};
+
+// The token of one of the account's inboxes, from the backend session, to open
+// a chat of the multi-number view in its own inbox. Checked to be that inbox's:
+// another inbox's token would show the same customer's chat there, and the
+// reply would go out from the wrong number. And checked to be `username`'s:
+// another tab may have logged the browser's session into another account.
+export const getSessionTokenOf = async (tenantId: string, username: string) => {
+	const { token } = await fetchSessionToken(tenantId);
+	const config = { headers: { Authorization: `Token ${token}` } };
+	const [tenant, user] = await Promise.all([
+		fetchCurrentTenant(config),
+		fetchCurrentUser(config),
+	]);
+	if (tenant.id !== tenantId) {
+		throw new Error('The session answered with the token of another inbox');
+	}
+	if (user.username !== username) {
+		throw new Error('The session is of another account');
+	}
+	return token;
+};
+
 // In the inbox of `token`, or of this page
 const setAvailability = async (isAvailable: boolean, token?: string) => {
 	const config = token
@@ -198,6 +235,9 @@ export const openInbox = async (
 		return;
 	}
 	storeInboxForNextPage(token, tenantId);
+	// The same customer's chat in another number: the page is replaced, not left
+	const next = new URL(nextPath, window.location.href);
+	if (next.href === window.location.href) unmarkPageForOtherInbox();
 	navigateTo(nextPath);
 };
 

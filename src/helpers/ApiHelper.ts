@@ -1,4 +1,5 @@
 import {
+	clearAllNumbersMode,
 	clearContactProvidersData,
 	clearMessageDrafts,
 	clearRefusedToken,
@@ -75,6 +76,8 @@ export const clearUserSession = (
 	if (token) {
 		clearContactProvidersData();
 		clearMessageDrafts();
+		// The next login, maybe of another account, starts in its own inbox
+		clearAllNumbersMode();
 	}
 	if (token && !errorCase) {
 		clearToken();

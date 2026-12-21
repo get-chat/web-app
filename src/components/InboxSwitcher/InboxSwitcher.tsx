@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AxiosError } from 'axios';
+import InboxIcon from '@src/components/icons/Inbox';
 import ContentCopyIcon from '@src/components/icons/ContentCopy';
 import UnfoldMoreIcon from '@src/components/icons/UnfoldMore';
 import { Button } from '@src/components/ui/button';
@@ -25,8 +26,19 @@ import InboxPasswordDialog from './InboxPasswordDialog';
 const InboxSwitcher: React.FC = () => {
 	const { t } = useTranslation();
 
-	const { tenants, currentTenantId } = useAppSelector((state) => state.inboxes);
-	const { username, switchTo, switchWithPassword } = useInboxSwitch();
+	const { tenants, currentTenantId, overviews, allNumbersClientId } =
+		useAppSelector((state) => state.inboxes);
+	const {
+		username,
+		switchTo,
+		switchWithPassword,
+		enterAllNumbers,
+		leaveAllNumbers,
+	} = useInboxSwitch();
+	// This tab's all-numbers mode (PTSS-588)
+	const allNumbers = overviews.find(
+		(entry) => entry.client_id === allNumbersClientId
+	);
 
 	const [isOpen, setOpen] = useState(false);
 	const [pendingTenant, setPendingTenant] = useState<Tenant>();
@@ -36,6 +48,8 @@ const InboxSwitcher: React.FC = () => {
 
 	const onSelect = async (tenant: Tenant) => {
 		if (tenant.id === currentTenantId) {
+			// Its own chats again, if all numbers' were listed
+			if (allNumbers) leaveAllNumbers();
 			setOpen(false);
 			return;
 		}
@@ -65,6 +79,25 @@ const InboxSwitcher: React.FC = () => {
 		// relative z-1: the card's shadow and focus ring reach below this box, where
 		// the header row after it would paint over them
 		<div className="relative z-1 shrink-0 bg-gray-light px-3.75 pt-2.5 max-md:px-2.5">
+			{allNumbers && (
+				<div
+					className="mb-1.5 flex min-w-0 items-center gap-1.5 px-1 text-[13px]"
+					data-testid="all-numbers-mode"
+				>
+					<InboxIcon className="size-4! shrink-0 text-primary!" />
+					<span className="min-w-0 flex-1 truncate font-semibold text-primary">
+						{t('All numbers (%s)', allNumbers.number_count)}
+					</span>
+					<button
+						type="button"
+						className="shrink-0 cursor-pointer rounded-[6px] border-0 bg-transparent px-1 text-[12px] font-medium text-ink/60 outline-none! hover:text-ink hover:underline focus-visible:shadow-[0_0_0_2px_var(--primary)]"
+						onClick={leaveAllNumbers}
+						data-testid="leave-all-numbers"
+					>
+						{t('Show only this number')}
+					</button>
+				</div>
+			)}
 			<Popover open={isOpen} onOpenChange={setOpen}>
 				<PopoverTrigger asChild>
 					<button
@@ -94,7 +127,16 @@ const InboxSwitcher: React.FC = () => {
 				>
 					<InboxList
 						tenants={tenants}
-						currentTenantId={currentTenantId}
+						overviews={overviews}
+						currentOverviewId={allNumbers?.client_id}
+						onSelectOverview={(entry) => {
+							setOpen(false);
+							if (entry.client_id !== allNumbers?.client_id) {
+								enterAllNumbers(entry.client_id);
+							}
+						}}
+						// In the all-numbers mode that entry is the current one
+						currentTenantId={allNumbers ? undefined : currentTenantId}
 						pendingTenantId={pendingTenant?.id}
 						heading={t('Your inboxes')}
 						onSelect={onSelect}

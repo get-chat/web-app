@@ -1,5 +1,8 @@
 import { renderHook } from '@testing-library/react';
-import { forgetTabInbox } from '@src/helpers/StorageHelper';
+import {
+	clearAllNumbersMode,
+	forgetTabInbox,
+} from '@src/helpers/StorageHelper';
 import * as URLHelper from '@src/helpers/URLHelper';
 import useLogoutInOtherTab from '@src/hooks/useLogoutInOtherTab';
 import { clearPendingMessages } from '@src/store/reducers/pendingMessagesReducer';
@@ -15,7 +18,7 @@ describe('useLogoutInOtherTab', () => {
 	let onNavigate: jest.SpyInstance;
 
 	beforeEach(() => {
-		mockDispatch.mockClear();
+		jest.clearAllMocks();
 		onNavigate = jest.spyOn(URLHelper, 'navigateTo').mockImplementation();
 		renderHook(() => useLogoutInOtherTab());
 	});
@@ -29,6 +32,11 @@ describe('useLogoutInOtherTab', () => {
 		change('login_id', null);
 		expect(forgetTabInbox).toHaveBeenCalled();
 		expect(onNavigate).toHaveBeenCalledWith('/main');
+	});
+
+	it('ends the all-numbers mode, for whoever logs in next (PTSS-588)', () => {
+		change('login_id', null);
+		expect(clearAllNumbersMode).toHaveBeenCalled();
 	});
 
 	it('drops unsent messages before it leaves, so that nothing holds it', () => {
@@ -46,5 +54,6 @@ describe('useLogoutInOtherTab', () => {
 		change('drafts', null);
 		expect(onNavigate).not.toHaveBeenCalled();
 		expect(mockDispatch).not.toHaveBeenCalled();
+		expect(clearAllNumbersMode).not.toHaveBeenCalled();
 	});
 });

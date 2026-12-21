@@ -2143,3 +2143,33 @@ msgstr "Zmień wartość domyślną skrzynki odbiorczej"
 
 msgid "Enter a whole number, or leave the field empty."
 msgstr "Wpisz liczbę całkowitą lub pozostaw pole puste."
+
+msgid "All numbers"
+msgstr "Wszystkie numery"
+
+msgid "All numbers (%s)"
+msgstr "Wszystkie numery (%s)"
+
+msgid "Show only this number"
+msgstr "Pokaż tylko ten numer"
+
+msgid "Which number should the chat start from?"
+msgstr "Z którego numeru rozpocząć czat?"
+
+msgid "Read-only"
+msgstr "Tylko do odczytu"
+
+msgid "Load more"
+msgstr "Wczytaj więcej"
+
+msgid "Unread messages: %s"
+msgstr "Nieprzeczytane wiadomości: %s"
+
+msgid "This view of all numbers is not available."
+msgstr "Ten widok wszystkich numerów jest niedostępny."
+
+msgid "Your session has ended. Log in again to see all numbers in one list."
+msgstr "Twoja sesja wygasła. Zaloguj się ponownie, aby zobaczyć wszystkie numery na jednej liście."
+
+msgid "This inbox could not be opened. Please try again."
+msgstr "Nie udało się otworzyć tej skrzynki odbiorczej. Spróbuj ponownie."

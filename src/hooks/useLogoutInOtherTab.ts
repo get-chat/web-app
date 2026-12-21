@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import {
+	clearAllNumbersMode,
 	forgetTabInbox,
 	STORAGE_TAG_LOGIN_ID,
 } from '@src/helpers/StorageHelper';
@@ -17,6 +18,8 @@ const useLogoutInOtherTab = () => {
 		const handleStorage = (event: StorageEvent) => {
 			if (event.key === STORAGE_TAG_LOGIN_ID && !event.newValue) {
 				forgetTabInbox();
+				// The next login, maybe of another account, starts in its own inbox
+				clearAllNumbersMode();
 				// At once: with unsent messages the browser asks before it leaves, and
 				// the chats would stay on screen
 				flushSync(() => {

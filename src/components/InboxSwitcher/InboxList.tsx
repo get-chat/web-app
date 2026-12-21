@@ -13,8 +13,10 @@ import {
 import { Spinner } from '@src/components/ui/spinner';
 import { addPlus } from '@src/helpers/PhoneNumberHelper';
 import { cn } from '@src/lib/utils';
+import { OverviewEntry } from '@src/types/overview';
 import { Tenant } from '@src/types/tenants';
 import InboxAvatar from './InboxAvatar';
+import InboxIcon from '@src/components/icons/Inbox';
 
 // Above this many inboxes the list gets a search field
 const SEARCH_THRESHOLD = 5;
@@ -71,8 +73,25 @@ export const InboxLabel: React.FC<{ tenant: Tenant; className?: string }> = ({
 	);
 };
 
+// A multi-number view's numbers, as far as their names tell them apart:
+// "Acme Sales, Acme Support +3"
+export const getOverviewSubtitle = (entry: OverviewEntry) => {
+	const names = entry.names.map((name) =>
+		/^\d+$/.test(name) ? addPlus(name) : name
+	);
+	const more = entry.number_count - names.length;
+	return names.join(', ') + (more > 0 ? ` +${more}` : '');
+};
+
+const OVERVIEW_VALUE_PREFIX = 'overview:';
+
 interface Props {
 	tenants: Tenant[];
+	// The multi-number views to offer above the inboxes (PTSS-588)
+	overviews?: OverviewEntry[];
+	onSelectOverview?: (entry: OverviewEntry) => void;
+	// The view whose all-numbers mode is on, then the current entry
+	currentOverviewId?: string;
 	currentTenantId?: string;
 	// The inbox being opened, shown with a spinner
 	pendingTenantId?: string;
@@ -84,6 +103,9 @@ interface Props {
 
 const InboxList: React.FC<Props> = ({
 	tenants,
+	overviews = [],
+	onSelectOverview,
+	currentOverviewId,
 	currentTenantId,
 	pendingTenantId,
 	heading,
@@ -96,8 +118,12 @@ const InboxList: React.FC<Props> = ({
 	return (
 		<Command
 			className={className}
-			// Arrow keys start from the current inbox
-			defaultValue={currentTenantId}
+			// Arrow keys start from the current entry
+			defaultValue={
+				currentOverviewId
+					? OVERVIEW_VALUE_PREFIX + currentOverviewId
+					: currentTenantId
+			}
 			filter={filterInboxes}
 			loop
 		>
@@ -106,6 +132,47 @@ const InboxList: React.FC<Props> = ({
 			)}
 			<CommandList className={listClassName}>
 				<CommandEmpty>{t('No inboxes found')}</CommandEmpty>
+				{overviews.length > 0 && onSelectOverview && (
+					<CommandGroup heading={t('All numbers')}>
+						{overviews.map((entry) => {
+							const subtitle = getOverviewSubtitle(entry);
+							const isCurrent = entry.client_id === currentOverviewId;
+							return (
+								<CommandItem
+									key={entry.client_id}
+									value={OVERVIEW_VALUE_PREFIX + entry.client_id}
+									keywords={[`${t('All numbers')} ${subtitle}`]}
+									disabled={!!pendingTenantId}
+									aria-current={isCurrent || undefined}
+									className="min-h-13 gap-3 py-1.5"
+									onSelect={() => !pendingTenantId && onSelectOverview(entry)}
+									data-testid="overview-option"
+								>
+									<span
+										aria-hidden
+										className="flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-ink/8"
+									>
+										<InboxIcon className="size-4.5! text-menu-icon!" />
+									</span>
+									<span className="flex min-w-0 flex-1 flex-col">
+										<span className="truncate font-medium">
+											{t('All numbers (%s)', entry.number_count)}
+										</span>
+										<span className="truncate text-[12px] text-menu-muted">
+											<BidiText>{subtitle}</BidiText>
+										</span>
+									</span>
+									{isCurrent && (
+										<CheckIcon
+											className="text-selection!"
+											aria-label={t('Current inbox')}
+										/>
+									)}
+								</CommandItem>
+							);
+						})}
+					</CommandGroup>
+				)}
 				<CommandGroup heading={heading}>
 					{tenants.map((tenant) => {
 						const isCurrent = tenant.id === currentTenantId;

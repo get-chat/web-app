@@ -2142,3 +2142,33 @@ msgstr "Cambiar el valor predeterminado de la bandeja de entrada"
 
 msgid "Enter a whole number, or leave the field empty."
 msgstr "Introduzca un número entero o deje el campo vacío."
+
+msgid "All numbers"
+msgstr "Todos los números"
+
+msgid "All numbers (%s)"
+msgstr "Todos los números (%s)"
+
+msgid "Show only this number"
+msgstr "Mostrar solo este número"
+
+msgid "Which number should the chat start from?"
+msgstr "¿Desde qué número empieza el chat?"
+
+msgid "Read-only"
+msgstr "Solo lectura"
+
+msgid "Load more"
+msgstr "Cargar más"
+
+msgid "Unread messages: %s"
+msgstr "Mensajes no leídos: %s"
+
+msgid "This view of all numbers is not available."
+msgstr "Esta vista de todos los números no está disponible."
+
+msgid "Your session has ended. Log in again to see all numbers in one list."
+msgstr "Tu sesión ha terminado. Vuelve a iniciar sesión para ver todos los números en una lista."
+
+msgid "This inbox could not be opened. Please try again."
+msgstr "No se pudo abrir este inbox. Inténtalo de nuevo."

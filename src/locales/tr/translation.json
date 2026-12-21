@@ -693,5 +693,15 @@
 	"Inbox default": "Varsayılan değer",
 	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "Bu kullanıcının açık sohbetleri bu sayıya ulaştığında otomatik atama onu atlar. Gelen kutusunun varsayılanını kullanmak için boş bırakın, otomatik sohbet atanmaması için 0 girin.",
 	"Change the default of the inbox": "Gelen kutusunun varsayılanını değiştir",
-	"Enter a whole number, or leave the field empty.": "Bir tam sayı girin veya alanı boş bırakın."
+	"Enter a whole number, or leave the field empty.": "Bir tam sayı girin veya alanı boş bırakın.",
+	"All numbers": "Tüm numaralar",
+	"All numbers (%s)": "Tüm numaralar (%s)",
+	"Show only this number": "Yalnızca bu numarayı göster",
+	"Which number should the chat start from?": "Sohbet hangi numaradan başlasın?",
+	"Read-only": "Salt okunur",
+	"Load more": "Daha fazla yükle",
+	"Unread messages: %s": "Okunmamış mesajlar: %s",
+	"This view of all numbers is not available.": "Tüm numaraların bu görünümü kullanılamıyor.",
+	"Your session has ended. Log in again to see all numbers in one list.": "Oturumunuz sona erdi. Tüm numaraları tek listede görmek için tekrar giriş yapın.",
+	"This inbox could not be opened. Please try again.": "Bu inbox açılamadı. Lütfen tekrar deneyin."
 }

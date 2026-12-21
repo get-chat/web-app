@@ -693,5 +693,15 @@
 	"Inbox default": "Valor padrão",
 	"Automatic assignment skips this user once they have this many open chats. Leave it empty to use the default of the inbox, or enter 0 for no automatic chats.": "A atribuição automática ignora este usuário quando ele atinge este número de bate-papos abertos. Deixe em branco para usar o padrão da caixa de entrada ou digite 0 para não atribuir bate-papos automaticamente.",
 	"Change the default of the inbox": "Alterar o padrão da caixa de entrada",
-	"Enter a whole number, or leave the field empty.": "Digite um número inteiro ou deixe o campo em branco."
+	"Enter a whole number, or leave the field empty.": "Digite um número inteiro ou deixe o campo em branco.",
+	"All numbers": "Todos os números",
+	"All numbers (%s)": "Todos os números (%s)",
+	"Show only this number": "Mostrar apenas este número",
+	"Which number should the chat start from?": "De qual número a conversa deve começar?",
+	"Read-only": "Somente leitura",
+	"Load more": "Carregar mais",
+	"Unread messages: %s": "Mensagens não lidas: %s",
+	"This view of all numbers is not available.": "Esta visualização de todos os números não está disponível.",
+	"Your session has ended. Log in again to see all numbers in one list.": "Sua sessão terminou. Faça login novamente para ver todos os números em uma lista.",
+	"This inbox could not be opened. Please try again.": "Não foi possível abrir esta caixa de entrada. Tente novamente."
 }
