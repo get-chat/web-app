@@ -22,12 +22,15 @@ const useAppInit = () => {
 	};
 
 	const initRest = async () => {
+		// A link that logs in names the inbox itself. Read before useRefreshToken
+		// takes the token out of the address bar
+		const isInboxNamed = getURLParams().has('refresh_token');
 		try {
 			// Task 1
 			await handleIntegrationApiBaseURL(configRef.current!!, () => {
 				// Task 2
 				handleRefreshToken(() => {
-					leaveOtherInboxChat();
+					leaveOtherInboxChat(isInboxNamed);
 					// Finish loading
 					setLoading(false);
 				});
@@ -43,10 +46,8 @@ const useAppInit = () => {
 		return (load as PerformanceNavigationTiming)?.type === 'back_forward';
 	};
 
-	const leaveOtherInboxChat = () => {
+	const leaveOtherInboxChat = (isInboxNamed: boolean) => {
 		const { pathname, search } = window.location;
-		// A link that logs in names the inbox itself
-		const isInboxNamed = getURLParams().has('refresh_token');
 		if (
 			pathname.startsWith('/main/chat/') &&
 			!isInboxNamed &&
