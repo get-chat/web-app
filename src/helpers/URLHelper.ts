@@ -174,6 +174,21 @@ export const withoutOneTimeParams = (path: string) => {
 	return search ? `${pathname}?${search}` : pathname;
 };
 
+// Takes the refresh token out of the address bar and this page's history entry
+// once it is read: a login credential must not stay in the browser's history or
+// travel with a copied link. The view's other options stay.
+export const dropRefreshTokenFromAddress = () => {
+	const url = new URL(window.location.href);
+	if (!url.searchParams.has('refresh_token')) return;
+	url.searchParams.delete('refresh_token');
+	url.searchParams.delete('keep_refresh_token');
+	window.history.replaceState(
+		window.history.state,
+		'',
+		url.pathname + url.search + url.hash
+	);
+};
+
 // Leaves the app for another page (a separate function, so tests can stub it)
 export const navigateTo = (url: string) => {
 	window.location.href = url;

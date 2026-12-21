@@ -1,4 +1,7 @@
-import { getURLParams } from '@src/helpers/URLHelper';
+import {
+	dropRefreshTokenFromAddress,
+	getURLParams,
+} from '@src/helpers/URLHelper';
 import { AxiosError } from 'axios';
 import {
 	clearContactProvidersData,
@@ -16,6 +19,8 @@ const useRefreshToken = () => {
 		const refreshToken = getURLParams().get('refresh_token');
 		const keepRefreshToken = getURLParams().get('keep_refresh_token') === '1';
 		if (refreshToken) {
+			dropRefreshTokenFromAddress();
+
 			// A link moves a logged-in user to its inbox, like the inbox switcher
 			const isSwitchingInbox = !!getToken() && !!getHubLink().channelId;
 			if (!isSwitchingInbox) {

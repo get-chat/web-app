@@ -70,6 +70,38 @@ describe('useRefreshToken', () => {
 		expect(sessionStorage.getItem('hub_link')).toBeNull();
 	});
 
+	it('takes the token out of the address bar, keeping the other options', async () => {
+		window.history.pushState(
+			{ inbox: 'abc' },
+			'',
+			'/main/chat/1?chatonly=1&refresh_token=rt&keep_refresh_token=1#top'
+		);
+		(convertRefreshToken as jest.Mock).mockResolvedValue({ token: 't' });
+
+		await useRefreshToken().handle();
+
+		expect(convertRefreshToken).toHaveBeenCalledWith({
+			refresh_token: 'rt',
+			keep_refresh_token: true,
+		});
+		expect(window.location.pathname).toBe('/main/chat/1');
+		expect(window.location.search).toBe('?chatonly=1');
+		expect(window.location.hash).toBe('#top');
+		expect(window.history.state).toEqual({ inbox: 'abc' });
+	});
+
+	it('takes it out also when the conversion fails', async () => {
+		(convertRefreshToken as jest.Mock).mockRejectedValue({});
+
+		await useRefreshToken().handle();
+		window.history.back();
+		await new Promise((resolve) =>
+			window.addEventListener('popstate', resolve, { once: true })
+		);
+
+		expect(window.location.search).not.toContain('refresh_token');
+	});
+
 	it('stays in the inbox logged in to when the switch fails', async () => {
 		sessionStorage.setItem('hub_link', INBOX_LINK);
 		(getToken as jest.Mock).mockReturnValueOnce('old');
