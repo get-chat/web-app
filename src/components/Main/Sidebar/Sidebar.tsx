@@ -1158,7 +1158,7 @@ const Sidebar: React.FC<Props> = ({
 				</div>
 
 				<div className="flex items-center justify-between">
-					{(canStartChats || allNumbersClientId) && (
+					{(canStartChats || (allNumbersClientId && !isReadOnly)) && (
 						<SimpleTooltip title={t('New chat')} disableHoverableContent>
 							<Button
 								variant="ghost"

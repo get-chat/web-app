@@ -22,6 +22,9 @@ export const PAGE_SIZE = 30;
 export const REFRESH_INTERVAL_MS = 10_000;
 // A refresh reloads what is shown, up to this many chats; the rest stay
 const MAX_REFRESH_SIZE = 200;
+// The first load is tried again this often after a network error or a server
+// error, until it gets an answer
+const RETRY_INTERVAL_MS = 5_000;
 
 // loading: until the view is known. unavailable: no such view for this
 // account (anymore). sessionEnded: the backend session the view reads with is
@@ -102,6 +105,9 @@ const useAllNumbersChats = (
 	// Answers to a request older than the last one are dropped: the filters
 	// may have changed in between
 	const requestRef = useRef(0);
+	// Bumped by each reload that replaces the list (not by a quiet refresh): a
+	// page of more chats asked for before it is dropped
+	const listRef = useRef(0);
 	const abortRef = useRef<AbortController>();
 
 	const fail = (error: any) => {
@@ -117,6 +123,7 @@ const useAllNumbersChats = (
 	useEffect(() => {
 		if (!username) return;
 		let isCancelled = false;
+		let retry: number | undefined;
 		setStatus('loading');
 		const load = async () => {
 			try {
@@ -138,14 +145,21 @@ const useAllNumbersChats = (
 				setNumbers(view.numbers);
 				setStatus('ready');
 			} catch (error) {
-				if (!isCancelled) {
-					setStatus(getStatusForError(error) ?? 'unavailable');
+				if (isCancelled) return;
+				const next = getStatusForError(error);
+				if (next) {
+					setStatus(next);
+					return;
 				}
+				// A dropped connection or a server error: still loading
+				console.error(error);
+				retry = window.setTimeout(load, RETRY_INTERVAL_MS);
 			}
 		};
 		load();
 		return () => {
 			isCancelled = true;
+			window.clearTimeout(retry);
 		};
 	}, [clientId, username]);
 
@@ -153,6 +167,7 @@ const useAllNumbersChats = (
 	const reload = useCallback(
 		async (limit: number, isQuiet: boolean) => {
 			const request = ++requestRef.current;
+			if (!isQuiet) ++listRef.current;
 			abortRef.current?.abort();
 			const controller = new AbortController();
 			abortRef.current = controller;
@@ -225,7 +240,7 @@ const useAllNumbersChats = (
 
 	const loadMore = async () => {
 		if (isLoadingMore || chats.length >= count) return;
-		const request = requestRef.current;
+		const list = listRef.current;
 		setLoadingMore(true);
 		try {
 			const page = await fetchOverviewChats(clientId, {
@@ -233,7 +248,7 @@ const useAllNumbersChats = (
 				limit: PAGE_SIZE,
 				offset: chats.length,
 			});
-			if (request !== requestRef.current) return;
+			if (list !== listRef.current) return;
 			// A chat that moved up meanwhile is in the list already
 			setChats((current) => {
 				const shown = new Set(current.map(getChatKey));

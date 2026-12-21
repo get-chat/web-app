@@ -399,6 +399,39 @@ describe('The chats of all numbers', () => {
 		).not.toBeInTheDocument();
 	});
 
+	it('load more while a refresh is under way', async () => {
+		overviewApi.fetchOverviewChats.mockResolvedValueOnce(
+			page(CHATS.slice(0, 2), 3)
+		);
+		jest.useFakeTimers({ advanceTimers: true });
+		try {
+			renderList();
+			await screen.findAllByTestId('all-numbers-chat');
+
+			// The page of more answers only after a refresh has started
+			let answer: (value: unknown) => void = () => {};
+			overviewApi.fetchOverviewChats.mockImplementationOnce(
+				() => new Promise((resolve) => (answer = resolve))
+			);
+			overviewApi.fetchOverviewChats.mockResolvedValue(
+				page(CHATS.slice(0, 2), 3)
+			);
+			await user.click(screen.getByRole('button', { name: 'Load more' }));
+			await act(async () => {
+				jest.advanceTimersByTime(10_000);
+			});
+			await act(async () => {
+				answer(page(CHATS.slice(2), 3));
+			});
+
+			await waitFor(() =>
+				expect(screen.getAllByTestId('all-numbers-chat')).toHaveLength(3)
+			);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
 	it('are refreshed every few seconds', async () => {
 		jest.useFakeTimers({ advanceTimers: true });
 		try {
@@ -502,6 +535,32 @@ describe('The chats of all numbers', () => {
 			screen.getByRole('button', { name: 'Show only this number' })
 		);
 		expect(window.sessionStorage.getItem('all_numbers')).toBeNull();
+	});
+
+	it('are tried again after a network or server error', async () => {
+		overviewApi.fetchOverviewNumbers.mockRejectedValueOnce(refused(502));
+		jest.spyOn(console, 'error').mockImplementation(() => {});
+		jest.useFakeTimers({ advanceTimers: true });
+		try {
+			renderList();
+			await waitFor(() =>
+				expect(overviewApi.fetchOverviewNumbers).toHaveBeenCalledTimes(1)
+			);
+			expect(
+				screen.queryByText('This view of all numbers is not available.')
+			).not.toBeInTheDocument();
+
+			await act(async () => {
+				jest.advanceTimersByTime(5_000);
+			});
+
+			expect(await screen.findAllByTestId('all-numbers-chat')).not.toHaveLength(
+				0
+			);
+			expect(overviewApi.fetchOverviewNumbers).toHaveBeenCalledTimes(2);
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 
 	it('say so when the session has ended', async () => {
