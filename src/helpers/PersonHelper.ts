@@ -62,9 +62,10 @@ export const applyContactMarketingPreference = <T extends Partial<Person>>(
 };
 
 /**
- * Whether WhatsApp will not deliver this template to the contact: it is a
- * MARKETING one and the contact stopped marketing messages. Meta accepts the
- * send and fails it afterwards with 131050.
+ * Whether this template will not reach the contact: it is a MARKETING one and
+ * the contact opted out of marketing messages. For an opt-out made in WhatsApp,
+ * Meta accepts the send and fails it afterwards with 131050; for one made by
+ * keyword, the API refuses the send. The contact does not say which it is.
  */
 export const isMarketingTemplateBlocked = (
 	person: Partial<Person> | undefined | null,

@@ -5,9 +5,10 @@ import { Template } from '@src/types/templates';
 import { Person } from '@src/types/persons';
 
 /**
- * WhatsApp accepts a MARKETING template to a customer who stopped marketing
- * messages and fails it afterwards with 131050, so the dialog warns first.
- * It only warns: the agent can still send.
+ * A MARKETING template does not reach a customer who opted out of marketing
+ * messages: WhatsApp fails it afterwards with 131050 for an opt-out made
+ * there, the API refuses it for one made by keyword. The dialog warns first,
+ * in words that fit both, and only warns: the agent can still send.
  */
 
 const buildTemplate = (category: string): Template => ({
@@ -40,13 +41,15 @@ const renderDialog = (template: Template, person?: Person) =>
 	);
 
 const warning = () =>
-	screen.queryByText('This customer stopped marketing messages');
+	screen.queryByText('This customer opted out of marketing messages');
 
 describe('SendTemplateDialog marketing opt-out warning', () => {
 	it('warns before a marketing template to an opted-out customer', () => {
 		renderDialog(buildTemplate('MARKETING'), buildPerson(true));
 
 		expect(warning()).toBeInTheDocument();
+		// Not only WhatsApp's: a keyword opt-out is the API's
+		expect(screen.queryByText(/WhatsApp will not deliver/)).toBeNull();
 		expect(
 			document.querySelector('[data-test-id="send-template-message-button"]')
 		).toBeEnabled();

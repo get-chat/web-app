@@ -279,7 +279,9 @@ const useChat = ({
 	// Keeps a message that was not sent for a retry, or tells why it was refused
 	const handleSendError = (
 		error: unknown,
-		requestBody: CreateMessageRequest
+		requestBody: CreateMessageRequest,
+		// The caller shows the refusal itself, as the template dialog does
+		isRefusalShown = false
 	) => {
 		if (isRetryable(error)) {
 			handleFailedMessage(requestBody);
@@ -301,7 +303,7 @@ const useChat = ({
 			handleIfUnauthorized(error);
 		} else if (requestBody.category) {
 			handleRefusedDirectSend(status, data);
-		} else {
+		} else if (!isRefusalShown) {
 			window.displayError(error);
 		}
 	};

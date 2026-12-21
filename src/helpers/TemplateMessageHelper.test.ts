@@ -2,6 +2,7 @@ import {
 	findTemplate,
 	generateTemplateKey,
 	getTemplateLanguageCode,
+	getTemplateSendErrors,
 	isTemplateApproved,
 	insertTemplateComponentParameters,
 	sortTemplateComponents,
@@ -164,5 +165,99 @@ describe('Meta format component rendering', () => {
 			},
 		]);
 		expect(result).toBe('Hi Berkay, your order is being processed!');
+	});
+});
+
+/**
+ * What the template dialog shows when a send is refused. The API's own
+ * refusals carry only a `reason`, e.g. a MARKETING template to a customer who
+ * opted out by keyword (GC-87), in English; without an entry the dialog
+ * stopped spinning and said nothing. Sends that can be retried (no answer,
+ * 408, 423, 429, 5xx) are kept in the queue and never reach it.
+ */
+describe('getTemplateSendErrors', () => {
+	const KEYWORD_REFUSAL =
+		'This customer opted out of marketing messages by writing an opt-out keyword. Marketing templates cannot be sent to them.';
+	// A catalogue with one translated entry; the others stay as they are
+	const t = (key: string) =>
+		({
+			'The template could not be sent': 'Das Template wurde nicht gesendet',
+			[KEYWORD_REFUSAL]: 'Opted out by keyword (translated)',
+		}[key] ?? key);
+	const TITLE = 'Das Template wurde nicht gesendet';
+	const refused = (status: number, data: unknown) => ({
+		response: { status, data },
+	});
+
+	it("shows WhatsApp's errors as they are", () => {
+		const errors = [
+			{ code: 132000, title: 'Parameter mismatch', details: 'x' },
+		];
+		expect(
+			getTemplateSendErrors(
+				refused(400, { waba_response: { errors }, reason: 'ignored' }),
+				t
+			)
+		).toBe(errors);
+	});
+
+	it("translates the API's reason for a keyword opt-out", () => {
+		expect(
+			getTemplateSendErrors(refused(400, { reason: KEYWORD_REFUSAL }), t)
+		).toEqual([{ title: TITLE, details: 'Opted out by keyword (translated)' }]);
+	});
+
+	it('reads a refusal the API sends as a JSON string, as /messages/ does', () => {
+		// What both inboxes answer: the gateway's body, encoded once more
+		expect(
+			getTemplateSendErrors(
+				refused(400, JSON.stringify({ reason: KEYWORD_REFUSAL })),
+				t
+			)
+		).toEqual([{ title: TITLE, details: 'Opted out by keyword (translated)' }]);
+		// Text that is not JSON is no message
+		expect(getTemplateSendErrors(refused(401, 'Invalid API key'), t)).toEqual([
+			{
+				title: TITLE,
+				details: 'An error has occurred. Please try again later.',
+			},
+		]);
+	});
+
+	it('shows a reason or detail it has no translation for as it is', () => {
+		const reason = 'Contact of given wa_id does not exist.';
+		expect(getTemplateSendErrors(refused(452, { reason }), t)).toEqual([
+			{ title: TITLE, details: reason },
+		]);
+		expect(
+			getTemplateSendErrors(refused(404, { detail: 'Not found.' }), t)
+		).toEqual([{ title: TITLE, details: 'Not found.' }]);
+	});
+
+	it('says something went wrong for an answer without a message', () => {
+		const general = [
+			{
+				title: TITLE,
+				details: 'An error has occurred. Please try again later.',
+			},
+		];
+		expect(getTemplateSendErrors(refused(413, '<html>'), t)).toEqual(general);
+		expect(getTemplateSendErrors(refused(400, ''), t)).toEqual(general);
+		expect(
+			getTemplateSendErrors(refused(400, { waba_response: { errors: [] } }), t)
+		).toEqual(general);
+		expect(getTemplateSendErrors(refused(400, { reason: '' }), t)).toEqual(
+			general
+		);
+	});
+
+	it('says something went wrong for an error without an answer', () => {
+		// Not from the API, e.g. a bug while sending
+		expect(getTemplateSendErrors(new TypeError('x'), t)).toEqual([
+			{
+				title: TITLE,
+				details: 'An error has occurred. Please try again later.',
+			},
+		]);
 	});
 });

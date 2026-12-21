@@ -27,7 +27,7 @@ export type Props = {
 	isVisible: boolean;
 	setVisible: (visible: boolean) => void;
 	chosenTemplate?: Template;
-	// The recipient, to warn when WhatsApp will not deliver the template
+	// The recipient, to warn when the template will not reach them
 	person?: Person;
 	onSend: (template: Template) => void;
 	sendCallback?: () => void;
@@ -137,7 +137,9 @@ const SendTemplateDialog: React.FC<Props> = ({
 					<DialogTitle>{t('Send a template message')}</DialogTitle>
 				</DialogHeader>
 				<DialogBody ref={dialogContentRef}>
-					{/* Warn only: Meta accepts the send and fails it with 131050 */}
+					{/* Warn only: the contact does not say whether the opt-out was
+					    made in WhatsApp (Meta fails the send with 131050) or by
+					    keyword (the API refuses it, and the error shows below) */}
 					{isMarketingTemplateBlocked(person, chosenTemplate) && (
 						<Alert
 							severity="warning"
@@ -145,10 +147,10 @@ const SendTemplateDialog: React.FC<Props> = ({
 							data-test-id="marketing-opt-out-warning"
 						>
 							<AlertTitle>
-								{t('This customer stopped marketing messages')}
+								{t('This customer opted out of marketing messages')}
 							</AlertTitle>
 							{t(
-								'WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open.'
+								'Marketing templates are not delivered to them. Use a utility template, or reply while the customer care window is open.'
 							)}
 						</Alert>
 					)}

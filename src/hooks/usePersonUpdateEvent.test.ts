@@ -29,9 +29,14 @@ const buildPerson = (marketingOptOut: boolean): Person =>
 
 const publish = (marketingOptOut: boolean, waId = WA_ID) =>
 	act(() => {
-		PubSub.publishSync(TOPIC, [
-			{ wa_id: waId, marketing_opt_out: marketingOptOut },
-		]);
+		const event: ContactMarketingPreference = {
+			wa_id: waId,
+			bsuid: null,
+			marketing_opt_out: marketingOptOut,
+			source: 'keyword',
+			timestamp: 1766300000,
+		};
+		PubSub.publishSync(TOPIC, [event]);
 	});
 
 const renderPersonHook = (initialPerson?: Person) =>

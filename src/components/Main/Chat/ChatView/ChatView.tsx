@@ -140,7 +140,10 @@ import ReactionList from '@src/interfaces/ReactionList';
 import ChosenFileList from '@src/interfaces/ChosenFileList';
 import { completePendingMessage } from '@src/store/reducers/pendingMessagesReducer';
 import { Template } from '@src/types/templates';
-import { findTemplate } from '@src/helpers/TemplateMessageHelper';
+import {
+	findTemplate,
+	getTemplateSendErrors,
+} from '@src/helpers/TemplateMessageHelper';
 import {
 	fetchChat,
 	fetchChatHandoverEvents,
@@ -2189,14 +2192,15 @@ const ChatView: React.FC<Props> = (props) => {
 			// Hide dialog by this event
 			PubSub.publish(EVENT_TOPIC_SENT_TEMPLATE_MESSAGE, requestBody);
 		} catch (error: any | AxiosError) {
-			handleSendError(error, requestBody);
+			// The dialog shows why it was refused, so no toast repeats it
+			handleSendError(error, requestBody, true);
 			if (isRetryable(error)) {
 				// Kept for a retry: close the dialog, or the user sends it twice
 				PubSub.publish(EVENT_TOPIC_SENT_TEMPLATE_MESSAGE, requestBody);
 			} else {
 				PubSub.publish(
 					EVENT_TOPIC_SEND_TEMPLATE_MESSAGE_ERROR,
-					error.response?.data?.waba_response?.errors
+					getTemplateSendErrors(error, (key) => t(key))
 				);
 			}
 		} finally {

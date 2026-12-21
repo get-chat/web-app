@@ -9,7 +9,7 @@ import {
 	isPersonExpired,
 	mergeMessagingWindow,
 } from '@src/helpers/PersonHelper';
-import { Person } from '@src/types/persons';
+import { ContactMarketingPreference, Person } from '@src/types/persons';
 
 /**
  * `isPersonExpired` drives the chat header (greyed-out avatar and the
@@ -244,30 +244,54 @@ describe('applyContactSavedNames', () => {
 });
 
 /**
- * `contact_marketing_preference` WebSocket events: the customer stopped or
- * resumed marketing messages, and the chat header and the template dialog
- * follow live.
+ * `contact_marketing_preference` WebSocket events: the customer opted out of
+ * marketing messages or back in, in WhatsApp or by keyword, and the chat
+ * header and the template dialog follow live.
  */
 describe('applyContactMarketingPreference', () => {
 	const person = { wa_id: '905383192532', marketing_opt_out: false };
+	const change = (
+		fields: Partial<ContactMarketingPreference>
+	): ContactMarketingPreference => ({
+		wa_id: '905383192532',
+		bsuid: null,
+		marketing_opt_out: true,
+		source: 'user_preferences',
+		timestamp: 1766300000,
+		...fields,
+	});
 
 	it('applies a stop to the contact it concerns', () => {
+		expect(applyContactMarketingPreference(person, [change({})])).toEqual({
+			wa_id: '905383192532',
+			marketing_opt_out: true,
+		});
+	});
+
+	it('applies a keyword opt-out like one made in WhatsApp', () => {
 		expect(
-			applyContactMarketingPreference(person, [
-				{ wa_id: '905383192532', marketing_opt_out: true },
-			])
+			applyContactMarketingPreference(person, [change({ source: 'keyword' })])
 		).toEqual({ wa_id: '905383192532', marketing_opt_out: true });
+	});
+
+	it('finds a contact who hides their number by its BSUID', () => {
+		const bsuid = 'TR.1234567890123456';
+		expect(
+			applyContactMarketingPreference({ ...person, wa_id: bsuid }, [
+				change({ wa_id: bsuid, bsuid, source: 'keyword' }),
+			])
+		).toEqual({ wa_id: bsuid, marketing_opt_out: true });
 	});
 
 	it('returns the contact itself when the event changes nothing', () => {
 		expect(
 			applyContactMarketingPreference(person, [
-				{ wa_id: '491711234567', marketing_opt_out: true },
+				change({ wa_id: '491711234567' }),
 			])
 		).toBe(person);
 		expect(
 			applyContactMarketingPreference(person, [
-				{ wa_id: '905383192532', marketing_opt_out: false },
+				change({ marketing_opt_out: false }),
 			])
 		).toBe(person);
 	});

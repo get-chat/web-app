@@ -1895,13 +1895,19 @@ msgstr ""
 msgid "No marketing"
 msgstr ""
 
-msgid "This customer stopped marketing messages from your business in WhatsApp. Marketing templates are not delivered to them; other messages still are."
+msgid "This customer opted out of marketing messages, in WhatsApp or by writing an opt-out keyword. Marketing templates are not delivered to them; other messages still are."
 msgstr ""
 
-msgid "This customer stopped marketing messages"
+msgid "This customer opted out of marketing messages"
 msgstr ""
 
-msgid "WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open."
+msgid "Marketing templates are not delivered to them. Use a utility template, or reply while the customer care window is open."
+msgstr ""
+
+msgid "The template could not be sent"
+msgstr ""
+
+msgid "This customer opted out of marketing messages by writing an opt-out keyword. Marketing templates cannot be sent to them."
 msgstr ""
 
 msgid "The invites could not be sent."

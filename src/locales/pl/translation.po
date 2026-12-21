@@ -1922,14 +1922,20 @@ msgstr "Wiadomości użytkowe mogą mieć maksymalnie %s znaków."
 msgid "No marketing"
 msgstr "Bez marketingu"
 
-msgid "This customer stopped marketing messages from your business in WhatsApp. Marketing templates are not delivered to them; other messages still are."
-msgstr "Ten klient wyłączył w WhatsApp wiadomości marketingowe od Twojej firmy. Szablony marketingowe nie są mu dostarczane; pozostałe wiadomości tak."
+msgid "This customer opted out of marketing messages, in WhatsApp or by writing an opt-out keyword. Marketing templates are not delivered to them; other messages still are."
+msgstr "Ten klient zrezygnował z wiadomości marketingowych w WhatsApp lub wpisując słowo kluczowe rezygnacji. Szablony marketingowe nie są mu dostarczane; pozostałe wiadomości tak."
 
-msgid "This customer stopped marketing messages"
-msgstr "Ten klient wyłączył wiadomości marketingowe"
+msgid "This customer opted out of marketing messages"
+msgstr "Ten klient zrezygnował z wiadomości marketingowych"
 
-msgid "WhatsApp will not deliver this marketing template to them. Use a utility template, or reply while the customer care window is open."
-msgstr "WhatsApp nie dostarczy mu tego szablonu marketingowego. Użyj szablonu użytkowego lub odpowiedz, gdy okno obsługi klienta jest otwarte."
+msgid "Marketing templates are not delivered to them. Use a utility template, or reply while the customer care window is open."
+msgstr "Szablony marketingowe nie są mu dostarczane. Użyj szablonu użytkowego lub odpowiedz, gdy okno obsługi klienta jest otwarte."
+
+msgid "The template could not be sent"
+msgstr "Nie udało się wysłać szablonu"
+
+msgid "This customer opted out of marketing messages by writing an opt-out keyword. Marketing templates cannot be sent to them."
+msgstr "Ten klient zrezygnował z wiadomości marketingowych, wpisując słowo kluczowe rezygnacji. Nie można wysyłać mu szablonów marketingowych."
 
 msgid "Reason (optional)"
 msgstr "Powód (opcjonalnie)"
