@@ -6,6 +6,8 @@ import {
 	containsPreviewableURL,
 	generateMessageInternalId,
 	getMessageTimestamp,
+	prepareMessageList,
+	withoutQueuedVersions,
 } from '@src/helpers/MessageHelper';
 import {
 	CreateMessageRequest,
@@ -15,9 +17,10 @@ import {
 import {
 	generateUniqueID,
 	hasInternetConnection,
+	sortMessagesAsc,
 	translateHTMLInputToText,
 } from '@src/helpers/Helpers';
-import { createMessage } from '@src/api/messagesApi';
+import { createMessage, fetchMessage } from '@src/api/messagesApi';
 import { AxiosError, isAxiosError } from 'axios';
 import PubSub from 'pubsub-js';
 import { EVENT_TOPIC_EMOJI_PICKER_VISIBILITY } from '@src/Constants';
@@ -220,7 +223,7 @@ const useChat = ({
 		}
 
 		try {
-			const response = await createMessage(sanitizeRequestBody(requestBody));
+			const response = await createMessage(requestBody);
 			// Message is stored and will be sent later
 			if (response.status === 202) {
 				displayMessageInChatManually(requestBody, response.data.id);
@@ -326,6 +329,12 @@ const useChat = ({
 
 		flushSync(() => {
 			setMessages((prevState) => {
+				// A retry is answered with the first send's message, which the chat
+				// may have loaded since, under its WhatsApp id
+				if (Object.values(prevState).some(({ id }) => id === messageId)) {
+					return prevState;
+				}
+
 				const message: Message = {
 					id: messageId,
 					from_us: true,
@@ -346,6 +355,45 @@ const useChat = ({
 				return { ...prevState };
 			});
 		});
+
+		const isRetry = pendingMessages.some(
+			({ id, isFailed }) =>
+				isFailed && id === requestBody.pending_message_unique_id
+		);
+		if (isRetry) showStoredMessage(messageId);
+	};
+
+	// The server may have taken a retried message the first time, and WhatsApp
+	// sent or refused it since: the chat may never be told of that again
+	const showStoredMessage = async (messageId: string) => {
+		const chatWaId = waIdRef.current;
+
+		try {
+			const loaded = prepareMessageList([await fetchMessage(messageId)]);
+			const [entry] = Object.entries(loaded);
+			if (!entry || chatWaId !== waIdRef.current) return;
+
+			const [key, stored] = entry;
+			setMessages((prevState) => {
+				const queued = prevState[generateMessageInternalId(messageId)];
+				// Told of it meanwhile: what the chat shows is newer
+				if (!queued || queued.is_failed) return prevState;
+
+				return sortMessagesAsc({
+					...withoutQueuedVersions(prevState, loaded),
+					[key]: {
+						...stored,
+						waba_statuses: {
+							...stored.waba_statuses,
+							...queued.waba_statuses,
+						},
+					},
+				});
+			});
+		} catch (error) {
+			// It stays as it was queued
+			console.error(error);
+		}
 	};
 
 	const queueMessage = (
@@ -453,14 +501,6 @@ const useChat = ({
 		}
 	};
 
-	const sanitizeRequestBody = (
-		requestBody: CreateMessageRequest
-	): CreateMessageRequest => {
-		const sanitizedRequestBody = { ...requestBody };
-		delete sanitizedRequestBody['pending_message_unique_id'];
-		return sanitizedRequestBody;
-	};
-
 	return {
 		currentUser,
 		users,
@@ -476,7 +516,6 @@ const useChat = ({
 		mergeReactionLists,
 		fixedDateIndicatorText,
 		prepareFixedDateIndicator,
-		sanitizeRequestBody,
 		displayMessageInChatManually,
 		sendMessage,
 		queueMessage,

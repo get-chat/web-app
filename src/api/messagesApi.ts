@@ -19,8 +19,24 @@ export const fetchMessages = async (
 	return response.data;
 };
 
-export const createMessage = async (data: CreateMessageRequest) => {
-	const response = await api.post<CreateMessageResponse>('/messages/', data);
+export const fetchMessage = async (id: string) => {
+	const response = await api.get<Message>(`/messages/${id}/`);
+	return response.data;
+};
+
+// A queued message's id is its Idempotency-Key, the same on every retry: when
+// the server already took the message, it answers with that one (GC-117)
+export const createMessage = async ({
+	pending_message_unique_id: idempotencyKey,
+	...data
+}: CreateMessageRequest) => {
+	const response = await api.post<CreateMessageResponse>(
+		'/messages/',
+		data,
+		idempotencyKey
+			? { headers: { 'Idempotency-Key': idempotencyKey } }
+			: undefined
+	);
 	return {
 		status: response.status,
 		data: response.data,

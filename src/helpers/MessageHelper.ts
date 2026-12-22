@@ -544,3 +544,18 @@ export const getLastMessageIdsBeforeAgentHandover = (
 	});
 	return ids;
 };
+
+/**
+ * The messages without those shown under their internal id, as queued, that
+ * are among the loaded ones: a loaded message may have WhatsApp's id as its key
+ */
+export const withoutQueuedVersions = (
+	messages: ChatMessageList,
+	loadedMessages: ChatMessageList
+): ChatMessageList => {
+	const result = { ...messages };
+	Object.values(loadedMessages).forEach(({ id }) => {
+		delete result[generateMessageInternalId(id)];
+	});
+	return result;
+};

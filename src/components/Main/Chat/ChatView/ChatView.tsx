@@ -84,6 +84,7 @@ import {
 	fromTaggingEvent,
 	fromHandoverEvent,
 	generateMessageInternalId,
+	withoutQueuedVersions,
 	getLastMessageIdsBeforeAgentHandover,
 	getMessageTimestamp,
 	getUniqueSender,
@@ -304,7 +305,6 @@ const ChatView: React.FC<Props> = (props) => {
 		mergeReactionLists,
 		fixedDateIndicatorText,
 		prepareFixedDateIndicator,
-		sanitizeRequestBody,
 		displayMessageInChatManually,
 		sendMessage,
 		queueMessage,
@@ -874,12 +874,6 @@ const ChatView: React.FC<Props> = (props) => {
 							const message = messageEntry[1];
 
 							if (waId === message?.customer_wa_id) {
-								// Replace message displayed with internal id
-								const internalIdString = generateMessageInternalId(message.id);
-								if (internalIdString in newState) {
-									delete newState[internalIdString];
-								}
-
 								preparedMessages[messageWabaId] = message;
 
 								if (!message.from_us) {
@@ -891,7 +885,11 @@ const ChatView: React.FC<Props> = (props) => {
 						if (getObjLength(preparedMessages) > 0) {
 							const lastMessage = getLastObject(preparedMessages) as Message;
 
-							newState = { ...newState, ...preparedMessages };
+							// Replace messages displayed with internal id
+							newState = {
+								...withoutQueuedVersions(prevState, preparedMessages),
+								...preparedMessages,
+							};
 
 							const lastMessageTimestamp = getMessageTimestamp(lastMessage);
 
@@ -1871,10 +1869,15 @@ const ChatView: React.FC<Props> = (props) => {
 					if (replaceAll) {
 						nextState = preparedMessages;
 					} else {
+						// One may have been sent, or retried, while these were loading
+						const otherMessages = withoutQueuedVersions(
+							prevState,
+							preparedMessages
+						);
 						if (sinceTime) {
-							nextState = { ...prevState, ...preparedMessages };
+							nextState = { ...otherMessages, ...preparedMessages };
 						} else {
-							nextState = { ...preparedMessages, ...prevState };
+							nextState = { ...preparedMessages, ...otherMessages };
 						}
 					}
 
@@ -2182,7 +2185,7 @@ const ChatView: React.FC<Props> = (props) => {
 		}
 
 		try {
-			const response = await createMessage(sanitizeRequestBody(requestBody));
+			const response = await createMessage(requestBody);
 			// Message is stored and will be sent later
 			if (response.status === 202) {
 				displayMessageInChatManually(requestBody, response.data.id);
@@ -2240,7 +2243,7 @@ const ChatView: React.FC<Props> = (props) => {
 		}
 
 		try {
-			const response = await createMessage(sanitizeRequestBody(requestBody));
+			const response = await createMessage(requestBody);
 			// Message is stored and will be sent later
 			if (response.status === 202) {
 				displayMessageInChatManually(requestBody, response.data.id);
@@ -2315,7 +2318,7 @@ const ChatView: React.FC<Props> = (props) => {
 		}
 
 		try {
-			const response = await createMessage(sanitizeRequestBody(requestBody));
+			const response = await createMessage(requestBody);
 			// Message is stored and will be sent later
 			if (response.status === 202) {
 				displayMessageInChatManually(requestBody, response.data.id);
