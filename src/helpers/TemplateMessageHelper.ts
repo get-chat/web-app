@@ -1,3 +1,4 @@
+import { getErrorBody, getErrorReason } from './ErrorHelper';
 import { isEmptyString } from './Helpers';
 import {
 	FORM_VALIDATION_ERROR,
@@ -402,22 +403,6 @@ export interface TemplateSendError {
 }
 
 /**
- * The body of a refused send. `POST /messages/` hands its message gateway's
- * refusal on as text, so both inboxes answer it as a JSON string of the body
- * (`"{\"reason\": …}"`); anything that is not JSON stays as it is.
- */
-const parseRefusalBody = (data: unknown) => {
-	if (typeof data !== 'string') {
-		return data;
-	}
-	try {
-		return JSON.parse(data);
-	} catch {
-		return data;
-	}
-};
-
-/**
  * The errors the template dialog shows for a send that was refused: WhatsApp's
  * own (`waba_response.errors`), else the API's `reason` or `detail`, else a
  * general error, under the title "The template could not be sent". The API's
@@ -432,18 +417,17 @@ export const getTemplateSendErrors = (
 	t: (key: string) => string
 ): TemplateSendError[] => {
 	const title = t('The template could not be sent');
-	const data = parseRefusalBody(error?.response?.data);
-	const wabaErrors = data?.waba_response?.errors;
+	const wabaErrors = getErrorBody(error)?.waba_response?.errors;
 	if (Array.isArray(wabaErrors) && wabaErrors.length > 0) {
 		return wabaErrors;
 	}
-	const message = [data?.reason, data?.detail].find(
-		(item) => typeof item === 'string' && item.length > 0
-	);
 	return [
 		{
 			title,
-			details: t(message ?? 'An error has occurred. Please try again later.'),
+			details: t(
+				getErrorReason(error) ??
+					'An error has occurred. Please try again later.'
+			),
 		},
 	];
 };

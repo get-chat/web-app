@@ -2178,3 +2178,18 @@ msgstr "Tu sesión ha terminado. Vuelve a iniciar sesión para ver todos los nú
 
 msgid "This inbox could not be opened. Please try again."
 msgstr "No se pudo abrir este inbox. Inténtalo de nuevo."
+
+msgid "Customer care messaging window expired."
+msgstr "La ventana de atención al cliente ha caducado."
+
+msgid "New chat can be started only with a template message."
+msgstr "Un nuevo chat solo se puede iniciar con un mensaje de plantilla."
+
+msgid "You have no permission to send messages to this Chat."
+msgstr "No tienes permiso para enviar mensajes a este chat."
+
+msgid "Unknown WhatsApp group."
+msgstr "Grupo de WhatsApp desconocido."
+
+msgid "WhatsApp groups support only text, image, video, audio, document and template messages."
+msgstr "Los grupos de WhatsApp solo admiten mensajes de texto, imagen, video, audio, documento y plantilla."

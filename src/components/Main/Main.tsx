@@ -50,6 +50,7 @@ import ChatTagsList from './ChatTagsList';
 import DownloadUnsupportedFile from '../DownloadUnsupportedFile';
 import moment from 'moment';
 import { clearUserSession, handleIfUnauthorized } from '@src/helpers/ApiHelper';
+import { getErrorReason } from '@src/helpers/ErrorHelper';
 import { logout } from '@src/api/authApi';
 import { getWebSocketURL } from '@src/helpers/URLHelper';
 import { isIPad13, isMobileOnly } from 'react-device-detect';
@@ -309,11 +310,7 @@ const Main: React.FC = () => {
 
 	const displayError = (error: AxiosError | any) => {
 		if (!axios.isCancel(error)) {
-			displayCustomError(
-				error.response?.data?.reason ??
-					error.response?.data?.detail ??
-					'An error has occurred.'
-			);
+			displayCustomError(getErrorReason(error) ?? 'An error has occurred.');
 		}
 	};
 
