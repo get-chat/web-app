@@ -15,6 +15,7 @@ import MicIcon from '@src/components/icons/Mic';
 import ReceiptLongIcon from '@src/components/icons/ReceiptLong';
 import CloseIcon from '@src/components/icons/Close';
 import StickyNoteIcon from '@src/components/icons/StickyNote2';
+import WarningIcon from '@src/components/icons/Warning';
 import MentionMenu from '@src/components/MentionMenu';
 import {
 	filterMentionableUsers,
@@ -37,6 +38,7 @@ import {
 	EMOJI_SHEET_SIZE,
 	EVENT_TOPIC_EMOJI_PICKER_VISIBILITY,
 	EVENT_TOPIC_FOCUS_MESSAGE_INPUT,
+	EVENT_TOPIC_INSERT_INTO_COMPOSER,
 	EVENT_TOPIC_REQUEST_MIC_PERMISSION,
 } from '@src/Constants';
 import { replaceEmojis } from '@src/helpers/EmojiHelper';
@@ -47,6 +49,11 @@ import data from 'emoji-mart/data/facebook.json';
 import QuickActionsMenu from '@src/components/QuickActionsMenu';
 import KeyboardCommandKeyIcon from '@src/components/icons/KeyboardCommandKey';
 import useChatFooter from '@src/components/ChatFooter/useChatFooter';
+import useVariableHighlight from '@src/components/ChatFooter/useVariableHighlight';
+import {
+	findVariables,
+	formatVariable,
+} from '@src/helpers/SavedResponseHelper';
 import { useIsUserActionsRestricted } from '@src/hooks/useIsUserActionsRestricted';
 import { useIsDirectSendEnabled } from '@src/hooks/useIsDirectSendEnabled';
 import ChosenFileList from '@src/interfaces/ChosenFileList';
@@ -248,7 +255,32 @@ const ChatFooter: React.FC<Props> = ({
 		return true;
 	};
 
-	const { insertAtCursor, handleCopy } = useChatFooter({ setInput });
+	const { insertAtCursor, insertText, handleCopy } = useChatFooter({
+		setInput,
+	});
+
+	// Left of a quick reply, or typed: the message cannot be sent with them
+	const unfilledVariables = useMemo(
+		() => (isNoteMode ? [] : findVariables(translateHTMLInputToText(input))),
+		[input, isNoteMode]
+	);
+	const insertedInputRef = useRef<string>();
+	useVariableHighlight(editable, unfilledVariables.length > 0, input);
+
+	useEffect(() => {
+		const token = PubSub.subscribe(
+			EVENT_TOPIC_INSERT_INTO_COMPOSER,
+			(_topic: string, data: { waId?: string; text: string }) => {
+				// Published just before another chat was opened, or a note begun
+				if (data.waId !== waId || isNoteMode || !editable.current) return;
+				insertText(editable.current, data.text);
+				insertedInputRef.current = editable.current.innerHTML;
+			}
+		);
+		return () => {
+			PubSub.unsubscribe(token);
+		};
+	});
 
 	const handleAttachmentClick = (acceptValue: string) => {
 		setAccept(acceptValue);
@@ -317,23 +349,41 @@ const ChatFooter: React.FC<Props> = ({
 		}
 	}, [isDirectSendMode, isNoteMode]);
 
+	const prevInputRef = useRef(input);
+	// Track waId to detect chat switches (for draft restoration)
+	const prevWaIdRef = useRef<string | undefined>(undefined);
+	const prevNoteModeRef = useRef(isNoteMode);
+	const [typedCommand, setTypedCommand] = useState('');
+
 	useEffect(() => {
 		// Quick Actions message the customer: a note has none
 		if (isNoteMode) return;
-		const preparedInput = translateHTMLInputToText(input).trim();
-		if (preparedInput.startsWith('/')) {
+		// Only a / being typed opens the menu, which takes it out of the
+		// composer. An inserted quick reply may begin with one too, also when it
+		// is edited or comes back as a draft: it stays.
+		const isInserted = input === insertedInputRef.current;
+		const isRestored =
+			prevWaIdRef.current !== waId ||
+			prevNoteModeRef.current !== isNoteMode ||
+			editable.current?.innerHTML === '';
+		const getText = (html: string) => translateHTMLInputToText(html).trim();
+		const text = getText(input);
+		if (
+			text.startsWith('/') &&
+			!isInserted &&
+			!isRestored &&
+			// Just a / is a new command, typed over such a reply
+			(text === '/' || !getText(prevInputRef.current).startsWith('/'))
+		) {
 			displayQuickActionsMenu();
+			setTypedCommand(text.substring(1));
+			setInput('');
 		}
 	}, [input]);
 
 	useEffect(() => {
 		if (isNoteMode) setQuickActionsMenuVisible(false);
 	}, [isNoteMode]);
-
-	// Track waId to detect chat switches (for draft restoration)
-	const prevWaIdRef = useRef<string | undefined>(undefined);
-	const prevInputRef = useRef(input);
-	const prevNoteModeRef = useRef(isNoteMode);
 
 	useEffect(() => {
 		if (editable.current) {
@@ -490,6 +540,7 @@ const ChatFooter: React.FC<Props> = ({
 
 	const displayQuickActionsMenu = () => {
 		if (!isQuickActionsMenuVisible) {
+			setTypedCommand('');
 			setQuickActionsMenuVisible(true);
 			dispatch(
 				setState({ isTemplatesVisible: false, isSavedResponsesVisible: false })
@@ -542,8 +593,7 @@ const ChatFooter: React.FC<Props> = ({
 
 			{isQuickActionsMenuVisible && !isNoteMode && (
 				<QuickActionsMenu
-					input={translateHTMLInputToText(input).trim()}
-					setInput={setInput}
+					typedCommand={typedCommand}
 					setVisible={setQuickActionsMenuVisible}
 					onProcessCommand={processCommand}
 					isExpired={isExpired}
@@ -664,6 +714,21 @@ const ChatFooter: React.FC<Props> = ({
 									</SimpleTooltip>
 								</div>
 							)}
+							{unfilledVariables.length > 0 && (
+								<div
+									className="flex animate-grow-in items-center gap-1.5 border-b border-warning-soft bg-warning-faint px-3.75 py-1 text-[12px] text-warning"
+									role="status"
+									data-testid="unfilled-variables"
+								>
+									<WarningIcon className="size-4! text-warning!" />
+									<span className="min-w-0 flex-1 leading-4 text-pretty">
+										{t(
+											'Fill in before sending: %s',
+											unfilledVariables.map(formatVariable).join(', ')
+										)}
+									</span>
+								</div>
+							)}
 							<div className="relative">
 								{translateHTMLInputToText(input).trim() === '' && (
 									<div
@@ -725,7 +790,9 @@ const ChatFooter: React.FC<Props> = ({
 											e.preventDefault();
 											// A draft left over in a closed window waits for a
 											// template or utility message instead of failing
-											if (!isLocked) sendMessage(true, e);
+											// The Enter that picked a quick reply, still held
+											// down, does not send it
+											if (!isLocked && !e.repeat) sendMessage(true, e);
 										}
 									}}
 								/>
@@ -997,6 +1064,7 @@ const ChatFooter: React.FC<Props> = ({
 							disableHoverableContent
 						>
 							<FooterActionButton
+								disabled={unfilledVariables.length > 0}
 								onClick={(e: React.MouseEvent) => sendMessage(true, e)}
 								data-test-id="send-message-button"
 							>

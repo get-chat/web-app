@@ -776,12 +776,6 @@ msgstr "Procure uma mensagem"
 msgid "Send this template"
 msgstr "Envie este modelo"
 
-msgid "Send a quick reply"
-msgstr "Envie uma resposta rápida"
-
-msgid "Send this quick reply"
-msgstr "Envie esta resposta rápida"
-
 msgid "Users"
 msgstr "Usuários"
 
@@ -2149,3 +2143,63 @@ msgstr "Grupo do WhatsApp desconhecido."
 
 msgid "WhatsApp groups support only text, image, video, audio, document and template messages."
 msgstr "Os grupos do WhatsApp aceitam apenas mensagens de texto, imagem, vídeo, áudio, documento e modelo."
+
+msgid "Insert a quick reply"
+msgstr "Inserir uma resposta rápida"
+
+msgid "Insert this quick reply"
+msgstr "Inserir esta resposta rápida"
+
+msgid "Insert"
+msgstr "Inserir"
+
+msgid "New quick reply"
+msgstr "Nova resposta rápida"
+
+msgid "Edit quick reply"
+msgstr "Editar resposta rápida"
+
+msgid "No category"
+msgstr "Sem categoria"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Shortcut"
+msgstr "Atalho"
+
+msgid "Category"
+msgstr "Categoria"
+
+msgid "Not set"
+msgstr "Não definido"
+
+msgid "Enter a text."
+msgstr "Digite um texto."
+
+msgid "Write a variable with two curly braces on each side."
+msgstr "Escreva a variável com duas chaves de cada lado."
+
+msgid "Variables are filled in when you insert the quick reply into a chat."
+msgstr "As variáveis são preenchidas quando você insere a resposta rápida em um chat."
+
+msgid "Type / and the shortcut in a chat to find it."
+msgstr "Digite / e o atalho em um chat para encontrá-la."
+
+msgid "Fill in before sending: %s"
+msgstr "Preencha antes de enviar: %s"
+
+msgid "Every {{ needs a closing }}, and every }} an opening {{."
+msgstr "Cada {{ precisa de um }} de fechamento, e cada }} de um {{ de abertura."
+
+msgid "Use 1 to 32 lowercase letters (a-z), digits, hyphens or underscores."
+msgstr "Use de 1 a 32 letras minúsculas (a-z), dígitos, hifens ou sublinhados."
+
+msgid "This shortcut is already used by a command."
+msgstr "Este atalho já é usado por um comando."
+
+msgid "Another saved response already uses this shortcut."
+msgstr "Outra resposta rápida já usa este atalho."

@@ -7,6 +7,7 @@ import { TestProviders } from '@src/__mocks__/test-utils';
 import { initStorageType } from '@src/helpers/StorageHelper';
 import { store } from '@src/store';
 import Main from '@src/components/Main/Main';
+import '@src/i18n';
 
 /** The toast of `window.displayError`, which Main provides (GC-120) */
 
@@ -14,6 +15,8 @@ jest.mock('@src/store/hooks', () => jest.requireActual('@src/store/hooks'));
 jest.mock('@src/helpers/StorageHelper', () =>
 	jest.requireActual('@src/helpers/StorageHelper')
 );
+// The real one: i18next must leave the {{variables}} of a message alone
+jest.mock('react-i18next', () => jest.requireActual('react-i18next'));
 jest.mock('sonner', () => ({ toast: { error: jest.fn() } }));
 jest.mock('@src/components/Main/Sidebar/Sidebar', () => () => null);
 jest.mock('@src/components/Main/Chat/ChatView', () => () => null);
@@ -58,6 +61,11 @@ describe('window.displayError', () => {
 	it('shows a general error for an answer without a reason', () => {
 		window.displayError(refused(413, '<html></html>'));
 		expectToast(GENERAL);
+	});
+
+	it('shows the curly braces of a message', () => {
+		window.displayCustomError('Fill in before sending: {{contact.name}}');
+		expectToast('Fill in before sending: {{contact.name}}');
 	});
 
 	it('shows nothing for a cancelled request', () => {

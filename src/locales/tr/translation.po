@@ -820,12 +820,6 @@ msgstr "Bir mesaj ara"
 msgid "Send this template"
 msgstr "Taslağı gönder"
 
-msgid "Send a quick reply"
-msgstr "Bir hızlı yanıt gönder"
-
-msgid "Send this quick reply"
-msgstr "Bu hızlı yanıtı gönder"
-
 msgid "Users"
 msgstr "Kullanıcılar"
 
@@ -2193,3 +2187,63 @@ msgstr "Bilinmeyen WhatsApp grubu."
 
 msgid "WhatsApp groups support only text, image, video, audio, document and template messages."
 msgstr "WhatsApp grupları yalnızca metin, görsel, video, ses, belge ve taslak mesajlarını destekler."
+
+msgid "Insert a quick reply"
+msgstr "Bir hızlı yanıt ekle"
+
+msgid "Insert this quick reply"
+msgstr "Bu hızlı yanıtı ekle"
+
+msgid "Insert"
+msgstr "Ekle"
+
+msgid "New quick reply"
+msgstr "Yeni hızlı yanıt"
+
+msgid "Edit quick reply"
+msgstr "Hızlı yanıtı düzenle"
+
+msgid "No category"
+msgstr "Kategorisiz"
+
+msgid "Text"
+msgstr "Metin"
+
+msgid "Title"
+msgstr "Başlık"
+
+msgid "Shortcut"
+msgstr "Kısayol"
+
+msgid "Category"
+msgstr "Kategori"
+
+msgid "Not set"
+msgstr "Belirtilmedi"
+
+msgid "Enter a text."
+msgstr "Bir metin gir."
+
+msgid "Write a variable with two curly braces on each side."
+msgstr "Değişkeni her iki yanında ikişer süslü parantezle yaz."
+
+msgid "Variables are filled in when you insert the quick reply into a chat."
+msgstr "Değişkenler, hızlı yanıtı bir sohbete eklediğinde doldurulur."
+
+msgid "Type / and the shortcut in a chat to find it."
+msgstr "Bulmak için bir sohbette / ve kısayolu yaz."
+
+msgid "Fill in before sending: %s"
+msgstr "Göndermeden önce doldur: %s"
+
+msgid "Every {{ needs a closing }}, and every }} an opening {{."
+msgstr "Her {{ için kapatan bir }}, her }} için açan bir {{ gerekir."
+
+msgid "Use 1 to 32 lowercase letters (a-z), digits, hyphens or underscores."
+msgstr "1 ile 32 arasında küçük harf (a-z), rakam, tire veya alt çizgi kullan."
+
+msgid "This shortcut is already used by a command."
+msgstr "Bu kısayolu zaten bir komut kullanıyor."
+
+msgid "Another saved response already uses this shortcut."
+msgstr "Bu kısayolu zaten başka bir hızlı yanıt kullanıyor."

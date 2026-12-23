@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Button } from '@src/components/ui/button';
 import { ClickAwayListener } from '@src/components/ui/click-away-listener';
 import {
@@ -11,7 +11,9 @@ import {
 	DialogTitle,
 } from '@src/components/ui/dialog';
 import { SimpleTooltip } from '@src/components/ui/tooltip';
-import SendIcon from '@src/components/icons/Send';
+import AddIcon from '@src/components/icons/Add';
+import EditIcon from '@src/components/icons/Edit';
+import ReplyIcon from '@src/components/icons/Reply';
 import DeleteOutlineIcon from '@src/components/icons/Delete';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '@src/store/hooks';
@@ -30,48 +32,56 @@ import { messageBubbleClassName } from '@src/components/Main/Chat/ChatMessage/me
 import { MessageType } from '@src/types/messages';
 import MessageActionButton from '@src/components/MessageActionButton';
 import SearchBar from '@src/components/SearchBar';
-import { fetchSavedResponses } from '@src/api/savedResponsesApi';
+import { Badge } from '@src/components/ui/badge';
+import SavedResponseDialog from '@src/components/SavedResponseList/SavedResponseDialog';
+import { getCurrentLanguage } from '@src/helpers/LanguageHelper';
+import {
+	getCategories,
+	groupSavedResponses,
+	searchSavedResponses,
+} from '@src/helpers/SavedResponseHelper';
 import { SavedResponse } from '@src/types/savedResponses';
 import { PanelTransitionProps } from '@src/styles/panelTransitions';
 
 export type Props = {
-	sendCustomTextMessage: (text: string) => void;
+	/** Puts the quick reply into the composer: the agent sends it */
+	insertSavedResponse: (savedResponse: SavedResponse) => void;
 } & PanelTransitionProps;
 
 const SavedResponseList: React.FC<Props> = ({
-	sendCustomTextMessage,
+	insertSavedResponse,
 	onAnimationEnd,
 }) => {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const dispatch = useAppDispatch();
 
 	const [deleteId, setDeleteId] = useState<number>();
 	const [open, setOpen] = useState(false);
+	// The one being edited, or a new one
+	const [edited, setEdited] = useState<SavedResponse | 'new'>();
 
 	const closePanel = () =>
 		dispatch(setState({ isSavedResponsesVisible: false }));
 
-	const [isLoading, setLoading] = useState<boolean>(false);
-	const [isSearchTriggered, setSearchTriggered] = useState<boolean>(false);
 	const [search, setSearch] = useState<string>('');
 
-	const savedResponsesUIState = useAppSelector(
-		(state) => state.savedResponses.value
-	);
+	const savedResponses = useAppSelector((state) => state.savedResponses.value);
+	const { listSavedResponses, deleteSavedResponse } = useSavedResponses();
 
-	const [savedResponses, setSavedResponses] = useState<SavedResponse[]>(
-		savedResponsesUIState
-	);
-
-	const { deleteSavedResponse } = useSavedResponses();
-
-	// Keep the list in sync with the store (e.g. a message saved as response),
-	// unless the user is filtering via search
+	// What others changed since the app was loaded
 	useEffect(() => {
-		if (!search) {
-			setSavedResponses(savedResponsesUIState);
-		}
-	}, [savedResponsesUIState]);
+		listSavedResponses();
+	}, []);
+
+	const groups = useMemo(
+		() =>
+			groupSavedResponses(
+				searchSavedResponses(savedResponses, search),
+				getCurrentLanguage(i18n.resolvedLanguage).code
+			),
+		[savedResponses, search, i18n.resolvedLanguage]
+	);
+	const hasCategories = groups.some(({ category }) => category);
 
 	const handleClose = () => {
 		setOpen(false);
@@ -82,64 +92,44 @@ const SavedResponseList: React.FC<Props> = ({
 		setOpen(true);
 	};
 
-	useEffect(() => {
-		if (!isSearchTriggered) return;
-
-		const delay = setTimeout(handleFetchSavedResponses, 500);
-
-		return () => {
-			clearTimeout(delay);
-		};
-	}, [search]);
-
-	const handleFetchSavedResponses = async () => {
-		setLoading(true);
-
-		try {
-			const data = await fetchSavedResponses(
-				!!search ? { text: search } : undefined
-			);
-			setSavedResponses(data.results);
-		} catch (error) {
-			console.error('Failed to fetch responses:', error);
-		} finally {
-			setLoading(false);
-		}
-	};
-
 	const handleDeleteSavedResponse = async () => {
 		setOpen(false);
 		if (deleteId) {
 			await deleteSavedResponse(deleteId);
-			await handleFetchSavedResponses();
 		}
 	};
 
 	return (
 		<ClickAwayListener
 			onClickAway={() => {
-				// Not while the delete confirmation dialog is open: it is
-				// portaled outside the panel, so its clicks would close both
-				if (!open) closePanel();
+				// Not while a dialog is open: it is portaled outside the panel, so
+				// its clicks would close both
+				if (!open && !edited) closePanel();
 			}}
 		>
 			<div className={footerPanelClassName} onAnimationEnd={onAnimationEnd}>
 				<div className={footerPanelBoxClassName}>
 					{/* The search sits on the chat background, without its own */}
-					<div className="flex flex-col [&_.app-icon]:text-chat-icon! [&_.searchBar\_\_inputContainer]:bg-transparent [&_input::placeholder]:text-chat-icon!">
+					<div className="flex items-center pe-2.5 [&_.app-icon]:text-chat-icon! [&_.searchBar\_\_inputContainer]:bg-transparent [&_input::placeholder]:text-chat-icon!">
 						<SearchBar
+							className="flex-1"
 							value={search}
-							onChange={(text) => {
-								setSearch(text);
-								setSearchTriggered(true);
-							}}
-							isLoading={isLoading}
+							onChange={setSearch}
 							placeholder={t('Search quick replies')}
 							isFocusStyleEnabled={false}
 						/>
+						<SimpleTooltip title={t('New quick reply')}>
+							<MessageActionButton
+								className="ms-0"
+								aria-label={t('New quick reply')}
+								onClick={() => setEdited('new')}
+							>
+								<AddIcon />
+							</MessageActionButton>
+						</SimpleTooltip>
 					</div>
 					<div className={footerPanelListClassName}>
-						{savedResponses.length === 0 && (
+						{groups.length === 0 && (
 							<div className={footerPanelEmptyClassName}>
 								{search
 									? t('No quick reply found.')
@@ -147,46 +137,104 @@ const SavedResponseList: React.FC<Props> = ({
 							</div>
 						)}
 
-						{savedResponses.map((savedResponse) => (
-							<div key={savedResponse.id} className={footerPanelItemClassName}>
-								<div
-									className={cn(
-										messageBubbleClassName({
-											type: MessageType.text,
-											isOutgoing: true,
-										}),
-										footerPanelBubbleClassName
-									)}
-								>
-									{/*<span className={"templateMessage__status " + savedResponse[1].status}>{savedResponse[1].status}</span>*/}
-									<div className="break-all">{savedResponse.text}</div>
-								</div>
+						{groups.map(({ category, savedResponses: items }) => (
+							<section
+								key={category ?? ''}
+								className="mb-3.75 last:mb-0"
+								aria-label={category}
+							>
+								{hasCategories && (
+									<h3 className="mb-1.5 text-[13px] text-chat-icon-dark">
+										{category ? <bdi>{category}</bdi> : t('No category')}
+									</h3>
+								)}
+								{items.map((savedResponse) => (
+									<div
+										key={savedResponse.id}
+										className={footerPanelItemClassName}
+										data-testid="saved-response"
+									>
+										<div
+											className={cn(
+												messageBubbleClassName({
+													type: MessageType.text,
+													isOutgoing: true,
+												}),
+												footerPanelBubbleClassName
+											)}
+										>
+											{(savedResponse.title ||
+												savedResponse.shortcut ||
+												savedResponse.language) && (
+												<div className="mb-0.5 flex flex-wrap items-center gap-1.5">
+													{savedResponse.title && (
+														<bdi className="font-semibold">
+															{savedResponse.title}
+														</bdi>
+													)}
+													{savedResponse.shortcut && (
+														<Badge size="sm">
+															<bdi>/{savedResponse.shortcut}</bdi>
+														</Badge>
+													)}
+													{savedResponse.language && (
+														<Badge size="sm" variant="outline">
+															{savedResponse.language.toUpperCase()}
+														</Badge>
+													)}
+												</div>
+											)}
+											<div
+												className="[overflow-wrap:anywhere] whitespace-pre-line"
+												dir="auto"
+											>
+												{savedResponse.text}
+											</div>
+										</div>
 
-								<SimpleTooltip title={t('Send')}>
-									<MessageActionButton
-										aria-label={t('Send')}
-										onClick={() => {
-											sendCustomTextMessage(savedResponse.text);
-											// Close the panel as soon as a response is sent
-											closePanel();
-										}}
-									>
-										<SendIcon />
-									</MessageActionButton>
-								</SimpleTooltip>
-								<SimpleTooltip title={t('Delete')}>
-									<MessageActionButton
-										tone="delete"
-										aria-label={t('Delete')}
-										onClick={() => attemptToDelete(savedResponse.id)}
-									>
-										<DeleteOutlineIcon />
-									</MessageActionButton>
-								</SimpleTooltip>
-							</div>
+										<SimpleTooltip title={t('Insert')}>
+											<MessageActionButton
+												aria-label={t('Insert')}
+												onClick={() => {
+													insertSavedResponse(savedResponse);
+													closePanel();
+												}}
+											>
+												<ReplyIcon />
+											</MessageActionButton>
+										</SimpleTooltip>
+										<SimpleTooltip title={t('Edit')}>
+											<MessageActionButton
+												aria-label={t('Edit')}
+												onClick={() => setEdited(savedResponse)}
+											>
+												<EditIcon />
+											</MessageActionButton>
+										</SimpleTooltip>
+										<SimpleTooltip title={t('Delete')}>
+											<MessageActionButton
+												tone="delete"
+												aria-label={t('Delete')}
+												onClick={() => attemptToDelete(savedResponse.id)}
+											>
+												<DeleteOutlineIcon />
+											</MessageActionButton>
+										</SimpleTooltip>
+									</div>
+								))}
+							</section>
 						))}
 					</div>
 				</div>
+
+				{edited && (
+					<SavedResponseDialog
+						savedResponse={edited === 'new' ? undefined : edited}
+						categories={getCategories(savedResponses)}
+						onClose={() => setEdited(undefined)}
+						onSaved={listSavedResponses}
+					/>
+				)}
 
 				<Dialog open={open} onOpenChange={(isOpen) => !isOpen && handleClose()}>
 					<DialogContent>

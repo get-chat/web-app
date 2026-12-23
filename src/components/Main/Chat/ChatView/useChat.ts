@@ -38,6 +38,10 @@ import {
 	storeMessageDraft,
 } from '@src/helpers/StorageHelper';
 import { useTranslation } from 'react-i18next';
+import {
+	findVariables,
+	formatVariable,
+} from '@src/helpers/SavedResponseHelper';
 
 // Meta's limit for a Direct Send message body (regular texts allow 4,096)
 const DIRECT_SEND_MAX_BODY_LENGTH = 1024;
@@ -155,6 +159,18 @@ const useChat = ({
 			const preparedInput = decode(translateHTMLInputToText(input).trim());
 
 			if (preparedInput === '') {
+				return false;
+			}
+
+			// The customer would read {{contact.name}}
+			const variables = findVariables(preparedInput);
+			if (variables.length > 0) {
+				window.displayCustomError(
+					t(
+						'Fill in before sending: %s',
+						variables.map(formatVariable).join(', ')
+					)
+				);
 				return false;
 			}
 

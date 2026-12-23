@@ -5,6 +5,10 @@ import {
 } from '@src/helpers/Helpers';
 import { EMPTY_IMAGE_BASE64 } from '@src/Constants';
 import { ClipboardEvent } from 'react';
+import { replaceEmojis } from '@src/helpers/EmojiHelper';
+
+const escape = (text: string) =>
+	text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export type Props = {
 	setInput: (text: string) => void;
@@ -41,6 +45,24 @@ const useChatFooter = ({ setInput }: Props) => {
 		setInput(el.innerHTML);
 	}
 
+	// Plain text at the cursor, or at the end when the cursor is elsewhere
+	const insertText = (el: HTMLElement, text: string) => {
+		// Asked before focusing, which puts the cursor at the start
+		const selection = window.getSelection();
+		const isCursorInside = Boolean(
+			selection?.anchorNode && el.contains(selection.anchorNode)
+		);
+		el.focus();
+		if (selection && !isCursorInside) {
+			const range = document.createRange();
+			range.selectNodeContents(el);
+			range.collapse(false);
+			selection.removeAllRanges();
+			selection.addRange(range);
+		}
+		insertAtCursor(el, replaceEmojis(escape(text), true));
+	};
+
 	const handleCopy = (event: ClipboardEvent) => {
 		let data = getSelectionHtml();
 		data = translateHTMLInputToText(data);
@@ -51,6 +73,7 @@ const useChatFooter = ({ setInput }: Props) => {
 
 	return {
 		insertAtCursor,
+		insertText,
 		handleCopy,
 	};
 };

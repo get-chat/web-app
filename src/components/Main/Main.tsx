@@ -50,7 +50,7 @@ import ChatTagsList from './ChatTagsList';
 import DownloadUnsupportedFile from '../DownloadUnsupportedFile';
 import moment from 'moment';
 import { clearUserSession, handleIfUnauthorized } from '@src/helpers/ApiHelper';
-import { getErrorReason } from '@src/helpers/ErrorHelper';
+import { getErrorBody, getErrorReason } from '@src/helpers/ErrorHelper';
 import { logout } from '@src/api/authApi';
 import { getWebSocketURL } from '@src/helpers/URLHelper';
 import { isIPad13, isMobileOnly } from 'react-device-detect';
@@ -94,7 +94,7 @@ import ChatMessageList from '@src/interfaces/ChatMessageList';
 import { setNewMessages } from '@src/store/reducers/newMessagesReducer';
 import {
 	createSavedResponse,
-	fetchSavedResponses,
+	fetchAllSavedResponses,
 } from '@src/api/savedResponsesApi';
 import { fetchCurrentUser, fetchUsers } from '@src/api/usersApi';
 import { User, UserList } from '@src/types/users';
@@ -301,7 +301,8 @@ const Main: React.FC = () => {
 	};
 
 	const displayCustomError = (error: string) => {
-		toast.error(t(error), {
+		// A {{variable}} of a quick reply in it is text, not one of i18next's
+		toast.error(t(error, { skipInterpolation: true }), {
 			id: 'main-error',
 			duration: 6000,
 			position: 'bottom-left',
@@ -1264,8 +1265,7 @@ const Main: React.FC = () => {
 	// ** 5 **
 	const handleFetchSavedResponses = async () => {
 		try {
-			const data = await fetchSavedResponses();
-			dispatch(setSavedResponses(data.results));
+			dispatch(setSavedResponses(await fetchAllSavedResponses()));
 		} catch (error) {
 			console.error('Failed to fetch responses:', error);
 			dispatch(setState({ isInitialResourceFailed: true }));
@@ -1286,6 +1286,11 @@ const Main: React.FC = () => {
 			await handleFetchSavedResponses();
 		} catch (error) {
 			console.error(error);
+			// E.g. a text with curly braces that are not closed
+			const reason = getErrorBody(error)?.text?.[0];
+			displayCustomError(
+				typeof reason === 'string' ? reason : 'An error has occurred.'
+			);
 		}
 	};
 

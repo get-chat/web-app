@@ -818,12 +818,6 @@ msgstr "Wyszukaj wiadomość"
 msgid "Send this template"
 msgstr "Wyślij ten szablon"
 
-msgid "Send a quick reply"
-msgstr "Wyślij szybką odpowiedź"
-
-msgid "Send this quick reply"
-msgstr "Wyślij tę szybką odpowiedź"
-
 msgid "Users"
 msgstr "Użytkownicy"
 
@@ -2194,3 +2188,63 @@ msgstr "Nieznana grupa WhatsApp."
 
 msgid "WhatsApp groups support only text, image, video, audio, document and template messages."
 msgstr "Grupy WhatsApp obsługują tylko wiadomości tekstowe, zdjęcia, filmy, wiadomości audio, dokumenty i szablony wiadomości."
+
+msgid "Insert a quick reply"
+msgstr "Wstaw szybką odpowiedź"
+
+msgid "Insert this quick reply"
+msgstr "Wstaw tę szybką odpowiedź"
+
+msgid "Insert"
+msgstr "Wstaw"
+
+msgid "New quick reply"
+msgstr "Nowa szybka odpowiedź"
+
+msgid "Edit quick reply"
+msgstr "Edytuj szybką odpowiedź"
+
+msgid "No category"
+msgstr "Bez kategorii"
+
+msgid "Text"
+msgstr "Treść"
+
+msgid "Title"
+msgstr "Tytuł"
+
+msgid "Shortcut"
+msgstr "Skrót"
+
+msgid "Category"
+msgstr "Kategoria"
+
+msgid "Not set"
+msgstr "Nie ustawiono"
+
+msgid "Enter a text."
+msgstr "Wpisz treść."
+
+msgid "Write a variable with two curly braces on each side."
+msgstr "Zapisz zmienną z dwoma nawiasami klamrowymi po każdej stronie."
+
+msgid "Variables are filled in when you insert the quick reply into a chat."
+msgstr "Zmienne są uzupełniane, gdy wstawisz szybką odpowiedź do czatu."
+
+msgid "Type / and the shortcut in a chat to find it."
+msgstr "Wpisz / i skrót w czacie, aby ją znaleźć."
+
+msgid "Fill in before sending: %s"
+msgstr "Uzupełnij przed wysłaniem: %s"
+
+msgid "Every {{ needs a closing }}, and every }} an opening {{."
+msgstr "Każde {{ wymaga zamykającego }}, a każde }} otwierającego {{."
+
+msgid "Use 1 to 32 lowercase letters (a-z), digits, hyphens or underscores."
+msgstr "Użyj od 1 do 32 małych liter (a-z), cyfr, łączników lub podkreśleń."
+
+msgid "This shortcut is already used by a command."
+msgstr "Tego skrótu używa już polecenie."
+
+msgid "Another saved response already uses this shortcut."
+msgstr "Tego skrótu używa już inna szybka odpowiedź."
