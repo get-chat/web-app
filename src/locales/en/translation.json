@@ -793,5 +793,10 @@
 	"Unread messages: %s": "",
 	"This view of all numbers is not available.": "",
 	"Your session has ended. Log in again to see all numbers in one list.": "",
-	"This inbox could not be opened. Please try again.": ""
+	"This inbox could not be opened. Please try again.": "",
+	"Customer care messaging window expired.": "",
+	"New chat can be started only with a template message.": "",
+	"You have no permission to send messages to this Chat.": "",
+	"Unknown WhatsApp group.": "",
+	"WhatsApp groups support only text, image, video, audio, document and template messages.": ""
 }

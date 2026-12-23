@@ -24,6 +24,7 @@ import { EVENT_TOPIC_EMOJI_PICKER_VISIBILITY } from '@src/Constants';
 // @ts-ignore
 import decode from 'unescape';
 import ChosenFileClass from '@src/ChosenFileClass';
+import { getErrorBody, getErrorReason } from '@src/helpers/ErrorHelper';
 import {
 	addPendingMessage,
 	setPendingMessageFailed,
@@ -237,17 +238,7 @@ const useChat = ({
 
 	// A refused utility message would otherwise vanish without a word: its
 	// text left the composer when it was queued
-	const handleRefusedDirectSend = (status: number, responseData: any) => {
-		// Errors relayed from the message gateway arrive as a JSON string
-		let data = responseData;
-		if (typeof data === 'string') {
-			try {
-				data = JSON.parse(data);
-			} catch {
-				data = { reason: data };
-			}
-		}
-
+	const handleRefusedDirectSend = (status: number, error: AxiosError) => {
 		if (status === 453) {
 			// Backends without Direct Send ignore `category`
 			window.displayCustomError(
@@ -255,13 +246,13 @@ const useChat = ({
 			);
 		} else if (status >= 400 && status < 500 && status !== 401) {
 			const reason =
-				data?.reason ??
-				Object.values(data ?? {})
+				getErrorReason(error) ??
+				Object.values(getErrorBody(error) ?? {})
 					.flat()
 					.find((value) => typeof value === 'string');
 			window.displayCustomError(
 				reason
-					? t('The utility message was not sent: %s', reason)
+					? t('The utility message was not sent: %s', t(reason))
 					: t('The utility message was not sent.')
 			);
 		}
@@ -292,7 +283,7 @@ const useChat = ({
 			return;
 		}
 
-		const { status, data } = error.response;
+		const { status } = error.response;
 		const isOfOpenChat =
 			!requestBody.wa_id || requestBody.wa_id === waIdRef.current;
 		if (status === 453 && isOfOpenChat) {
@@ -302,7 +293,7 @@ const useChat = ({
 		if (status === 401) {
 			handleIfUnauthorized(error);
 		} else if (requestBody.category) {
-			handleRefusedDirectSend(status, data);
+			handleRefusedDirectSend(status, error);
 		} else if (!isRefusalShown) {
 			window.displayError(error);
 		}

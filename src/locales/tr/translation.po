@@ -2178,3 +2178,18 @@ msgstr "Oturumunuz sona erdi. Tüm numaraları tek listede görmek için tekrar 
 
 msgid "This inbox could not be opened. Please try again."
 msgstr "Bu inbox açılamadı. Lütfen tekrar deneyin."
+
+msgid "Customer care messaging window expired."
+msgstr "Müşteri hizmetleri penceresinin süresi doldu."
+
+msgid "New chat can be started only with a template message."
+msgstr "Yeni bir sohbet yalnızca bir taslak mesajıyla başlatılabilir."
+
+msgid "You have no permission to send messages to this Chat."
+msgstr "Bu sohbete mesaj gönderme iznin yok."
+
+msgid "Unknown WhatsApp group."
+msgstr "Bilinmeyen WhatsApp grubu."
+
+msgid "WhatsApp groups support only text, image, video, audio, document and template messages."
+msgstr "WhatsApp grupları yalnızca metin, görsel, video, ses, belge ve taslak mesajlarını destekler."

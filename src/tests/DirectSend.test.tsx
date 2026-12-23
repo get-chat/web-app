@@ -22,6 +22,14 @@ jest.mock('@src/api/messagesApi', () => ({
 	createMessage: jest.fn(),
 }));
 
+const mockT = jest.fn((key: string, ..._values: unknown[]) => key);
+jest.mock('react-i18next', () => ({
+	useTranslation: () => ({
+		t: mockT,
+		i18n: { language: 'en', resolvedLanguage: 'en' },
+	}),
+}));
+
 jest.mock('unescape', () => ({
 	__esModule: true,
 	default: jest.fn((text) => text),
@@ -185,18 +193,49 @@ describe('useChat - utility messages', () => {
 		);
 	});
 
-	it('gives the reason of a refused regular message', async () => {
-		const error = {
+	it("gives the gateway's reason for a refused utility message", async () => {
+		(createMessage as jest.Mock).mockRejectedValue({
 			isAxiosError: true,
-			response: { status: 453, data: { reason: 'Window expired.' } },
-		};
-		(createMessage as jest.Mock).mockRejectedValue(error);
+			response: { status: 400, data: '{"reason": "Unknown WhatsApp group."}' },
+		});
 
-		await sendTypedMessage(false, 'Hello');
+		await sendTypedMessage(true, 'Your order has shipped.');
 
-		expect(window.displayError).toHaveBeenCalledWith(error);
-		expect(window.displayCustomError).not.toHaveBeenCalled();
+		expect(window.displayCustomError).toHaveBeenCalledWith(
+			'The utility message was not sent: %s'
+		);
+		// The reason is translated too
+		expect(mockT).toHaveBeenCalledWith('Unknown WhatsApp group.');
 	});
+
+	it('gives no reason for a refusal that is not JSON', async () => {
+		(createMessage as jest.Mock).mockRejectedValue({
+			isAxiosError: true,
+			response: { status: 413, data: '<html></html>' },
+		});
+
+		await sendTypedMessage(true, 'Your order has shipped.');
+
+		expect(window.displayCustomError).toHaveBeenCalledWith(
+			'The utility message was not sent.'
+		);
+	});
+
+	it.each([453, 400])(
+		'hands a refused regular message to displayError (%i)',
+		async (status) => {
+			const error = {
+				isAxiosError: true,
+				response: { status, data: '{"reason": "Refused."}' },
+			};
+			(createMessage as jest.Mock).mockRejectedValue(error);
+
+			await sendTypedMessage(false, 'Hello');
+
+			expect(window.displayError).toHaveBeenCalledWith(error);
+			expect(window.displayCustomError).not.toHaveBeenCalled();
+		}
+	);
 
 	it('keeps one for a retry while too many wait to be sent', async () => {
 		(createMessage as jest.Mock).mockRejectedValue({

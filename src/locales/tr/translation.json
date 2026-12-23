@@ -705,5 +705,10 @@
 	"Unread messages: %s": "Okunmamış mesajlar: %s",
 	"This view of all numbers is not available.": "Tüm numaraların bu görünümü kullanılamıyor.",
 	"Your session has ended. Log in again to see all numbers in one list.": "Oturumunuz sona erdi. Tüm numaraları tek listede görmek için tekrar giriş yapın.",
-	"This inbox could not be opened. Please try again.": "Bu inbox açılamadı. Lütfen tekrar deneyin."
+	"This inbox could not be opened. Please try again.": "Bu inbox açılamadı. Lütfen tekrar deneyin.",
+	"Customer care messaging window expired.": "Müşteri hizmetleri penceresinin süresi doldu.",
+	"New chat can be started only with a template message.": "Yeni bir sohbet yalnızca bir taslak mesajıyla başlatılabilir.",
+	"You have no permission to send messages to this Chat.": "Bu sohbete mesaj gönderme iznin yok.",
+	"Unknown WhatsApp group.": "Bilinmeyen WhatsApp grubu.",
+	"WhatsApp groups support only text, image, video, audio, document and template messages.": "WhatsApp grupları yalnızca metin, görsel, video, ses, belge ve taslak mesajlarını destekler."
 }

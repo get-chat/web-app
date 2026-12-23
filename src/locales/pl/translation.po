@@ -2179,3 +2179,18 @@ msgstr "Twoja sesja wygasła. Zaloguj się ponownie, aby zobaczyć wszystkie num
 
 msgid "This inbox could not be opened. Please try again."
 msgstr "Nie udało się otworzyć tej skrzynki odbiorczej. Spróbuj ponownie."
+
+msgid "Customer care messaging window expired."
+msgstr "Okno obsługi klienta wygasło."
+
+msgid "New chat can be started only with a template message."
+msgstr "Nowy czat można rozpocząć tylko szablonem wiadomości."
+
+msgid "You have no permission to send messages to this Chat."
+msgstr "Nie masz uprawnień do wysyłania wiadomości w tym czacie."
+
+msgid "Unknown WhatsApp group."
+msgstr "Nieznana grupa WhatsApp."
+
+msgid "WhatsApp groups support only text, image, video, audio, document and template messages."
+msgstr "Grupy WhatsApp obsługują tylko wiadomości tekstowe, zdjęcia, filmy, wiadomości audio, dokumenty i szablony wiadomości."

@@ -2415,3 +2415,18 @@ msgstr "انتهت جلستك. سجّل الدخول مرة أخرى لرؤية 
 
 msgid "This inbox could not be opened. Please try again."
 msgstr "تعذّر فتح صندوق الوارد هذا. يُرجى المحاولة مرة أخرى."
+
+msgid "Customer care messaging window expired."
+msgstr "انتهت صلاحية نافذة خدمة العملاء."
+
+msgid "New chat can be started only with a template message."
+msgstr "لا يمكن بدء محادثة جديدة إلا برسالة قالب."
+
+msgid "You have no permission to send messages to this Chat."
+msgstr "ليس لديك إذن لإرسال رسائل إلى هذه المحادثة."
+
+msgid "Unknown WhatsApp group."
+msgstr "مجموعة واتساب غير معروفة."
+
+msgid "WhatsApp groups support only text, image, video, audio, document and template messages."
+msgstr "لا تدعم مجموعات واتساب سوى رسائل النصوص والصور والفيديو والصوت والمستندات والقوالب."

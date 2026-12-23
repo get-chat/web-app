@@ -2134,3 +2134,18 @@ msgstr "Sua sessão terminou. Faça login novamente para ver todos os números e
 
 msgid "This inbox could not be opened. Please try again."
 msgstr "Não foi possível abrir esta caixa de entrada. Tente novamente."
+
+msgid "Customer care messaging window expired."
+msgstr "A janela de atendimento ao cliente expirou."
+
+msgid "New chat can be started only with a template message."
+msgstr "Um novo chat só pode ser iniciado com uma mensagem modelo."
+
+msgid "You have no permission to send messages to this Chat."
+msgstr "Você não tem permissão para enviar mensagens neste chat."
+
+msgid "Unknown WhatsApp group."
+msgstr "Grupo do WhatsApp desconhecido."
+
+msgid "WhatsApp groups support only text, image, video, audio, document and template messages."
+msgstr "Os grupos do WhatsApp aceitam apenas mensagens de texto, imagem, vídeo, áudio, documento e modelo."

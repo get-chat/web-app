@@ -2411,3 +2411,18 @@ msgstr ""
 
 msgid "This inbox could not be opened. Please try again."
 msgstr ""
+
+msgid "Customer care messaging window expired."
+msgstr ""
+
+msgid "New chat can be started only with a template message."
+msgstr ""
+
+msgid "You have no permission to send messages to this Chat."
+msgstr ""
+
+msgid "Unknown WhatsApp group."
+msgstr ""
+
+msgid "WhatsApp groups support only text, image, video, audio, document and template messages."
+msgstr ""

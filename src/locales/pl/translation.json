@@ -708,5 +708,10 @@
 	"Unread messages: %s": "Nieprzeczytane wiadomości: %s",
 	"This view of all numbers is not available.": "Ten widok wszystkich numerów jest niedostępny.",
 	"Your session has ended. Log in again to see all numbers in one list.": "Twoja sesja wygasła. Zaloguj się ponownie, aby zobaczyć wszystkie numery na jednej liście.",
-	"This inbox could not be opened. Please try again.": "Nie udało się otworzyć tej skrzynki odbiorczej. Spróbuj ponownie."
+	"This inbox could not be opened. Please try again.": "Nie udało się otworzyć tej skrzynki odbiorczej. Spróbuj ponownie.",
+	"Customer care messaging window expired.": "Okno obsługi klienta wygasło.",
+	"New chat can be started only with a template message.": "Nowy czat można rozpocząć tylko szablonem wiadomości.",
+	"You have no permission to send messages to this Chat.": "Nie masz uprawnień do wysyłania wiadomości w tym czacie.",
+	"Unknown WhatsApp group.": "Nieznana grupa WhatsApp.",
+	"WhatsApp groups support only text, image, video, audio, document and template messages.": "Grupy WhatsApp obsługują tylko wiadomości tekstowe, zdjęcia, filmy, wiadomości audio, dokumenty i szablony wiadomości."
 }

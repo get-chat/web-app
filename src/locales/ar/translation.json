@@ -817,5 +817,10 @@
 	"Unread messages: %s": "رسائل غير مقروءة: %s",
 	"This view of all numbers is not available.": "عرض كل الأرقام هذا غير متاح.",
 	"Your session has ended. Log in again to see all numbers in one list.": "انتهت جلستك. سجّل الدخول مرة أخرى لرؤية كل الأرقام في قائمة واحدة.",
-	"This inbox could not be opened. Please try again.": "تعذّر فتح صندوق الوارد هذا. يُرجى المحاولة مرة أخرى."
+	"This inbox could not be opened. Please try again.": "تعذّر فتح صندوق الوارد هذا. يُرجى المحاولة مرة أخرى.",
+	"Customer care messaging window expired.": "انتهت صلاحية نافذة خدمة العملاء.",
+	"New chat can be started only with a template message.": "لا يمكن بدء محادثة جديدة إلا برسالة قالب.",
+	"You have no permission to send messages to this Chat.": "ليس لديك إذن لإرسال رسائل إلى هذه المحادثة.",
+	"Unknown WhatsApp group.": "مجموعة واتساب غير معروفة.",
+	"WhatsApp groups support only text, image, video, audio, document and template messages.": "لا تدعم مجموعات واتساب سوى رسائل النصوص والصور والفيديو والصوت والمستندات والقوالب."
 }
