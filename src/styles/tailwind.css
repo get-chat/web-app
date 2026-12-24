@@ -515,6 +515,12 @@ English message) */
 		unicode-bidi: plaintext;
 	}
 
+	/* A quick reply's variable that is not filled in (useVariableHighlight) */
+	::highlight(unfilled-variable) {
+		background-color: var(--color-warning-strong);
+		color: var(--color-warning);
+	}
+
 	/* Icons that point along the reading direction (back, send, chevrons) */
 	.app-icon--mirror:dir(rtl) {
 		transform: scaleX(-1);

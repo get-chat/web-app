@@ -15,6 +15,8 @@ import { useAppSelector } from '@src/store/hooks';
 import { useTranslation } from 'react-i18next';
 import { useIsUserActionsRestricted } from '@src/hooks/useIsUserActionsRestricted';
 import { User } from '@src/types/users';
+import { SavedResponse } from '@src/types/savedResponses';
+import { matchesTitleOrText } from '@src/helpers/SavedResponseHelper';
 
 export type Props = {
 	input: string;
@@ -56,7 +58,7 @@ const useQuickActionsMenu = ({ input, isExpired }: Props) => {
 							isStatic: true,
 							parameterHint: '<id>',
 							description: [
-								t('Send a quick reply'),
+								t('Insert a quick reply'),
 								'Alias: ' + COMMAND_SAVED_RESPONSE_ALIAS,
 							].join('\n'),
 						},
@@ -166,52 +168,79 @@ const useQuickActionsMenu = ({ input, isExpired }: Props) => {
 			}
 		}
 
+		const query = input.trim().replace(/^\//, '').toLowerCase();
+
+		const isAllowed = (item: QuickActionType) =>
+			!isUserActionsRestricted ||
+			(item.command !== COMMAND_TEMPLATE &&
+				!item.customActionCommand?.startsWith(COMMAND_TEMPLATE + ' '));
+
+		const matchesInput = (item: QuickActionType) =>
+			inputArray.every((inputWord, index) => {
+				// Check if a word matches
+				if (index === 0) {
+					return item.command.includes(inputWord);
+				}
+				return item.parameters?.[index - 1]?.includes(inputWord);
+			}) || item.command.includes(query);
+
 		// Dynamic commands: templates
-		templatesByName.forEach((template) => {
-			items.push({
+		const templateItems: QuickActionType[] = templatesByName.map(
+			(template) => ({
 				command: '/' + template.name?.toLowerCase(),
 				isStatic: false,
 				parameters: [],
 				description: t('Send this template'),
 				runCommand: true,
 				customActionCommand: COMMAND_TEMPLATE + ' ' + template.name,
-			});
-		});
+			})
+		);
 
 		// Dynamic commands: saved responses
+		const exactShortcut: SavedResponse[] = [];
+		const startingShortcuts: SavedResponse[] = [];
+		const otherReplies: SavedResponse[] = [];
 		if (!isExpired) {
-			Object.values(savedResponses).forEach((savedResponse) => {
-				items.push({
-					command: '/' + savedResponse.text.toLowerCase(),
-					isStatic: false,
-					parameters: [],
-					description: t('Send this quick reply'),
-					runCommand: true,
-					customActionCommand: COMMAND_SAVED_RESPONSE + ' ' + savedResponse.id,
-				});
+			savedResponses.forEach((savedResponse) => {
+				const { shortcut } = savedResponse;
+				if (shortcut && shortcut === query) {
+					exactShortcut.push(savedResponse);
+				} else if (shortcut?.startsWith(query)) {
+					startingShortcuts.push(savedResponse);
+				} else if (matchesTitleOrText(savedResponse, query)) {
+					otherReplies.push(savedResponse);
+				}
 			});
 		}
+		const toItem = (savedResponse: SavedResponse): QuickActionType => {
+			const { shortcut, title, text } = savedResponse;
+			return {
+				command: '/' + (shortcut || title || text),
+				isStatic: false,
+				parameters: [],
+				description:
+					[shortcut && title, (shortcut || title) && text]
+						.filter(Boolean)
+						.join('\n') || t('Insert this quick reply'),
+				runCommand: true,
+				customActionCommand: COMMAND_SAVED_RESPONSE + ' ' + savedResponse.id,
+			};
+		};
 
-		return items
-			.filter(
-				(item) =>
-					!isUserActionsRestricted ||
-					(item.command !== COMMAND_TEMPLATE &&
-						!item.customActionCommand?.startsWith(COMMAND_TEMPLATE + ' '))
-			)
-			.filter(
-				(item) =>
-					inputArray.every((inputWord, index) => {
-						// Check if a word matches
-						if (index === 0) {
-							return item.command.includes(inputWord);
-						}
-						return item.parameters?.[index - 1]?.includes(inputWord);
-					}) || item.command.includes(input.substring(1).trim())
-			)
-
+		// The first one runs on Enter
+		return [
+			...exactShortcut.map(toItem),
+			...items.filter(matchesInput),
+			...startingShortcuts.map(toItem),
+			...templateItems.filter(matchesInput),
+			...otherReplies.map(toItem),
+		]
+			.filter(isAllowed)
 			.map((item) => {
-				item.id = generateCommandString(item);
+				// Two items can have the same name, e.g. a template and a reply
+				item.id = [generateCommandString(item), item.customActionCommand]
+					.filter(Boolean)
+					.join('|');
 				return item;
 			});
 	}, [

@@ -1,4 +1,5 @@
 import axios from '@src/api/axiosInstance';
+import { fetchAllPages } from '@src/api/pagination';
 import { PaginatedResponse } from '@src/types/common';
 import {
 	ChatMention,
@@ -47,20 +48,6 @@ export const updateChatNote = async (
 // The author or an admin
 export const deleteChatNote = async (id: string) => {
 	await axios.delete(`/notes/${encodeURIComponent(id)}/`);
-};
-
-// Every page, up to maxPages of them
-const fetchAllPages = async <T>(
-	fetchPage: (offset: number) => Promise<PaginatedResponse<T>>,
-	maxPages = 20
-) => {
-	const results: T[] = [];
-	for (let page = 0; page < maxPages; page++) {
-		const data = await fetchPage(results.length);
-		results.push(...data.results);
-		if (!data.next || data.results.length === 0) break;
-	}
-	return results;
 };
 
 // Every note of the chat in the time range, page by page

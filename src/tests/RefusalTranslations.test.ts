@@ -2,8 +2,8 @@ import fs from 'fs';
 import path from 'path';
 
 /**
- * The refusals of `POST /messages/` an agent can run into, word for word as
- * the inbox sends them: they are the translation keys (GC-120)
+ * The refusals an agent can run into, mostly of `POST /messages/`, word for
+ * word as the inbox sends them: they are the translation keys (GC-120)
  */
 const REASONS = [
 	'Customer care messaging window expired.',
@@ -11,6 +11,11 @@ const REASONS = [
 	'You have no permission to send messages to this Chat.',
 	'Unknown WhatsApp group.',
 	'WhatsApp groups support only text, image, video, audio, document and template messages.',
+	// Of a quick reply (GC-83)
+	'Every {{ needs a closing }}, and every }} an opening {{.',
+	'Use 1 to 32 lowercase letters (a-z), digits, hyphens or underscores.',
+	'This shortcut is already used by a command.',
+	'Another saved response already uses this shortcut.',
 ];
 
 describe.each(['ar', 'es', 'pl', 'pt', 'tr'])('Refusals in %s', (language) => {

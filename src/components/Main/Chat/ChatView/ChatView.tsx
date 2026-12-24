@@ -27,6 +27,7 @@ import {
 	EVENT_TOPIC_DROPPED_FILES,
 	EVENT_TOPIC_EMOJI_PICKER_VISIBILITY,
 	EVENT_TOPIC_FOCUS_MESSAGE_INPUT,
+	EVENT_TOPIC_INSERT_INTO_COMPOSER,
 	EVENT_TOPIC_FORCE_REFRESH_CHAT,
 	EVENT_TOPIC_GO_TO_MSG_ID,
 	EVENT_TOPIC_MARKED_AS_RECEIVED,
@@ -68,6 +69,12 @@ import {
 	prepareSelectedFiles,
 } from '@src/helpers/FileHelper';
 import SavedResponseList from '../../../SavedResponseList';
+import { SavedResponse } from '@src/types/savedResponses';
+import {
+	fillVariables,
+	findVariables,
+	getVariableValues,
+} from '@src/helpers/SavedResponseHelper';
 import {
 	generateTemplateMessagePayload,
 	prepareSendFilePayload,
@@ -80,7 +87,6 @@ import {
 } from '@src/helpers/ObjectHelper';
 import {
 	fromAssignmentEvent,
-	containsPreviewableURL,
 	fromTaggingEvent,
 	fromHandoverEvent,
 	generateMessageInternalId,
@@ -283,6 +289,7 @@ const ChatView: React.FC<Props> = (props) => {
 	const [isNoteOnly, setNoteOnly] = useState(false);
 	const isNoteMode = isNoteModeChosen || isNoteOnly;
 	const currentUser = useAppSelector((state) => state.currentUser.value);
+	const currentTenant = useAppSelector((state) => state.currentTenant.value);
 
 	const handleIfUnauthorized = (error: AxiosError) => {
 		if (error.response?.status === 401) {
@@ -2107,25 +2114,20 @@ const ChatView: React.FC<Props> = (props) => {
 		}
 	};
 
-	const sendCustomTextMessage = async (text: string) => {
-		if (waId) {
-			const preparedText = text.trim();
-			await withTakeOverConfirmation(() =>
-				sendMessage(true, undefined, {
-					wa_id: waId,
-					type: MessageType.text,
-					text: {
-						body: preparedText,
-						// Render a link preview on the recipient's device
-						...(containsPreviewableURL(preparedText)
-							? { preview_url: true }
-							: {}),
-					},
-				})
-			);
-		} else {
-			console.warn('Empty wa_id!');
-		}
+	// Into the composer, with its variables filled in from this chat. The agent
+	// reads it and sends it.
+	const insertSavedResponse = (savedResponse: SavedResponse) => {
+		const text = fillVariables(
+			savedResponse.text,
+			getVariableValues({
+				// Only the chat tells whether this is a group
+				person: chat ? person : undefined,
+				isGroup: Boolean(chat?.is_group),
+				agent: currentUser,
+				tenant: currentTenant,
+			})
+		);
+		PubSub.publish(EVENT_TOPIC_INSERT_INTO_COMPOSER, { waId, text });
 	};
 
 	const sendReaction = async (messageId: string, emoji: string | null) => {
@@ -2426,6 +2428,10 @@ const ChatView: React.FC<Props> = (props) => {
 				completeCallback
 			);
 		if (!isTakeOverConfirmationNeeded) return send();
+		// Refused there: nothing to confirm
+		if (e && findVariables(translateHTMLInputToText(input)).length > 0) {
+			return send();
+		}
 		e?.preventDefault();
 		// An empty composer sends nothing: nothing to confirm
 		if (e && translateHTMLInputToText(input).trim() === '') return false;
@@ -2555,14 +2561,12 @@ const ChatView: React.FC<Props> = (props) => {
 				? parseInt(commandArray[1])
 				: null;
 			if (savedResponseId && savedResponseId > 0) {
-				console.log('Send saved response: ' + savedResponseId);
-
 				const savedResponse = Object.values(savedResponses).filter(
 					(curSavedResponse) => curSavedResponse.id === savedResponseId
 				)[0];
 
 				if (savedResponse) {
-					sendCustomTextMessage(savedResponse.text);
+					insertSavedResponse(savedResponse);
 				} else {
 					window.displayCustomError('Quick reply not found!');
 				}
@@ -2928,7 +2932,7 @@ const ChatView: React.FC<Props> = (props) => {
 
 			{savedResponsesTransition.isMounted && (
 				<SavedResponseList
-					sendCustomTextMessage={sendCustomTextMessage}
+					insertSavedResponse={insertSavedResponse}
 					isExiting={savedResponsesTransition.isExiting}
 					onAnimationEnd={savedResponsesTransition.handleAnimationEnd}
 				/>

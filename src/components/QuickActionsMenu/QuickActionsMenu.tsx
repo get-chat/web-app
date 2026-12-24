@@ -9,23 +9,22 @@ import { ClickAwayListener } from '@src/components/ui/click-away-listener';
 import { Search as SearchOutlined } from '@src/components/icons';
 
 export type Props = {
-	input: string;
-	setInput: (text: string) => void;
+	/** What was typed after the / that opened the menu: it goes on in it */
+	typedCommand: string;
 	setVisible: (isVisible: boolean) => void;
 	onProcessCommand: (text: string) => void;
 	isExpired: boolean;
 };
 
 const QuickActionsMenu: React.FC<Props> = ({
-	input,
-	setInput,
+	typedCommand,
 	setVisible,
 	onProcessCommand,
 	isExpired,
 }) => {
 	const { t } = useTranslation();
 
-	const [commandInput, setCommandInput] = useState('');
+	const [commandInput, setCommandInput] = useState(typedCommand);
 
 	const { data, generateCommandString } = useQuickActionsMenu({
 		input: commandInput,
@@ -40,14 +39,12 @@ const QuickActionsMenu: React.FC<Props> = ({
 	const resultsRef = useRef<HTMLDivElement>();
 
 	useEffect(() => {
-		// Clear message input on start
-		if (input.startsWith('/')) {
-			setInput('');
-		}
-	}, []);
-
-	useEffect(() => {
-		inputRef.current?.focus();
+		const searchInput = inputRef.current;
+		searchInput?.focus();
+		searchInput?.setSelectionRange(
+			searchInput.value.length,
+			searchInput.value.length
+		);
 	}, [inputRef.current]);
 
 	const handleItemRun = (item?: QuickActionType) => {

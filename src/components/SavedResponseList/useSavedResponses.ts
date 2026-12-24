@@ -2,7 +2,7 @@ import { setSavedResponses } from '@src/store/reducers/savedResponsesReducer';
 import { useAppDispatch } from '@src/store/hooks';
 import {
 	deleteSavedResponse,
-	fetchSavedResponses,
+	fetchAllSavedResponses,
 } from '@src/api/savedResponsesApi';
 
 const useSavedResponses = () => {
@@ -10,8 +10,7 @@ const useSavedResponses = () => {
 
 	const handleFetchSavedResponses = async () => {
 		try {
-			const data = await fetchSavedResponses();
-			dispatch(setSavedResponses(data.results));
+			dispatch(setSavedResponses(await fetchAllSavedResponses()));
 		} catch (error) {
 			console.error('Failed to fetch responses:', error);
 		}

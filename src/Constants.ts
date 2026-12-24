@@ -35,6 +35,7 @@ export const EVENT_TOPIC_FORCE_REFRESH_CHAT = 'force_refresh_chat';
 export const EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST = 'force_refresh_chat_list';
 export const EVENT_TOPIC_VOICE_RECORD_STARTING = 'voice_record_starting';
 export const EVENT_TOPIC_FOCUS_MESSAGE_INPUT = 'focus_message_input';
+export const EVENT_TOPIC_INSERT_INTO_COMPOSER = 'insert_into_composer';
 export const EVENT_TOPIC_RELOAD_BUSINESS_PROFILE_PHOTO =
 	'reload_business_profile_photo';
 export const EVENT_TOPIC_USER_AVAILABILITY = 'user_availability';

@@ -784,12 +784,6 @@ msgstr "البحث عن رسالة"
 msgid "Send this template"
 msgstr "إرسال هذا القالب"
 
-msgid "Send a quick reply"
-msgstr "إرسال رد سريع"
-
-msgid "Send this quick reply"
-msgstr "إرسال هذا الرد السريع"
-
 msgid "Users"
 msgstr "المستخدمون"
 
@@ -2430,3 +2424,63 @@ msgstr "مجموعة واتساب غير معروفة."
 
 msgid "WhatsApp groups support only text, image, video, audio, document and template messages."
 msgstr "لا تدعم مجموعات واتساب سوى رسائل النصوص والصور والفيديو والصوت والمستندات والقوالب."
+
+msgid "Insert a quick reply"
+msgstr "إدراج رد سريع"
+
+msgid "Insert this quick reply"
+msgstr "إدراج هذا الرد السريع"
+
+msgid "Insert"
+msgstr "إدراج"
+
+msgid "New quick reply"
+msgstr "رد سريع جديد"
+
+msgid "Edit quick reply"
+msgstr "تعديل الرد السريع"
+
+msgid "No category"
+msgstr "بدون فئة"
+
+msgid "Text"
+msgstr "النص"
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "Shortcut"
+msgstr "الاختصار"
+
+msgid "Category"
+msgstr "الفئة"
+
+msgid "Not set"
+msgstr "غير محدد"
+
+msgid "Enter a text."
+msgstr "أدخل نصًا."
+
+msgid "Write a variable with two curly braces on each side."
+msgstr "اكتب المتغير بين قوسين معقوفين مزدوجين من كل جانب."
+
+msgid "Variables are filled in when you insert the quick reply into a chat."
+msgstr "تُملأ المتغيرات عند إدراج الرد السريع في محادثة."
+
+msgid "Type / and the shortcut in a chat to find it."
+msgstr "اكتب / ثم الاختصار في محادثة للعثور عليه."
+
+msgid "Fill in before sending: %s"
+msgstr "املأ قبل الإرسال: %s"
+
+msgid "Every {{ needs a closing }}, and every }} an opening {{."
+msgstr "كل {{ تحتاج إلى }} للإغلاق، وكل }} تحتاج إلى {{ للفتح."
+
+msgid "Use 1 to 32 lowercase letters (a-z), digits, hyphens or underscores."
+msgstr "استخدم من 1 إلى 32 من الأحرف اللاتينية الصغيرة (a-z) أو الأرقام أو الشرطات أو الشرطات السفلية."
+
+msgid "This shortcut is already used by a command."
+msgstr "هذا الاختصار مستخدم بالفعل لأحد الأوامر."
+
+msgid "Another saved response already uses this shortcut."
+msgstr "يستخدم رد سريع آخر هذا الاختصار بالفعل."

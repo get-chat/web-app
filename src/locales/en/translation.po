@@ -792,12 +792,6 @@ msgstr ""
 msgid "Send this template"
 msgstr ""
 
-msgid "Send a quick reply"
-msgstr ""
-
-msgid "Send this quick reply"
-msgstr ""
-
 msgid "Users"
 msgstr ""
 
@@ -2425,4 +2419,64 @@ msgid "Unknown WhatsApp group."
 msgstr ""
 
 msgid "WhatsApp groups support only text, image, video, audio, document and template messages."
+msgstr ""
+
+msgid "Insert a quick reply"
+msgstr ""
+
+msgid "Insert this quick reply"
+msgstr ""
+
+msgid "Insert"
+msgstr ""
+
+msgid "New quick reply"
+msgstr ""
+
+msgid "Edit quick reply"
+msgstr ""
+
+msgid "No category"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "Not set"
+msgstr ""
+
+msgid "Enter a text."
+msgstr ""
+
+msgid "Write a variable with two curly braces on each side."
+msgstr ""
+
+msgid "Variables are filled in when you insert the quick reply into a chat."
+msgstr ""
+
+msgid "Type / and the shortcut in a chat to find it."
+msgstr ""
+
+msgid "Fill in before sending: %s"
+msgstr ""
+
+msgid "Every {{ needs a closing }}, and every }} an opening {{."
+msgstr ""
+
+msgid "Use 1 to 32 lowercase letters (a-z), digits, hyphens or underscores."
+msgstr ""
+
+msgid "This shortcut is already used by a command."
+msgstr ""
+
+msgid "Another saved response already uses this shortcut."
 msgstr ""
