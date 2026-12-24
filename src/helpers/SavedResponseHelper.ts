@@ -3,6 +3,7 @@ import { Person } from '@src/types/persons';
 import { CurrentTenant } from '@src/types/tenants';
 import { User } from '@src/types/users';
 import { getPersonName } from '@src/helpers/PersonHelper';
+import { isPhoneNumber, prepareWaId } from '@src/helpers/PhoneNumberHelper';
 import { getUserDisplayName } from '@src/helpers/ChatNoteHelper';
 
 // A variable of a quick reply, e.g. {{contact.name}}. {{1}} is not one.
@@ -49,6 +50,16 @@ const getInboxName = (tenant: CurrentTenant | undefined) =>
 		? tenant.name
 		: undefined;
 
+// The API gives a contact without a name their phone number, or their BSUID
+const getContactName = (person: Partial<Person> | undefined) => {
+	const name = getPersonName(person)?.trim();
+	return isPhoneNumber(prepareWaId(name)) ||
+		name === person?.wa_id ||
+		name === person?.bsuid
+		? undefined
+		: name;
+};
+
 export const getVariableValues = ({
 	person,
 	isGroup,
@@ -61,7 +72,7 @@ export const getVariableValues = ({
 	tenant: CurrentTenant | undefined;
 }): VariableValues => {
 	// A group is no person to greet by name
-	const contactName = isGroup ? undefined : getPersonName(person)?.trim();
+	const contactName = isGroup ? undefined : getContactName(person);
 	return {
 		'contact.name': contactName,
 		'contact.first_name': contactName?.split(/\s+/)[0],

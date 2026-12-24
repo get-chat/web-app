@@ -138,6 +138,28 @@ describe('Variables', () => {
 
 	it.each([
 		['a contact without a name', values({ wa_id: WA_ID }), 'contact.name'],
+		[
+			'a contact named after their number',
+			values({
+				wa_id: WA_ID,
+				waba_payload: { profile: { name: `+${WA_ID}` } },
+			}),
+			'contact.name',
+		],
+		[
+			'a contact saved under a formatted number',
+			values({ ...person, saved_name: '+90 (538) 319-25-32' }),
+			'contact.first_name',
+		],
+		[
+			'a contact named after their BSUID',
+			values({
+				wa_id: WA_ID,
+				bsuid: 'US.13491208655302741918',
+				waba_payload: { profile: { name: 'US.13491208655302741918' } },
+			}),
+			'contact.name',
+		],
 		['a WhatsApp group', values(person, undefined, true), 'contact.first_name'],
 		[
 			'an inbox named after its number',
@@ -497,6 +519,18 @@ describe('Dialog', () => {
 		expect(api.patch).toHaveBeenCalledWith('/saved_responses/7/', {
 			text: 'Hello\nyour order\nis ready{{agent.name}}',
 		});
+	});
+
+	it('keeps the cursor after a variable inserted mid-text', () => {
+		open(reply(7, { text: 'Hello , your order is ready' }));
+		const textarea = screen.getByLabelText('Text') as HTMLTextAreaElement;
+		textarea.setSelectionRange(6, 6);
+		fireEvent.click(screen.getByText('{{contact.first_name}}'));
+		fireEvent.click(screen.getByText('{{agent.name}}'));
+		const inserted = 'Hello {{contact.first_name}}{{agent.name}}';
+		expect(textarea.value).toBe(`${inserted}, your order is ready`);
+		expect(textarea.selectionStart).toBe(inserted.length);
+		expect(textarea.selectionEnd).toBe(inserted.length);
 	});
 
 	it('stays open until it is saved', async () => {

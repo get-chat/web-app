@@ -1,4 +1,5 @@
 import React, { useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
 	createSavedResponse,
@@ -98,13 +99,17 @@ const SavedResponseDialog: React.FC<Props> = ({
 		const textarea = textRef.current;
 		const start = textarea?.selectionStart ?? values.text.length;
 		const end = textarea?.selectionEnd ?? start;
-		setValue(
-			'text',
-			values.text.slice(0, start) +
-				formatVariable(name) +
-				values.text.slice(end)
+		const variable = formatVariable(name);
+		const cursor = start + variable.length;
+		// The browser moves the cursor to the end when the new text is rendered
+		flushSync(() =>
+			setValue(
+				'text',
+				values.text.slice(0, start) + variable + values.text.slice(end)
+			)
 		);
 		textarea?.focus();
+		textarea?.setSelectionRange(cursor, cursor);
 	};
 
 	const save = async () => {
