@@ -372,11 +372,13 @@ const ChatView: React.FC<Props> = (props) => {
 
 	const [currentNewMessages, setCurrentNewMessages] = useState(0);
 
-	const [isAtBottom, setAtBottom] = useState(false);
+	const [lastMessageId, setLastMessageId] = useState<string>();
+	const isAtBottom =
+		lastMessageId === NO_MESSAGES ||
+		(lastMessageId !== undefined &&
+			Object.prototype.hasOwnProperty.call(messages, lastMessageId));
 	const isAtBottomRef = useRef(isAtBottom);
 	isAtBottomRef.current = isAtBottom;
-
-	const [lastMessageId, setLastMessageId] = useState<string>();
 
 	const [chosenTemplate, setChosenTemplate] = useState<Template>();
 	const [isSendTemplateDialogVisible, setSendTemplateDialogVisible] =
@@ -389,6 +391,10 @@ const ChatView: React.FC<Props> = (props) => {
 
 	const messagesContainer = useRef<HTMLDivElement>(null);
 	const abortControllerRef = useRef<AbortController | null>(null);
+	const messagePageRef = useRef<AbortController | null>(null);
+	const initialPageRef = useRef<{
+		target?: { id: string; timestamp?: number };
+	}>();
 
 	const { partialUpdateChatAssignment } = useChatAssignmentAPI();
 
@@ -645,6 +651,8 @@ const ChatView: React.FC<Props> = (props) => {
 
 	useEffect(() => {
 		setLoaded(false);
+		setLoadingMoreMessages(false);
+		initialPageRef.current = { target: location.state?.goToMessage };
 		setInitialMessagesRendered(false);
 
 		// Clear values for next route
@@ -658,7 +666,6 @@ const ChatView: React.FC<Props> = (props) => {
 		dispatch(
 			setState({ isTemplatesVisible: false, isSavedResponsesVisible: false })
 		);
-		setAtBottom(false);
 		setScrollButtonVisible(false);
 
 		setPreviewSendMediaVisible(false);
@@ -686,6 +693,7 @@ const ChatView: React.FC<Props> = (props) => {
 
 		return () => {
 			// Cancelling ongoing requests
+			messagePageRef.current?.abort();
 			abortControllerRef.current?.abort();
 
 			// Generate a new abort controller, because component is not destroyed
@@ -873,7 +881,7 @@ const ChatView: React.FC<Props> = (props) => {
 					let hasAnyIncomingMsg = false;
 
 					setMessages((prevState) => {
-						let newState = { ...prevState };
+						const newState = { ...prevState };
 						const preparedMessages: ChatMessageList = {};
 
 						Object.entries(data).forEach((messageEntry) => {
@@ -883,8 +891,15 @@ const ChatView: React.FC<Props> = (props) => {
 							if (waId === message?.customer_wa_id) {
 								// Replace message displayed with internal id
 								const internalIdString = generateMessageInternalId(message.id);
-								if (internalIdString in newState) {
+								// While paging through history, update existing rows without joining the live end across a gap.
+								if (
+									isAtBottom ||
+									internalIdString in newState ||
+									messageWabaId in newState
+								) {
 									delete newState[internalIdString];
+									newState[messageWabaId] = message;
+									if (!isAtBottom) return;
 								}
 
 								preparedMessages[messageWabaId] = message;
@@ -897,8 +912,6 @@ const ChatView: React.FC<Props> = (props) => {
 
 						if (getObjLength(preparedMessages) > 0) {
 							const lastMessage = getLastObject(preparedMessages) as Message;
-
-							newState = { ...newState, ...preparedMessages };
 
 							const lastMessageTimestamp = getMessageTimestamp(lastMessage);
 
@@ -1182,14 +1195,17 @@ const ChatView: React.FC<Props> = (props) => {
 		// Refresh chat/messages when displaying assignment and tagging history is toggled
 		const onForceRefreshChat = function (msg: string, data: any) {
 			if (waId) {
-				// Clear existing messages
+				messagePageRef.current?.abort();
+				initialPageRef.current = { target: initialPageRef.current?.target };
+				setLoadingMoreMessages(false);
+				setHasOlderMessagesToLoad(true);
+				setScrollButtonVisible(false);
 				flushSync(() => {
 					setMessages({});
 					setInitialMessagesRendered(false);
 				});
 				setLoaded(false);
 
-				// This method triggers loading messages with proper callback
 				doRetrievePerson(true);
 			}
 		};
@@ -1215,15 +1231,6 @@ const ChatView: React.FC<Props> = (props) => {
 		isAtBottom,
 		currentNewMessages,
 	]);
-
-	useEffect(() => {
-		const hasNewerToLoad =
-			lastMessageId === undefined ||
-			(lastMessageId !== NO_MESSAGES &&
-				!messages.hasOwnProperty(lastMessageId)); //(previous != null && typeof previous !== typeof undefined);
-		//console.log("Has newer to load:", hasNewerToLoad);
-		setAtBottom(!hasNewerToLoad);
-	}, [messages, lastMessageId]);
 
 	useEffect(() => {
 		const onUpdatePersonName = function (msg: string, data: any) {
@@ -1410,67 +1417,51 @@ const ChatView: React.FC<Props> = (props) => {
 		}
 	};
 
-	const scrollToChild = (msgId: string) => {
-		setTimeout(function () {
-			const child: HTMLElement | undefined | null =
-				messagesContainer.current?.querySelector('#message_' + msgId);
-			let _offset = 25;
-			if (child) {
-				let targetOffsetTop = child.offsetTop - _offset;
-				if (targetOffsetTop < SCROLL_OFFSET) targetOffsetTop = SCROLL_OFFSET;
-				messagesContainer.current?.scroll({
-					top: targetOffsetTop,
-					behavior: 'smooth',
-				});
+	const scrollToChild = (msgId: string, behavior: ScrollBehavior) => {
+		const container = messagesContainer.current;
+		const child = document.getElementById('message_' + msgId);
+		if (!container || !child || !container.contains(child)) return false;
 
-				// Dims its bubble for a moment (see ChatMessage)
-				child.setAttribute('data-blink', '');
+		container.scroll({
+			top: Math.max(SCROLL_OFFSET, child.offsetTop - 25),
+			behavior,
+		});
 
-				setTimeout(function () {
-					if (child) {
-						child.removeAttribute('data-blink');
-					}
-				}, 1000);
-			}
-		}, 100);
+		child.setAttribute('data-blink', '');
+		setTimeout(() => child.removeAttribute('data-blink'), 1000);
+		return true;
 	};
 
-	const goToMessageId = (
-		msgId: string | undefined | null,
-		timestamp: number
-	) => {
-		if (messagesContainer.current) {
-			if (msgId) {
-				// Messages are keyed by their WhatsApp id, but contexts and
-				// search results refer to messages by their getchat id
-				const isLoaded =
-					msgId in messages ||
-					Object.values(messages).some((message) => message.id === msgId);
+	const loadMessagePage = (msgId: string, timestamp?: number) => {
+		if (!timestamp || !Number.isSafeInteger(timestamp) || timestamp < 1) return;
 
-				if (isLoaded) {
-					console.log('This message is already loaded.');
-					scrollToChild(msgId);
-				} else {
-					console.log('This message will be loaded.');
+		listMessages(
+			false,
+			() => scrollToChild(msgId, 'auto'),
+			undefined,
+			undefined,
+			timestamp - 1,
+			true,
+			true
+		);
+	};
 
-					// TODO: Cancel other messages requests first
+	const goToMessageId = (msgId: string, timestamp: number) => {
+		if (!msgId) return;
+		if (initialPageRef.current) {
+			// Another match was selected while the first page was loading.
+			initialPageRef.current.target = { id: msgId, timestamp };
+			return;
+		}
 
-					// Load messages since clicked results
-					setLoadingMoreMessages(true);
-					const callback = () => {
-						scrollToChild(msgId);
-					};
-					listMessages(
-						false,
-						callback,
-						undefined,
-						undefined,
-						timestamp - 1, // That calculation fixes loading message
-						true,
-						true
-					);
-				}
-			}
+		// A pending history update can interrupt a smooth scroll to a second selection.
+		const pendingPage = messagePageRef.current;
+		if (scrollToChild(msgId, pendingPage ? 'auto' : 'smooth')) {
+			pendingPage?.abort();
+			messagePageRef.current = null;
+			setLoadingMoreMessages(false);
+		} else {
+			loadMessagePage(msgId, timestamp);
 		}
 	};
 
@@ -1489,7 +1480,7 @@ const ChatView: React.FC<Props> = (props) => {
 			// Unsubscribe
 			PubSub.unsubscribe(token);
 		};
-	}, [messages, isAtBottom]);
+	}, [messages, waId]);
 
 	const handleChosenFiles = () => {
 		if (selectedFiles && getObjLength(selectedFiles) > 0) {
@@ -1629,6 +1620,10 @@ const ChatView: React.FC<Props> = (props) => {
 	};
 
 	const doRetrievePerson = async (loadMessages: boolean) => {
+		const initialPage = initialPageRef.current;
+		const isCurrent = () =>
+			waIdRef.current === waId &&
+			(!loadMessages || initialPage === initialPageRef.current);
 		// The response reflects every event received until now
 		personUpdateEvents.forEach((events) => events.resetPending());
 		try {
@@ -1636,6 +1631,7 @@ const ChatView: React.FC<Props> = (props) => {
 				waId ?? '',
 				abortControllerRef.current?.signal
 			);
+			if (!isCurrent()) return;
 			setPerson(
 				personUpdateEvents.reduce(
 					(prepared, events) => events.applyPending(prepared),
@@ -1645,35 +1641,9 @@ const ChatView: React.FC<Props> = (props) => {
 			setExpired(isPersonExpired(data));
 
 			// PersonView information is loaded, now load messages
-			if (loadMessages) {
-				listMessages(true, function (preparedMessages: ChatMessageList) {
-					// Another chat was opened in the meantime
-					if (waIdRef.current !== waId) return;
-					// Not a note: once deleted, the latest messages would no
-					// longer count as loaded
-					const lastPreparedMessage = Object.values(preparedMessages)
-						.filter((message) => !message.note)
-						.pop();
-					setLastMessageId(
-						lastPreparedMessage
-							? lastPreparedMessage.waba_payload?.id ??
-									generateMessageInternalId(lastPreparedMessage.id)
-							: NO_MESSAGES
-					);
-
-					// Scroll to message if goToMessageId is defined
-					const goToMessage = location.state?.goToMessage as
-						| Message
-						| undefined;
-					if (goToMessage !== undefined) {
-						goToMessageId(
-							goToMessage.id,
-							getMessageTimestamp(goToMessage) ?? -1
-						);
-					}
-				});
-			}
+			if (loadMessages) listMessages(true);
 		} catch (error: any | AxiosError) {
+			if (!isCurrent()) return;
 			if (error.response?.status === 404) {
 				if (location.state?.person) {
 					createPersonAndStartChat(
@@ -1712,9 +1682,10 @@ const ChatView: React.FC<Props> = (props) => {
 		setPerson(preparedPerson);
 
 		setExpired(true);
+		initialPageRef.current = undefined;
 		setLoaded(true);
 		setLoadingMoreMessages(false);
-		setAtBottom(true);
+		setLastMessageId(NO_MESSAGES);
 		// New chat without a stored contact: listMessages is never called,
 		// so dismiss the loading skeleton here
 		setInitialMessagesRendered(true);
@@ -1729,10 +1700,13 @@ const ChatView: React.FC<Props> = (props) => {
 		isInitialWithSinceTime?: boolean,
 		replaceAll?: boolean
 	) => {
-		console.log('Loading messages...');
+		// A replacement page must not arrive after a more recent selection.
+		messagePageRef.current?.abort();
+		const request = new AbortController();
+		messagePageRef.current = request;
 
 		if (replaceAll) {
-			setHasOlderMessagesToLoad(true);
+			setLoadingMoreMessages(true);
 		} else {
 			// If loading older messages
 			if (beforeTime && getObjLength(messages) > 0) {
@@ -1756,13 +1730,13 @@ const ChatView: React.FC<Props> = (props) => {
 					before_time: beforeTime,
 					since_time: sinceTime,
 				},
-				abortControllerRef.current?.signal
+				request.signal
 			);
+			if (request.signal.aborted) return;
 
 			if (sinceTime && isInitialWithSinceTime === true) {
 				if (data.next) {
 					/*count > limit*/
-					setAtBottom(false);
 					await listMessages(
 						false,
 						callback,
@@ -1830,6 +1804,22 @@ const ChatView: React.FC<Props> = (props) => {
 					listChatNotes(beforeTimeForEvents, sinceTimeForEvents),
 				]);
 
+			if (request.signal.aborted || waIdRef.current !== waId) return;
+			messagePageRef.current = null;
+			if (replaceAll) setHasOlderMessagesToLoad(true);
+			if (isInitial || (replaceAll && !sinceTime)) {
+				// Messages arrive newest first. Track a message before adding notes and events, which can disappear or change IDs.
+				const newestId = Object.keys(preparedMessages)[0] ?? NO_MESSAGES;
+				// A live arrival may be newer than the page we just fetched.
+				setLastMessageId((current) =>
+					isInitial ||
+					current === lastMessageId ||
+					(current && current in preparedMessages)
+						? newestId
+						: current
+				);
+				setScrollButtonVisible(false);
+			}
 			await finishLoadingMessages(
 				{
 					...preparedMessages,
@@ -1846,9 +1836,12 @@ const ChatView: React.FC<Props> = (props) => {
 				sinceTime
 			);
 		} catch (error: any | AxiosError) {
+			if (request.signal.aborted) return;
+			messagePageRef.current = null;
 			setLoadingMoreMessages(false);
 
 			if (isInitial && !axios.isCancel(error)) {
+				initialPageRef.current = undefined;
 				window.displayCustomError('Failed to load messages!');
 			}
 		}
@@ -1943,6 +1936,14 @@ const ChatView: React.FC<Props> = (props) => {
 			// Auto focus
 			PubSub.publish(EVENT_TOPIC_FOCUS_MESSAGE_INPUT);
 
+			// Check the page mounted by flushSync before fetching older history. A late response must not repeat the jump.
+			const target = initialPageRef.current?.target;
+			initialPageRef.current = undefined;
+			if (target && !scrollToChild(target.id, 'auto')) {
+				loadMessagePage(target.id, target.timestamp);
+				return;
+			}
+
 			// Workaround to fix pagination with too many reactions in response
 			// Check number of non-reaction messages loaded initially
 			// if less than MESSAGES_PER_PAGE - 10
@@ -1962,12 +1963,7 @@ const ChatView: React.FC<Props> = (props) => {
 			}
 		}
 
-		// Promise
-		if (callback) {
-			setTimeout(function () {
-				callback(preparedMessages);
-			}, 50);
-		}
+		callback?.(preparedMessages);
 	};
 
 	const listChatAssignmentEvents = async (
@@ -2817,7 +2813,10 @@ const ChatView: React.FC<Props> = (props) => {
 				</div>
 
 				<ScrollToBottomButton
-					isVisible={isScrollButtonVisible}
+					isVisible={
+						isScrollButtonVisible ||
+						(isLoaded && !isAtBottom && getObjLength(messages) > 0)
+					}
 					newMessageCount={currentNewMessages}
 					onClick={handleScrollButtonClick}
 				/>
