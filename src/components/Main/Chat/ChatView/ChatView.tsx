@@ -1913,7 +1913,9 @@ const ChatView: React.FC<Props> = (props) => {
 
 			await finishLoadingMessages(
 				{
-					...preparedMessages,
+					// Newest first from the API. Sorting keeps the order of those of
+					// the same second, so it has to be the right one already
+					...Object.fromEntries(Object.entries(preparedMessages).reverse()),
 					...assignmentEvents,
 					...taggingEvents,
 					...handoverEvents,

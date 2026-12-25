@@ -231,6 +231,20 @@ describe('Messages of the open chat', () => {
 		expect(shown()).toEqual(['1', '2', '3', '4', '5']);
 	});
 
+	it('keeps the order of messages sent in the same second', async () => {
+		const atOnce = (index: number) => {
+			const sent = message(index);
+			sent.waba_payload.timestamp = String(START + 10);
+			return sent;
+		};
+		await open();
+		await receive(atOnce(1));
+		await receive(atOnce(2));
+		stored.push(atOnce(3));
+		await publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+		expect(shown()).toEqual(['1', '2', '3']);
+	});
+
 	it('keeps a message that arrives while the missed ones load', async () => {
 		stored = range(1, 30).map((index) => message(Number(index)));
 		await open();
