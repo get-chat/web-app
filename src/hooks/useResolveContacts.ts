@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AxiosError } from 'axios';
 import {
 	getContactProvidersData,
+	isContactListStored,
 	storeContactProvidersData,
 } from '@src/helpers/StorageHelper';
 import { useAppSelector } from '@src/store/hooks';
@@ -13,6 +14,9 @@ const useResolveContacts = () => {
 	const [contactProvidersData, setContactProvidersData] = useState<{
 		[key: string]: any;
 	}>(getContactProvidersData());
+	// The full list was loaded, not only the contacts of some chats
+	const [isContactListLoaded, setContactListLoaded] =
+		useState(isContactListStored);
 	const [checkedWaIds, setCheckedWaIds] = useState<string[]>([]);
 	const [missingContactWaIds, setMissingContactWaIds] = useState<string[]>([]);
 
@@ -51,8 +55,8 @@ const useResolveContacts = () => {
 
 	// Store contact providers data in local storage
 	useEffect(() => {
-		storeContactProvidersData(contactProvidersData);
-	}, [contactProvidersData]);
+		storeContactProvidersData(contactProvidersData, isContactListLoaded);
+	}, [contactProvidersData, isContactListLoaded]);
 
 	const doResolveContact = async (
 		personWaId: string,
@@ -60,11 +64,13 @@ const useResolveContacts = () => {
 	) => {
 		if (contactProvidersData?.[personWaId] !== undefined) {
 			// Already retrieved
+			onComplete?.();
 			return;
 		}
 
 		if (!personWaId) {
 			console.warn('Resolve contact: wa_id is undefined!');
+			onComplete?.();
 			return;
 		}
 
@@ -91,6 +97,8 @@ const useResolveContacts = () => {
 		resolveContact: doResolveContact,
 		contactProvidersData,
 		setContactProvidersData,
+		isContactListLoaded,
+		setContactListLoaded,
 	};
 };
 

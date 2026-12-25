@@ -215,8 +215,13 @@ const Main: React.FC = () => {
 		[key: string]: string[];
 	}>({});
 
-	const { resolveContact, contactProvidersData, setContactProvidersData } =
-		useResolveContacts();
+	const {
+		resolveContact,
+		contactProvidersData,
+		setContactProvidersData,
+		isContactListLoaded,
+		setContactListLoaded,
+	} = useResolveContacts();
 
 	const searchMessagesTransition = useUnmountTransition(
 		isSearchMessagesVisible
@@ -1289,7 +1294,7 @@ const Main: React.FC = () => {
 		setLoadingComponent('Contacts');
 
 		// Check if it needs to be loaded
-		if (Object.keys(contactProvidersData).length !== 0) {
+		if (isContactListLoaded) {
 			setProgress(35);
 			setLoadingComponent('Quick Replies');
 			await handleFetchSavedResponses();
@@ -1313,6 +1318,7 @@ const Main: React.FC = () => {
 		try {
 			await makeRequest();
 			setContactProvidersData(prepareContactProvidersData(mergedResults));
+			setContactListLoaded(true);
 		} catch (error: any | AxiosError) {
 			// Not with those loaded so far: they would be stored as all of them.
 			// The contact of each chat is looked up instead

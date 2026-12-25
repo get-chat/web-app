@@ -1,10 +1,11 @@
 import React from 'react';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Main from '@src/components/Main/Main';
 import api from '@src/api/axiosInstance';
 import { store } from '@src/store';
+import { setChats } from '@src/store/reducers/chatsReducer';
 import { AppConfigContext } from '@src/contexts/AppConfigContext';
 import { TooltipProvider } from '@src/components/ui/tooltip';
 import {
@@ -67,6 +68,9 @@ const server = async (config: any) => {
 		if (!page) throw new AxiosError('No answer');
 		return respond(200, page);
 	}
+	if (path === 'contacts/4915') {
+		return respond(200, { contact_provider_results: [{ name: 'Bea' }] });
+	}
 	if (path === 'users/current') {
 		return respond(200, {
 			id: 1,
@@ -117,6 +121,8 @@ describe('Startup', () => {
 
 	afterEach(() => {
 		api.defaults.adapter = adapter;
+		cleanup();
+		store.dispatch(setChats({}));
 		jest.restoreAllMocks();
 	});
 
@@ -156,6 +162,28 @@ describe('Startup', () => {
 		await open();
 		await screen.findByText('The chats');
 		expect(getContactProvidersData()).toEqual({});
+	});
+
+	it('loads the full list again after it failed, though a chat has its contact', async () => {
+		failures = { contacts: 500 };
+		await open();
+		await screen.findByText('The chats');
+		act(() => {
+			store.dispatch(setChats({ 'chat:4915': { wa_id: '4915' } } as any));
+		});
+		await waitFor(() =>
+			expect(getContactProvidersData()).toEqual({ 4915: [{ name: 'Bea' }] })
+		);
+
+		// Loaded once, it is stored
+		failures = {};
+		for (const isRequested of [true, false]) {
+			cleanup();
+			requests = [];
+			await open();
+			await waitFor(() => expect(requests).toContain('get tags'));
+			expect(requests.includes('get contacts')).toBe(isRequested);
+		}
 	});
 
 	it('loads only the quick replies again after one is added', async () => {
