@@ -590,7 +590,10 @@ const ChatFooter: React.FC<Props> = ({
 
 			{isEmojiPickerVisible && (
 				<div className="m-2.5 flex-1 rounded-[10px] bg-white">
-					<EmojiPicker onSelect={handleEmojiSelect} />
+					<EmojiPicker
+						onSelect={handleEmojiSelect}
+						onLoadError={() => setEmojiPickerVisible(false)}
+					/>
 				</div>
 			)}
 

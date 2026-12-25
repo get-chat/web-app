@@ -82,17 +82,20 @@ export const getAttachmentTypeByFile = (
 			// This will be skipped for voice recording, we know what is type
 			if (callback !== undefined) {
 				// Get codec information async
-				parseAudioMetadata(file).then((metadata) => {
-					const codec = metadata?.format?.codec;
-					console.log(codec);
-					// OGG files with Opus codec are supported
-					if (codec && codec.toLowerCase().includes('opus')) {
-						callback(ATTACHMENT_TYPE_AUDIO);
-					} else {
-						// Base OGG files are not supported
-						callback(ATTACHMENT_TYPE_DOCUMENT);
-					}
-				});
+				parseAudioMetadata(file)
+					.then((metadata) => {
+						const codec = metadata?.format?.codec;
+						console.log(codec);
+						// OGG files with Opus codec are supported
+						if (codec && codec.toLowerCase().includes('opus')) {
+							callback(ATTACHMENT_TYPE_AUDIO);
+						} else {
+							// Base OGG files are not supported
+							callback(ATTACHMENT_TYPE_DOCUMENT);
+						}
+					})
+					// It stays a document
+					.catch((error) => window.displayError(error));
 			}
 
 			return ATTACHMENT_TYPE_DOCUMENT;

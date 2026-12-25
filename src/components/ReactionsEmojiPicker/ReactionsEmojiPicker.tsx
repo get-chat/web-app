@@ -63,7 +63,7 @@ const ReactionsEmojiPicker: React.FC<Props> = ({
 				}}
 			>
 				<div className="relative">
-					<EmojiPicker onSelect={handleEmojiSelect} />
+					<EmojiPicker onSelect={handleEmojiSelect} onLoadError={hide} />
 				</div>
 			</PopoverContent>
 		</Popover>
