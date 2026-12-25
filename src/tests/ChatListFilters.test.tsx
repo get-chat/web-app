@@ -381,6 +381,53 @@ describe('Sidebar: filtered chats', () => {
 		expect(store.getState().newMessages.value['1'].newMessages).toBe(1);
 	});
 
+	it('keeps a message that arrives while its chat is refreshed', async () => {
+		const receive = (id: string) =>
+			act(() => {
+				PubSub.publishSync(EVENT_TOPIC_NEW_CHAT_MESSAGES, {
+					[id]: buildMessage('1', id),
+				});
+			});
+		const ada = buildChat('1', 'Ada', {
+			last_message: buildMessage('1', 'm0'),
+		});
+		jest
+			.mocked(fetchChats)
+			.mockResolvedValue({ count: 1, results: [ada] } as any);
+		await renderSidebar();
+		await screen.findByText('Ada');
+
+		let answerList: (data: any) => void = () => undefined;
+		let answerChat: (data: any) => void = () => undefined;
+		jest
+			.mocked(fetchChats)
+			.mockImplementation(
+				() => new Promise((resolve) => (answerList = resolve))
+			);
+		jest
+			.mocked(fetchChat)
+			.mockImplementation(
+				() => new Promise((resolve) => (answerChat = resolve))
+			);
+		const chat = () => store.getState().chats.value.chat_1;
+
+		act(() => {
+			PubSub.publishSync(EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST, true);
+		});
+		receive('m1');
+		await act(async () => answerList({ count: 1, results: [ada] }));
+		expect(chat().last_message?.id).toBe('m1');
+		expect(chat().contact.last_message_timestamp).toBe(5);
+
+		// The chat itself is loaded too, as it has changed
+		receive('m2');
+		await act(async () =>
+			answerChat({ ...ada, last_message: buildMessage('1', 'm1') })
+		);
+		expect(chat().last_message?.id).toBe('m2');
+		expect(chat().contact.last_message_timestamp).toBe(5);
+	});
+
 	it('counts every new message of one event', async () => {
 		store.dispatch(setNewMessages({}));
 		await renderSidebar();

@@ -8,6 +8,7 @@ import ChatView from '@src/components/Main/Chat/ChatView/ChatView';
 import { TooltipProvider } from '@src/components/ui/tooltip';
 import {
 	EVENT_TOPIC_CATCH_UP_CHAT,
+	EVENT_TOPIC_FORCE_REFRESH_CHAT,
 	EVENT_TOPIC_GO_TO_MSG_ID,
 	EVENT_TOPIC_NEW_CHAT_MESSAGES,
 } from '@src/Constants';
@@ -363,6 +364,146 @@ describe('Messages of the open chat', () => {
 			{ customer_wa_id: A, timestamp: START + 50 },
 			expect.anything()
 		);
+	});
+
+	it('loads what was missed while the chat was being opened', async () => {
+		stored = [message(1), message(2)];
+		const answer = jest.mocked(fetchMessages).getMockImplementation()!;
+		// A short history loads a second page, after it shows the first one
+		jest.mocked(fetchMessages).mockImplementation(async (...args) => {
+			if (args[0].before_time) {
+				await new Promise((resolve) => setTimeout(resolve, 1000));
+			}
+			return answer(...args);
+		});
+		await open();
+		stored.push(message(3));
+		await publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+		await act(() => jest.advanceTimersByTimeAsync(2000));
+		expect(shown()).toEqual(['1', '2', '3']);
+
+		await receive(message(4));
+		expect(shown()).toEqual(['1', '2', '3', '4']);
+	});
+
+	describe('when catching up is not possible right away', () => {
+		let isAtTop: boolean;
+		let element: HTMLElement;
+
+		// jsdom has no layout
+		const scroll = async (_isAtTop: boolean) => {
+			isAtTop = _isAtTop;
+			fireEvent.scroll(element);
+			await settle();
+		};
+
+		beforeEach(async () => {
+			isAtTop = false;
+			stored = range(1, 40).map((index) => message(Number(index)));
+			await open();
+			element = screen.getAllByTestId('timeline')[0];
+			while (!element.className.includes('overflow-y')) {
+				element = element.parentElement as HTMLElement;
+			}
+			Object.defineProperties(element, {
+				scrollHeight: { value: 9000 },
+				clientHeight: { value: 500 },
+				scrollTop: { get: () => (isAtTop ? 4000 : 8500), set: () => {} },
+			});
+		});
+
+		it('leaves no gap when the missed messages fail to load', async () => {
+			stored.push(message(41));
+			jest.mocked(fetchMessages).mockRejectedValueOnce(new Error('offline'));
+			await publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+			expect(shown()).not.toContain('41');
+			expect(window.displayCustomError).toHaveBeenCalledTimes(1);
+
+			// Loads both, unless it fails again
+			jest.mocked(fetchMessages).mockRejectedValueOnce(new Error('offline'));
+			await receive(message(42));
+			expect(shown().slice(-1)).toEqual(['40']);
+			await receive(message(43));
+			expect(shown().slice(-4)).toEqual(['40', '41', '42', '43']);
+		});
+
+		it('loads what was missed on scrolling down', async () => {
+			await scroll(true);
+			const before = shown();
+			stored[39] = message(40, { id: '40, read' });
+			stored.push(message(41));
+			await publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+			await receive(message(42));
+			expect(shown()).toEqual(before);
+
+			await scroll(false);
+			await scroll(false);
+			expect(shown().slice(-3)).toEqual(['40, read', '41', '42']);
+
+			// Once
+			jest.mocked(fetchMessages).mockClear();
+			await scroll(false);
+			expect(fetchMessages).not.toHaveBeenCalled();
+			await receive(message(43));
+			expect(shown().slice(-1)).toEqual(['43']);
+		});
+
+		it('loads changes after a reply of the team that WhatsApp has not taken yet', async () => {
+			await scroll(true);
+			stored[39] = message(40, { id: '40, read' });
+			await publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+			const reply = message(41, { from_us: true });
+			delete (reply.waba_payload as any).id;
+			stored.push(reply);
+			await publish(EVENT_TOPIC_NEW_CHAT_MESSAGES, { 41: reply });
+
+			await scroll(false);
+			await scroll(false);
+			expect(shown().slice(-2)).toEqual(['40, read', '41']);
+			jest.mocked(fetchMessages).mockClear();
+			await scroll(false);
+			expect(fetchMessages).not.toHaveBeenCalled();
+		});
+
+		it('is up to date once the whole chat is loaded again', async () => {
+			await scroll(true);
+			await publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+			isAtTop = false;
+			await publish(EVENT_TOPIC_FORCE_REFRESH_CHAT, true);
+			jest.mocked(fetchMessages).mockClear();
+			await receive(message(41));
+			expect(shown().slice(-2)).toEqual(['40', '41']);
+			expect(fetchMessages).not.toHaveBeenCalled();
+		});
+
+		it('loads changes when no message was missed', async () => {
+			await scroll(true);
+			stored[39] = message(40, { id: '40, read' });
+			await publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+			jest.mocked(fetchMessages).mockClear();
+			await scroll(true);
+			expect(fetchMessages).not.toHaveBeenCalled();
+
+			await scroll(false);
+			expect(shown().slice(-1)).toEqual(['40, read']);
+		});
+
+		it('stays at the older messages the user scrolls up to meanwhile', async () => {
+			const before = shown();
+			stored.push(message(41));
+			const answer = jest.mocked(fetchMessages).getMockImplementation()!;
+			jest.mocked(fetchMessages).mockImplementationOnce(async (...args) => {
+				await new Promise((resolve) => setTimeout(resolve, 1000));
+				return answer(...args);
+			});
+			await publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+			await scroll(true);
+			await act(() => jest.advanceTimersByTimeAsync(1000));
+			expect(shown()).toEqual(before);
+
+			await scroll(false);
+			expect(shown()).toContain('41');
+		});
 	});
 
 	describe('read receipts', () => {

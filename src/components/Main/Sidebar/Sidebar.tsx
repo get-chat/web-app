@@ -137,6 +137,7 @@ import {
 	isChatAssignedToGroupId,
 	isChatAssignedToUser,
 	isChatAssignedToUserAnyGroup,
+	keepNewerMessage,
 	setChatContactName,
 } from '@src/helpers/ChatHelper';
 import {
@@ -867,9 +868,13 @@ const Sidebar: React.FC<Props> = ({
 		dispatch(setChatsCount(data.count));
 
 		const chatList: ChatList = {};
-		data.results.forEach(
-			(item) => (chatList[CHAT_KEY_PREFIX + item.wa_id] = item)
-		);
+		const currentChats = store.getState().chats.value;
+		data.results.forEach((item) => {
+			const chatKey = CHAT_KEY_PREFIX + item.wa_id;
+			chatList[chatKey] = changedWaIdsRef.current.has(item.wa_id)
+				? keepNewerMessage(item, currentChats[chatKey])
+				: item;
+		});
 
 		// Store
 		if (replaceAll) {
@@ -947,6 +952,8 @@ const Sidebar: React.FC<Props> = ({
 	};
 
 	const retrieveChat = async (chatWaId: string) => {
+		const chatKey = CHAT_KEY_PREFIX + chatWaId;
+		const previousChat = store.getState().chats.value[chatKey];
 		try {
 			const data = await fetchChat(chatWaId);
 			// Remove this chat from missing chats list
@@ -980,7 +987,12 @@ const Sidebar: React.FC<Props> = ({
 
 			// The list of now: it may have changed while this chat was loading
 			const prevState: ChatList = { ...store.getState().chats.value };
-			prevState[CHAT_KEY_PREFIX + chatWaId] = data;
+			const currentChat = prevState[chatKey];
+			// Unless a message arrived meanwhile that this chat lacks
+			prevState[chatKey] =
+				currentChat?.last_message?.id !== previousChat?.last_message?.id
+					? keepNewerMessage(data, currentChat)
+					: data;
 			const sortedNextState = sortChats(prevState);
 
 			dispatch(setChats({ ...sortedNextState }));
