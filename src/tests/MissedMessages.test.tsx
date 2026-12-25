@@ -15,6 +15,8 @@ import rootReducer from '@src/store/reducers';
 import { setState } from '@src/store/reducers/UIReducer';
 import { initStorageType } from '@src/helpers/StorageHelper';
 import { fetchMessages, markAsReceived } from '@src/api/messagesApi';
+import { fetchChatAssignmentEvents } from '@src/api/chatAssignmentApi';
+import { retrievePerson } from '@src/api/personsApi';
 
 /**
  * The open chat shows every message, and marks them as received (which sends
@@ -78,7 +80,9 @@ jest.mock(
 		({ data }: any) =>
 			<div data-testid="timeline">{data.id}</div>
 );
-jest.mock('@src/components/ScrollToBottomButton', () => () => null);
+jest.mock('@src/components/ScrollToBottomButton', () => ({ onClick }: any) => (
+	<button data-testid="scroll-button" onClick={onClick} />
+));
 
 const A = '905383192532';
 const START = 1790000000;
@@ -184,6 +188,9 @@ describe('Messages of the open chat', () => {
 		});
 		stored = [];
 		jest.mocked(markAsReceived).mockClear();
+		jest
+			.mocked(fetchChatAssignmentEvents)
+			.mockResolvedValue({ results: [] } as any);
 		// Newest first, as the server answers
 		jest.mocked(fetchMessages).mockImplementation(async (params) => {
 			const matching = stored
@@ -291,6 +298,57 @@ describe('Messages of the open chat', () => {
 		await receive(message(201));
 
 		expect(shown()).toEqual(before);
+	});
+
+	it('shows new messages after a chat that ends with an event was left and loaded again', async () => {
+		localStorage.setItem('displayAssignmentAndTaggingHistory', 'true');
+		stored = range(1, 200).map((index) => message(Number(index)));
+		jest.mocked(fetchChatAssignmentEvents).mockImplementation(
+			async ({ before_time }: any) =>
+				({
+					results: before_time
+						? []
+						: [{ wa_id: A, timestamp: START + 200.5, done_by: {} }],
+				} as any)
+		);
+		await open();
+		expect(shown()[shown().length - 1]).toMatch(/^assignmentEvent_/);
+		await publish(EVENT_TOPIC_GO_TO_MSG_ID, message(10));
+		expect(shown()).not.toContain('200');
+		await act(async () => {
+			fireEvent.click(screen.getByTestId('scroll-button'));
+		});
+		await settle();
+
+		await receive(message(201));
+
+		expect(shown()).toContain('201');
+	});
+
+	it('loads a chat that could not load without a connection', async () => {
+		stored = [message(1)];
+		jest.mocked(retrievePerson).mockRejectedValueOnce(new Error('offline'));
+		await open();
+		expect(shown()).toEqual([]);
+
+		await publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+		expect(shown()).toEqual(['1']);
+	});
+
+	it('marks what was missed as received when the last message is no longer on the page', async () => {
+		stored = [message(1)];
+		await open();
+		await receive(message(2, { from_us: true }));
+		jest.mocked(markAsReceived).mockClear();
+
+		range(3, 50).forEach((index) => stored.push(message(Number(index))));
+		await publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+
+		expect(shown()).toContain('50');
+		expect(markAsReceived).toHaveBeenCalledWith(
+			{ customer_wa_id: A, timestamp: START + 50 },
+			expect.anything()
+		);
 	});
 
 	describe('read receipts', () => {

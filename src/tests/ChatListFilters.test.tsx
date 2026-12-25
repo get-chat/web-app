@@ -286,6 +286,30 @@ describe('Sidebar: filtered chats', () => {
 		expect(jest.mocked(fetchChats).mock.lastCall?.[0].waiting).toBe(true);
 	});
 
+	it('keeps the chats loaded by scrolling when it is refreshed', async () => {
+		await renderSidebar();
+		const chats = Array.from({ length: 70 }, (_, index) =>
+			buildChat(String(index), 'Chat ' + index)
+		);
+		act(() => {
+			store.dispatch(
+				setChats(
+					Object.fromEntries(
+						chats.map((chat) => ['chat_' + chat.wa_id, chat])
+					) as any
+				)
+			);
+		});
+		jest.mocked(fetchChats).mockClear();
+
+		act(() => {
+			PubSub.publishSync(EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST, true);
+		});
+
+		await waitFor(() => expect(fetchChats).toHaveBeenCalledTimes(1));
+		expect(jest.mocked(fetchChats).mock.lastCall?.[0].limit).toBe(70);
+	});
+
 	const buildMessage = (waId: string, id: string) => ({
 		id,
 		customer_wa_id: waId,

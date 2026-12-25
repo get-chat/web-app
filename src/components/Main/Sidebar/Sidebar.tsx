@@ -166,6 +166,7 @@ import UserAvailability from '@src/components/UserAvailability';
 import UserListView from '@src/components/UserListView';
 
 const CHAT_LIST_SCROLL_OFFSET = 2000;
+const MAX_REFRESHED_CHATS = 100;
 
 /** Heading of a group in the results list (Tags, Chats, Contacts, Messages) */
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({
@@ -825,7 +826,14 @@ const Sidebar: React.FC<Props> = ({
 				{
 					search: keyword,
 					chat_tag_id: filterTagId,
-					limit: chatsLimit,
+					// A refresh keeps the chats loaded by scrolling down, within reason
+					limit:
+						replaceAll && !isInitial
+							? Math.max(
+									chatsLimit,
+									Math.min(loadedChatsCount, MAX_REFRESHED_CHATS)
+							  )
+							: chatsLimit,
 					offset,
 					assigned_to_me: filterAssignedToMe ? true : undefined,
 					assigned_group: filterAssignedGroupId,

@@ -1228,10 +1228,12 @@ const ChatView: React.FC<Props> = (props) => {
 		);
 
 		const onCatchUpChat = () => {
-			if (!waId || !isLoaded) return;
+			if (!waId) return;
 
 			retrieveChat();
-			doRetrievePerson(false);
+			// It may have failed to load while there was no connection
+			doRetrievePerson(!isLoaded);
+			if (!isLoaded) return;
 
 			// Reading older messages: they stay, and the new ones load on
 			// scrolling down
@@ -1241,20 +1243,6 @@ const ChatView: React.FC<Props> = (props) => {
 			}
 
 			loadLatestMessages((latestMessages) => {
-				if (waIdRef.current !== waId) return;
-
-				// One that arrived while these were loading was replaced by them
-				const arrivedId = lastMessageIdRef.current;
-				if (
-					arrivedId !== lastMessageId &&
-					arrivedId !== undefined &&
-					!(arrivedId in latestMessages)
-				) {
-					PubSub.publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
-					return;
-				}
-
-				storeLastMessageId(latestMessages);
 				const lastMessage = getLastObject(latestMessages);
 				if (lastMessage) {
 					doMarkAsReceived(getMessageTimestamp(lastMessage) ?? -1);
@@ -1358,10 +1346,16 @@ const ChatView: React.FC<Props> = (props) => {
 	};
 
 	const storeLastMessageId = (latestMessages: ChatMessageList) => {
-		// Not a note: once deleted, the latest messages would no longer count
-		// as loaded
+		// Not a note, which may be deleted, nor an event, which gets another id
+		// each time it loads: the latest messages would no longer count as loaded
 		const lastMessage = Object.values(latestMessages)
-			.filter((message) => !message.note)
+			.filter(
+				(message) =>
+					!message.note &&
+					!message.assignment_event &&
+					!message.tagging_event &&
+					!message.handover_event
+			)
 			.pop();
 		setLastMessageId(
 			lastMessage
@@ -1373,9 +1367,29 @@ const ChatView: React.FC<Props> = (props) => {
 
 	// Replaces the messages shown with the latest ones
 	const loadLatestMessages = (
-		callback?: (preparedMessages: ChatMessageList) => void
-	) =>
+		onLoaded?: (latestMessages: ChatMessageList) => void
+	) => {
+		const previousId = lastMessageIdRef.current;
+		const callback = (latestMessages: ChatMessageList) => {
+			// Another chat was opened in the meantime
+			if (waIdRef.current !== waId) return;
+
+			// One that arrived while these were loading was replaced by them
+			const arrivedId = lastMessageIdRef.current;
+			if (
+				arrivedId !== undefined &&
+				arrivedId !== previousId &&
+				!(arrivedId in latestMessages)
+			) {
+				loadLatestMessages(onLoaded);
+				return;
+			}
+
+			storeLastMessageId(latestMessages);
+			onLoaded?.(latestMessages);
+		};
 		listMessages(false, callback, undefined, undefined, undefined, false, true);
+	};
 
 	const handleScrollButtonClick = () => {
 		if (isAtBottom) {
