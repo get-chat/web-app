@@ -126,8 +126,9 @@ const ChatMessageVoice: React.FC<Props> = ({ data }) => {
 	const changeDuration = (value: number) => {
 		if (audio.current && range.current && audio.current.duration !== Infinity) {
 			setProgress(value);
-			const nextCurrentTime = audio.current.duration / value;
-			if (nextCurrentTime !== Infinity && !isNaN(nextCurrentTime)) {
+			// The slider goes from 0 to 100
+			const nextCurrentTime = (audio.current.duration * value) / 100;
+			if (!isNaN(nextCurrentTime)) {
 				audio.current.currentTime = nextCurrentTime;
 			}
 		}

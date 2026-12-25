@@ -85,15 +85,19 @@ jest.mock(
 	'@src/components/Main/Chat/ChatMessage/ChatMessageOptionsMenu',
 	() => () => null
 );
+// The Retry of a message that failed after the server took it
+let mockRetryMessage: any;
 jest.mock(
 	'@src/components/Main/Chat/ChatMessage/ChatMessage',
 	() =>
-		({ data }: any) =>
-			(
+		({ data, retryMessage }: any) => {
+			mockRetryMessage = retryMessage;
+			return (
 				<div data-testid="timeline" data-message={JSON.stringify(data)}>
 					{data.id}
 				</div>
-			)
+			);
+		}
 );
 jest.mock('@src/components/ScrollToBottomButton', () => () => null);
 
@@ -472,5 +476,43 @@ describe('Retrying a message', () => {
 		expect(queue()).toEqual([]);
 		expect(window.displayError).not.toHaveBeenCalled();
 		expect(window.displayCustomError).not.toHaveBeenCalled();
+	});
+
+	it('sends the content of a failed message again and keeps what is being written', async () => {
+		stored[A] = [refusedMessage];
+		await open(A);
+		act(() => mockFooter.setInput('Half a reply'));
+
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+
+		expect(sends).toHaveLength(1);
+		expect(sends[0].body).toMatchObject({
+			wa_id: A,
+			type: 'text',
+			text: { body: 'Hello' },
+		});
+		// None of the refused message's own fields
+		expect(sends[0].body).not.toHaveProperty('errors');
+		expect(sends[0].body).not.toHaveProperty('timestamp');
+		expect(mockFooter.input).toBe('Half a reply');
+	});
+
+	it('sends a failed photo again', async () => {
+		const image = { link: 'https://media/1', caption: 'Our shop' };
+		stored[A] = [
+			{
+				...refusedMessage,
+				waba_payload: { ...refusedMessage.waba_payload, type: 'image', image },
+			},
+		];
+		await open(A);
+
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+
+		expect(sends.map(({ body }) => body)).toEqual([
+			{ wa_id: A, type: 'image', image },
+		]);
 	});
 });

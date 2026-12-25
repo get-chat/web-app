@@ -49,6 +49,8 @@ export interface CreateMessageRequest {
 	// Direct Send (L3-13364): a Utility message without a template, allowed
 	// while the customer care window is closed
 	category?: DirectSendCategory;
+	ttl_seconds?: number;
+	direct_send_config?: object;
 	pending_message_unique_id?: string;
 }
 
@@ -71,7 +73,6 @@ export interface Message {
 	tags: any[];
 	chat_tags: Tag[];
 	is_failed: boolean;
-	resend_payload?: CreateMessageRequest;
 	reactions?: Message[];
 	assignment_event?: ChatAssignmentEvent;
 	tagging_event?: ChatTagging;
@@ -134,6 +135,8 @@ export interface MessageWabaPayload {
 	context?: WabaPayloadContext;
 	// Set on outgoing Direct Send messages
 	category?: DirectSendCategory;
+	ttl_seconds?: number;
+	direct_send_config?: object;
 }
 
 export interface ChatMessageError {

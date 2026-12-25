@@ -227,6 +227,9 @@ const useChat = ({
 
 			queueMessage(requestBody, successCallback, undefined, completeCallback);
 
+			// Not written in the composer (a retry): what is there stays
+			if (customPayload) return;
+
 			// Cancel the pending debounced save so it can't resurrect the
 			// just-sent text as a draft after we clear it below.
 			cancelPendingDraftSave();

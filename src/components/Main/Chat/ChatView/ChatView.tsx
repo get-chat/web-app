@@ -90,6 +90,7 @@ import {
 	fromTaggingEvent,
 	fromHandoverEvent,
 	generateMessageInternalId,
+	generateResendPayload,
 	withoutQueuedVersions,
 	getLastMessageIdsBeforeAgentHandover,
 	getMessageTimestamp,
@@ -2340,36 +2341,20 @@ const ChatView: React.FC<Props> = (props) => {
 	};
 
 	const retryMessage = (message: Message) => {
-		if (!message.resend_payload) {
-			console.warn('Property is undefined: resendPayload', message);
-			return;
-		}
+		const resendPayload = generateResendPayload(message);
+		if (!resendPayload) return;
 
-		const resendPayload = message.resend_payload;
-		resendPayload.wa_id = message.waba_payload?.wa_id;
-
-		const type = message.waba_payload?.type;
-		let resend: (() => unknown) | undefined;
+		const type = resendPayload.type;
+		let resend: () => unknown;
 		if (type === MessageType.text) {
 			resend = () => sendMessage(true, undefined, resendPayload);
 		} else if (type === MessageType.template) {
 			resend = () => sendTemplateMessage(true, undefined, resendPayload);
 		} else if (type === MessageType.interactive) {
 			resend = () => sendInteractiveMessage(true, undefined, resendPayload);
-		} else if (
-			message.waba_payload?.wa_id &&
-			type &&
-			[
-				MessageType.audio,
-				MessageType.video,
-				MessageType.image,
-				MessageType.voice,
-			].includes(type)
-		) {
+		} else {
 			resend = () => sendFile(undefined, undefined, undefined, resendPayload);
 		}
-		// Nothing to resend: nothing to confirm
-		if (!resend) return;
 
 		// Templates don't take the chat over from the agent, nor do utility
 		// messages, whatever mode the composer is in now
