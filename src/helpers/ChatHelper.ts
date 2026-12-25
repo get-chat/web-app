@@ -11,7 +11,12 @@ import { User } from '@src/types/users';
 import { MessageType } from '@src/types/messages';
 import { makeMutable } from '@src/helpers/DataHelper';
 import { getTemplateLanguageCode } from '@src/helpers/TemplateMessageHelper';
-import { getPersonName, isPersonExpired } from '@src/helpers/PersonHelper';
+import {
+	getPersonName,
+	isPersonExpired,
+	mergeMessagingWindow,
+} from '@src/helpers/PersonHelper';
+import { getMessageTimestamp } from '@src/helpers/MessageHelper';
 
 export const isChatExpired = (chat: Chat | undefined) =>
 	isPersonExpired(chat?.contact);
@@ -44,6 +49,35 @@ export const getLastMessageTimestamp = (chat: Chat | undefined) =>
 
 export const getLastIncomingMessageTimestamp = (chat: Chat | undefined) =>
 	chat?.contact.last_message_timestamp;
+
+// A chat as it was loaded, with the message that arrived while it was loading
+export const keepNewerMessage = (
+	loaded: Chat,
+	current: Chat | undefined
+): Chat => {
+	if (!current) return loaded;
+	const chat = { ...loaded };
+	if (
+		current.last_message &&
+		(getMessageTimestamp(current.last_message) ?? 0) >=
+			(getMessageTimestamp(loaded.last_message) ?? 0)
+	) {
+		chat.last_message = current.last_message;
+	}
+	if (
+		current.contact.last_message_timestamp >
+		loaded.contact.last_message_timestamp
+	) {
+		chat.contact = mergeMessagingWindow(
+			{
+				...loaded.contact,
+				last_message_timestamp: current.contact.last_message_timestamp,
+			},
+			current.contact
+		);
+	}
+	return chat;
+};
 
 export const isLastMessageOutgoing = (chat: Chat | undefined) =>
 	chat?.last_message?.waba_payload?.hasOwnProperty('to') ?? false;
