@@ -435,19 +435,26 @@ export const storeDirectSendAcknowledged = () =>
 
 // One copy, of the inbox that stored it last: another inbox's tab sees none and
 // fetches its own
-export const getContactProvidersData = () => {
+const getStoredContactProviders = () => {
 	clearContactProvidersDataIfExpired();
 
 	const stored = getStorage().getItem(STORAGE_TAG_CONTACT_PROVIDERS_DATA);
-	const { inbox, data } = stored ? JSON.parse(stored) ?? {} : ({} as any);
-	return inbox === getInboxKey() ? data ?? {} : {};
+	const content = stored ? JSON.parse(stored) ?? {} : ({} as any);
+	return content.inbox === getInboxKey() ? content : {};
 };
 
-export const storeContactProvidersData = (data: any) => {
+export const getContactProvidersData = () =>
+	getStoredContactProviders().data ?? {};
+
+/** Whether what is stored is the full list, not only contacts looked up */
+export const isContactListStored = (): boolean =>
+	getStoredContactProviders().isFullList === true;
+
+export const storeContactProvidersData = (data: any, isFullList: boolean) => {
 	try {
 		getStorage().setItem(
 			STORAGE_TAG_CONTACT_PROVIDERS_DATA,
-			JSON.stringify({ inbox: getInboxKey(), data })
+			JSON.stringify({ inbox: getInboxKey(), data, isFullList })
 		);
 	} catch (e) {
 		if (isQuotaExceededError(e)) {
