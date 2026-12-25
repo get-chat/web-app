@@ -7,7 +7,11 @@ import api from '@src/api/axiosInstance';
 import { store } from '@src/store';
 import { AppConfigContext } from '@src/contexts/AppConfigContext';
 import { TooltipProvider } from '@src/components/ui/tooltip';
-import { initStorageType, storeToken } from '@src/helpers/StorageHelper';
+import {
+	getContactProvidersData,
+	initStorageType,
+	storeToken,
+} from '@src/helpers/StorageHelper';
 import { AxiosError } from 'axios';
 
 /** A request that fails at startup must not keep the inbox from opening. */
@@ -37,6 +41,7 @@ jest.mock('@src/components/Main/Chat/ChatView', () => (props: any) => {
 // The statuses of the requests that fail, by path
 let failures: { [path: string]: number };
 let requests: string[];
+let contactPages: any[] | undefined;
 
 const server = async (config: any) => {
 	const path = config.url.replace(/^\/|\/$/g, '');
@@ -56,6 +61,11 @@ const server = async (config: any) => {
 			undefined,
 			respond(failures[path], {}) as any
 		);
+	}
+	if (path === 'contacts' && contactPages) {
+		const page = contactPages[Number(config.params.pages ?? 1) - 1];
+		if (!page) throw new AxiosError('No answer');
+		return respond(200, page);
 	}
 	if (path === 'users/current') {
 		return respond(200, {
@@ -79,6 +89,7 @@ const open = async () => {
 					<MemoryRouter initialEntries={['/main']}>
 						<Routes>
 							<Route path="/main" element={<Main />} />
+							<Route path="/main/login/error/:error" element={<p>Log in</p>} />
 						</Routes>
 					</MemoryRouter>
 				</AppConfigContext.Provider>
@@ -101,6 +112,7 @@ describe('Startup', () => {
 		api.defaults.adapter = server;
 		failures = {};
 		requests = [];
+		contactPages = undefined;
 	});
 
 	afterEach(() => {
@@ -119,6 +131,31 @@ describe('Startup', () => {
 		expect(await screen.findByText('The chats')).toBeInTheDocument();
 		expect(requests.some((request) => request.endsWith(' ' + path))).toBe(true);
 		await waitFor(() => expect(requests).toContain('get tags'));
+	});
+
+	it.each([401, 403])(
+		'loads nothing else once the session is refused with %d',
+		async (status) => {
+			failures = { 'users/current': status };
+			await open();
+			await screen.findByText('Log in');
+			await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+			expect(requests).not.toContain('get users');
+			expect(requests).not.toContain('get templates');
+		}
+	);
+
+	it('does not store the contacts when some of them did not load', async () => {
+		contactPages = [
+			{
+				count: 2,
+				next: 'http://localhost/api/v1/contacts/?pages=2',
+				results: [{ name: 'Bea', phone_numbers: [{ phone_number: '4915' }] }],
+			},
+		];
+		await open();
+		await screen.findByText('The chats');
+		expect(getContactProvidersData()).toEqual({});
 	});
 
 	it('loads only the quick replies again after one is added', async () => {

@@ -49,7 +49,7 @@ import ChatTags from './ChatTags';
 import ChatTagsList from './ChatTagsList';
 import DownloadUnsupportedFile from '../DownloadUnsupportedFile';
 import moment from 'moment';
-import { clearUserSession, handleIfUnauthorized } from '@src/helpers/ApiHelper';
+import { clearUserSession } from '@src/helpers/ApiHelper';
 import { getErrorBody, getErrorReason } from '@src/helpers/ErrorHelper';
 import { logout } from '@src/api/authApi';
 import { getWebSocketURL } from '@src/helpers/URLHelper';
@@ -1184,6 +1184,7 @@ const Main: React.FC = () => {
 			// Only admins and users can access
 			if (role !== 'admin' && role !== 'user') {
 				clearUserSession('incorrectRole', location, navigate);
+				return;
 			}
 		} catch (error: any | AxiosError) {
 			console.error('Error retrieving current user', error);
@@ -1194,17 +1195,16 @@ const Main: React.FC = () => {
 			}
 
 			// Exceptional handling for invalid token
-			if (error?.response?.status === 403) {
+			if ([401, 403].includes(error?.response?.status)) {
 				clearUserSession('invalidToken', undefined, navigate);
-			} else {
-				handleIfUnauthorized(error, navigate);
+				return;
 			}
-		} finally {
-			setProgress(10);
-
-			// Trigger next request
-			await listUsers();
 		}
+
+		setProgress(10);
+
+		// Trigger next request
+		await listUsers();
 	};
 
 	// ** 6 **
@@ -1312,13 +1312,13 @@ const Main: React.FC = () => {
 
 		try {
 			await makeRequest();
+			setContactProvidersData(prepareContactProvidersData(mergedResults));
 		} catch (error: any | AxiosError) {
+			// Not with those loaded so far: they would be stored as all of them.
+			// The contact of each chat is looked up instead
 			console.error(error);
 			dispatch(setState({ isInitialResourceFailed: true }));
 		} finally {
-			// With the contacts loaded so far
-			setContactProvidersData(prepareContactProvidersData(mergedResults));
-
 			setProgress(35);
 			setLoadingComponent('Quick Replies');
 
