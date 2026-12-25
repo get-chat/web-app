@@ -19,6 +19,9 @@ import {
 	EVENT_TOPIC_NEW_CHAT_MESSAGES,
 } from '@src/Constants';
 import api from '@src/api/axiosInstance';
+import { fetchChat } from '@src/api/chatsApi';
+import { fetchMBAStatus } from '@src/api/mbaApi';
+import { clearMBAStatusCache } from '@src/hooks/useMBAStatus';
 import rootReducer from '@src/store/reducers';
 import { retryFailedPendingMessages } from '@src/store/reducers/pendingMessagesReducer';
 import { initStorageType } from '@src/helpers/StorageHelper';
@@ -50,7 +53,7 @@ jest.mock('@src/api/chatNotesApi', () => ({
 	readMention: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('@src/api/mbaApi', () => ({
-	fetchMBAStatus: () => Promise.resolve({ live: false, state: 'off' }),
+	fetchMBAStatus: jest.fn(() => Promise.resolve({ live: false, state: 'off' })),
 }));
 jest.mock('@src/api/personsApi', () => ({
 	retrievePerson: jest.fn((waId: string) =>
@@ -496,6 +499,61 @@ describe('Retrying a message', () => {
 		expect(sends[0].body).not.toHaveProperty('errors');
 		expect(sends[0].body).not.toHaveProperty('timestamp');
 		expect(mockFooter.input).toBe('Half a reply');
+	});
+
+	it('sends a failed message again only once', async () => {
+		stored[A] = [refusedMessage];
+		await open(A);
+		const [failedMessage] = shown();
+		const retryMessage = mockRetryMessage;
+
+		act(() => {
+			retryMessage(failedMessage);
+			retryMessage(failedMessage);
+		});
+		// Its button is gone
+		expect(mockRetryMessage).toBeUndefined();
+		await settle();
+		act(() => retryMessage(failedMessage));
+		await settle();
+
+		expect(sends).toHaveLength(1);
+	});
+
+	it('offers a failed message again when the server refuses it', async () => {
+		stored[A] = [refusedMessage];
+		failures = [400];
+		await open(A);
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+		expect(sends).toHaveLength(1);
+
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+		expect(sends).toHaveLength(2);
+	});
+
+	it('offers a failed message again when the take-over is cancelled', async () => {
+		(fetchMBAStatus as jest.Mock).mockResolvedValueOnce({ live: true });
+		clearMBAStatusCache();
+		(fetchChat as jest.Mock).mockResolvedValueOnce({
+			wa_id: A,
+			tags: [],
+			thread_controller: 'mba',
+		});
+		stored[A] = [refusedMessage];
+		await open(A);
+
+		act(() => mockRetryMessage(shown()[0]));
+		act(() => screen.getByText('Cancel').click());
+		await settle();
+		expect(sends).toHaveLength(0);
+
+		act(() => mockRetryMessage(shown()[0]));
+		act(() => screen.getByTestId('take-over-confirm').click());
+		await settle();
+		expect(sends).toHaveLength(1);
+		clearMBAStatusCache();
 	});
 
 	it('sends a failed photo again', async () => {

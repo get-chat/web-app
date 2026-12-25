@@ -133,6 +133,17 @@ const useChat = ({
 	const waIdRef = useRef(waId);
 	waIdRef.current = waId;
 
+	// The failed messages sent again, by id, and what they are queued as. The
+	// ref for a second click before the next render
+	const [resentMessages, setResentMessages] = useState<{
+		[messageId: string]: string;
+	}>({});
+	const resentMessagesRef = useRef(resentMessages);
+	const updateResentMessages = (nextState: typeof resentMessages) => {
+		resentMessagesRef.current = nextState;
+		setResentMessages(nextState);
+	};
+
 	const sendMessage = async (
 		willQueue: boolean,
 		e?: Event | React.KeyboardEvent | React.MouseEvent,
@@ -227,9 +238,6 @@ const useChat = ({
 
 			queueMessage(requestBody, successCallback, undefined, completeCallback);
 
-			// Not written in the composer (a retry): what is there stays
-			if (customPayload) return;
-
 			// Cancel the pending debounced save so it can't resurrect the
 			// just-sent text as a draft after we clear it below.
 			cancelPendingDraftSave();
@@ -304,6 +312,15 @@ const useChat = ({
 			console.error(error);
 			return;
 		}
+
+		// Refused, so nothing was sent: the failed message can be retried again
+		updateResentMessages(
+			Object.fromEntries(
+				Object.entries(resentMessagesRef.current).filter(
+					([, queuedId]) => queuedId !== requestBody.pending_message_unique_id
+				)
+			)
+		);
 
 		const { status } = error.response;
 		const isOfOpenChat =
@@ -441,6 +458,20 @@ const useChat = ({
 				willRetry: false,
 			})
 		);
+		return uniqueID;
+	};
+
+	// Sends the content of a failed message again, once: each time it is queued
+	// it gets another key, and the customer would get it again
+	const resendMessage = (
+		messageId: string,
+		requestBody: CreateMessageRequest
+	) => {
+		if (messageId in resentMessagesRef.current) return;
+		updateResentMessages({
+			...resentMessagesRef.current,
+			[messageId]: queueMessage(requestBody),
+		});
 	};
 
 	const isTimestampsSame = (checkInReverse: boolean = false): boolean => {
@@ -538,6 +569,8 @@ const useChat = ({
 		displayMessageInChatManually,
 		sendMessage,
 		queueMessage,
+		resentMessages,
+		resendMessage,
 		handleFailedMessage,
 		isRetryable,
 		handleSendError,

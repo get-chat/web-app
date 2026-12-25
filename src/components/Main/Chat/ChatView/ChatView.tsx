@@ -316,6 +316,8 @@ const ChatView: React.FC<Props> = (props) => {
 		displayMessageInChatManually,
 		sendMessage,
 		queueMessage,
+		resentMessages,
+		resendMessage,
 		handleFailedMessage,
 		isRetryable,
 		handleSendError,
@@ -2351,21 +2353,11 @@ const ChatView: React.FC<Props> = (props) => {
 		const resendPayload = generateResendPayload(message);
 		if (!resendPayload) return;
 
-		const type = resendPayload.type;
-		let resend: () => unknown;
-		if (type === MessageType.text) {
-			resend = () => sendMessage(true, undefined, resendPayload);
-		} else if (type === MessageType.template) {
-			resend = () => sendTemplateMessage(true, undefined, resendPayload);
-		} else if (type === MessageType.interactive) {
-			resend = () => sendInteractiveMessage(true, undefined, resendPayload);
-		} else {
-			resend = () => queueMessage(resendPayload);
-		}
+		const resend = () => resendMessage(message.id, resendPayload);
 
 		// Templates don't take the chat over from the agent, nor do utility
 		// messages, whatever mode the composer is in now
-		if (type === MessageType.template) {
+		if (resendPayload.type === MessageType.template) {
 			resend();
 			return;
 		}
@@ -2707,7 +2699,7 @@ const ChatView: React.FC<Props> = (props) => {
 						// A read-only inbox, or a blocked contact's chat, offers
 						// nothing that sends
 						retryMessage={
-							isSendingDisabled
+							isSendingDisabled || message[1].id in resentMessages
 								? undefined
 								: (failedMessage) =>
 										messageActionsRef.current.retryMessage(failedMessage)
@@ -2732,6 +2724,7 @@ const ChatView: React.FC<Props> = (props) => {
 		templates,
 		isExpired,
 		isSendingDisabled,
+		resentMessages,
 		contactProvidersData,
 		setMessageWithStatuses,
 		lastMessageIdsBeforeHandover,
