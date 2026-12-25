@@ -166,7 +166,6 @@ import UserAvailability from '@src/components/UserAvailability';
 import UserListView from '@src/components/UserListView';
 
 const CHAT_LIST_SCROLL_OFFSET = 2000;
-const MAX_REFRESHED_CHATS = 100;
 
 /** Heading of a group in the results list (Tags, Chats, Contacts, Messages) */
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({
@@ -174,6 +173,9 @@ const SectionTitle: React.FC<{ children: React.ReactNode }> = ({
 }) => (
 	<h3 className="px-3.75 py-2.5 font-bold text-sm text-primary">{children}</h3>
 );
+
+// How many of the loaded chats a refresh of the list asks for at most
+const MAX_REFRESHED_CHATS = 100;
 
 interface Props {
 	isLoaded: boolean;
