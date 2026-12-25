@@ -109,9 +109,14 @@ jest.mock(
 );
 jest.mock(
 	'@src/components/Main/Chat/ChatMessage/ChatMessage',
-	() => (props: any) =>
-		<div data-testid="timeline">{props.data.note?.text ?? props.data.id}</div>
+	() => (props: any) => {
+		mockDrawMessage();
+		return (
+			<div data-testid="timeline">{props.data.note?.text ?? props.data.id}</div>
+		);
+	}
 );
+const mockDrawMessage = jest.fn();
 let mockScrollButton: any;
 jest.mock('@src/components/ScrollToBottomButton', () => (props: any) => {
 	mockScrollButton = props;
@@ -292,6 +297,15 @@ describe('ChatView notes', () => {
 		save();
 		await settle();
 		expect(createChatNote).toHaveBeenCalledTimes(2);
+	});
+
+	it('does not redraw the messages on each keystroke', async () => {
+		await open(A);
+		startNote('n');
+		mockDrawMessage.mockClear();
+		act(() => mockFooter.setInput('no'));
+		expect(mockFooter.input).toBe('no');
+		expect(mockDrawMessage).not.toHaveBeenCalled();
 	});
 
 	it('keeps what was typed while a note was being saved', async () => {

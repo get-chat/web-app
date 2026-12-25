@@ -2628,9 +2628,6 @@ const ChatView: React.FC<Props> = (props) => {
 		}
 	};
 
-	let lastPrintedDate: moment.Moment | undefined;
-	let lastSenderWaId: string | undefined;
-
 	// A group that is being created, suspended or deleted takes no messages
 	const whatsAppGroupNotice =
 		chat?.is_group && !canSendToWhatsAppGroup(chat.whatsapp_group)
@@ -2642,6 +2639,104 @@ const ChatView: React.FC<Props> = (props) => {
 	useEffect(() => {
 		setNoteOnly(isReplyBlocked);
 	}, [isReplyBlocked]);
+
+	const { contactProvidersData, setMessageWithStatuses } = props;
+	// These read the chat's latest state, which the list below is not redrawn for
+	const messageActionsRef = useRef({ goToMessageId, retryMessage });
+	messageActionsRef.current = { goToMessageId, retryMessage };
+
+	// Redrawing every message is slow: only when one of these changes, and not
+	// on each keystroke in the composer
+	const messageList = useMemo(() => {
+		let lastPrintedDate: moment.Moment | undefined;
+		let lastSenderWaId: string | undefined;
+
+		return Object.entries(messages).map((message, index) => {
+			// Ignoring reaction messages
+			if (message[1].waba_payload?.type === MessageType.reaction) return;
+
+			// Message date is created here and passed to ChatMessage for a better performance
+			const curMsgDate = moment.unix(getMessageTimestamp(message[1]) ?? -1);
+
+			if (index === 0) {
+				lastPrintedDate = undefined;
+				lastSenderWaId = undefined;
+			}
+
+			let willDisplayDate = false;
+			if (lastPrintedDate === undefined) {
+				willDisplayDate = true;
+				lastPrintedDate = moment.unix(getMessageTimestamp(message[1]) ?? -1);
+			} else {
+				if (!curMsgDate.isSame(lastPrintedDate, 'day')) {
+					willDisplayDate = true;
+				}
+
+				lastPrintedDate = curMsgDate;
+			}
+
+			let willDisplaySender = false;
+			const curSenderWaId = getUniqueSender(message[1]);
+			if (lastSenderWaId === undefined) {
+				willDisplaySender = true;
+				lastSenderWaId = getUniqueSender(message[1]);
+			} else {
+				if (lastSenderWaId !== curSenderWaId) {
+					willDisplaySender = true;
+				}
+
+				lastSenderWaId = getUniqueSender(message[1]);
+			}
+
+			return (
+				<ErrorBoundary key={message[0]}>
+					<ChatMessage
+						data={message[1]}
+						reactionsHistory={reactions[message[0]] ?? []}
+						templateData={findTemplate(
+							templates,
+							message[1]?.waba_payload?.template?.name,
+							message[1]?.waba_payload?.template?.language
+						)}
+						displaySender={willDisplaySender}
+						displayDate={willDisplayDate}
+						isExpired={isExpired}
+						goToMessageId={(msgId, timestamp) =>
+							messageActionsRef.current.goToMessageId(msgId, timestamp)
+						}
+						// A read-only inbox, or a blocked contact's chat, offers
+						// nothing that sends
+						retryMessage={
+							isSendingDisabled
+								? undefined
+								: (failedMessage) =>
+										messageActionsRef.current.retryMessage(failedMessage)
+						}
+						onOptionsClick={displayOptionsMenu}
+						onQuickReactionsClick={
+							isSendingDisabled ? undefined : displayQuickReactions
+						}
+						onReactionDetailsClick={displayReactionDetails}
+						contactProvidersData={contactProvidersData}
+						setMessageWithStatuses={setMessageWithStatuses}
+						isActionsEnabled={true}
+						isLastBeforeHandover={lastMessageIdsBeforeHandover.has(message[0])}
+						mentionableUsers={mentionableUsers}
+					/>
+				</ErrorBoundary>
+			);
+		});
+	}, [
+		messages,
+		reactions,
+		templates,
+		isExpired,
+		isSendingDisabled,
+		contactProvidersData,
+		setMessageWithStatuses,
+		lastMessageIdsBeforeHandover,
+		mentionableUsers,
+	]);
 
 	return (
 		<div
@@ -2733,80 +2828,7 @@ const ChatView: React.FC<Props> = (props) => {
 				>
 					<div className="flex-auto" />
 
-					{Object.entries(messages).map((message, index) => {
-						// Ignoring reaction messages
-						if (message[1].waba_payload?.type === MessageType.reaction) return;
-
-						// Message date is created here and passed to ChatMessage for a better performance
-						const curMsgDate = moment.unix(
-							getMessageTimestamp(message[1]) ?? -1
-						);
-
-						if (index === 0) {
-							lastPrintedDate = undefined;
-							lastSenderWaId = undefined;
-						}
-
-						let willDisplayDate = false;
-						if (lastPrintedDate === undefined) {
-							willDisplayDate = true;
-							lastPrintedDate = moment.unix(
-								getMessageTimestamp(message[1]) ?? -1
-							);
-						} else {
-							if (!curMsgDate.isSame(lastPrintedDate, 'day')) {
-								willDisplayDate = true;
-							}
-
-							lastPrintedDate = curMsgDate;
-						}
-
-						let willDisplaySender = false;
-						const curSenderWaId = getUniqueSender(message[1]);
-						if (lastSenderWaId === undefined) {
-							willDisplaySender = true;
-							lastSenderWaId = getUniqueSender(message[1]);
-						} else {
-							if (lastSenderWaId !== curSenderWaId) {
-								willDisplaySender = true;
-							}
-
-							lastSenderWaId = getUniqueSender(message[1]);
-						}
-
-						return (
-							<ErrorBoundary key={message[0]}>
-								<ChatMessage
-									data={message[1]}
-									reactionsHistory={reactions[message[0]] ?? []}
-									templateData={findTemplate(
-										templates,
-										message[1]?.waba_payload?.template?.name,
-										message[1]?.waba_payload?.template?.language
-									)}
-									displaySender={willDisplaySender}
-									displayDate={willDisplayDate}
-									isExpired={isExpired}
-									goToMessageId={goToMessageId}
-									// A read-only inbox, or a blocked contact's chat, offers
-									// nothing that sends
-									retryMessage={isSendingDisabled ? undefined : retryMessage}
-									onOptionsClick={displayOptionsMenu}
-									onQuickReactionsClick={
-										isSendingDisabled ? undefined : displayQuickReactions
-									}
-									onReactionDetailsClick={displayReactionDetails}
-									contactProvidersData={props.contactProvidersData}
-									setMessageWithStatuses={props.setMessageWithStatuses}
-									isActionsEnabled={true}
-									isLastBeforeHandover={lastMessageIdsBeforeHandover.has(
-										message[0]
-									)}
-									mentionableUsers={mentionableUsers}
-								/>
-							</ErrorBoundary>
-						);
-					})}
+					{messageList}
 
 					<div className="flex-[0_0_5px]" />
 				</div>
