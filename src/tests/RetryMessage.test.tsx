@@ -514,5 +514,49 @@ describe('Retrying a message', () => {
 		expect(sends.map(({ body }) => body)).toEqual([
 			{ wa_id: A, type: 'image', image },
 		]);
+		expect(queue()).toEqual([]);
+	});
+
+	it('sends the same key when a failed photo gets no answer again', async () => {
+		const image = { link: 'https://media/1' };
+		stored[A] = [
+			{
+				...refusedMessage,
+				waba_payload: { ...refusedMessage.waba_payload, type: 'image', image },
+			},
+		];
+		failures = ['no answer'];
+		await open(A);
+
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+		expect(queue()).toMatchObject([{ isFailed: true }]);
+		await retry();
+
+		expect(sends).toHaveLength(2);
+		expect(sends[0].key).toEqual(expect.stringMatching(/.+/));
+		expect(sends[1]).toEqual(sends[0]);
+		expect(queue()).toEqual([]);
+	});
+
+	it('tells why a template was refused when it is sent again', async () => {
+		stored[A] = [
+			{
+				...refusedMessage,
+				waba_payload: {
+					...refusedMessage.waba_payload,
+					type: 'template',
+					template: { name: 'offer', language: { code: 'en' } },
+				},
+			},
+		];
+		failures = [400];
+		await open(A);
+
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+
+		expect(sends).toHaveLength(1);
+		expect(window.displayError).toHaveBeenCalledTimes(1);
 	});
 });

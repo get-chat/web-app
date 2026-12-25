@@ -626,6 +626,15 @@ const ChatView: React.FC<Props> = (props) => {
 					pendingMessageToSend.formData,
 					completeCallback
 				);
+			} else {
+				// Media sent again: it is uploaded already
+				sendFile(
+					undefined,
+					undefined,
+					undefined,
+					requestBody,
+					completeCallback
+				);
 			}
 		};
 
@@ -2198,8 +2207,9 @@ const ChatView: React.FC<Props> = (props) => {
 			// Hide dialog by this event
 			PubSub.publish(EVENT_TOPIC_SENT_TEMPLATE_MESSAGE, requestBody);
 		} catch (error: any | AxiosError) {
-			// The dialog shows why it was refused, so no toast repeats it
-			handleSendError(error, requestBody, true);
+			// The dialog shows why it was refused, so no toast repeats it. A
+			// retry has no dialog
+			handleSendError(error, requestBody, isSendTemplateDialogVisible);
 			if (isRetryable(error)) {
 				// Kept for a retry: close the dialog, or the user sends it twice
 				PubSub.publish(EVENT_TOPIC_SENT_TEMPLATE_MESSAGE, requestBody);
@@ -2333,10 +2343,7 @@ const ChatView: React.FC<Props> = (props) => {
 			handleSendError(error, requestBody);
 
 			// Send next when it fails, a retry can be considered
-			// If custom payload is empty, it means it is resending, so it is just a success callback
-			if (!customPayload) {
-				completeCallback?.();
-			}
+			completeCallback?.();
 		}
 	};
 
@@ -2353,7 +2360,7 @@ const ChatView: React.FC<Props> = (props) => {
 		} else if (type === MessageType.interactive) {
 			resend = () => sendInteractiveMessage(true, undefined, resendPayload);
 		} else {
-			resend = () => sendFile(undefined, undefined, undefined, resendPayload);
+			resend = () => queueMessage(resendPayload);
 		}
 
 		// Templates don't take the chat over from the agent, nor do utility
