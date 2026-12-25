@@ -11,7 +11,7 @@ const useChatAssignmentAPI = () => {
 		apiCallProps: APICallProps
 	) => {
 		try {
-			const data = fetchChatAssignment(waId);
+			const data = await fetchChatAssignment(waId);
 			apiCallProps.onSuccess?.(data);
 		} catch (error: any | AxiosError) {
 			console.error(error);
@@ -27,7 +27,7 @@ const useChatAssignmentAPI = () => {
 	) => {
 		console.log('Partially updating chat assignment...');
 		try {
-			const data = partialUpdateChatAssignment({
+			const data = await partialUpdateChatAssignment({
 				wa_id: waId ?? '',
 				assigned_to_user: assignedToUser,
 				assigned_group: assignedGroup,
@@ -36,9 +36,7 @@ const useChatAssignmentAPI = () => {
 		} catch (error: any | AxiosError) {
 			console.error(error);
 
-			if (error?.response?.status === 403) {
-				window.displayError(error);
-			}
+			window.displayError(error);
 			apiCallProps?.onError?.(error);
 		}
 	};

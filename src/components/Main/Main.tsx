@@ -23,7 +23,7 @@ import {
 	EVENT_TOPIC_CHAT_MESSAGE_STATUS_CHANGE,
 	EVENT_TOPIC_CHAT_TAGGING,
 	EVENT_TOPIC_DISPLAY_ERROR,
-	EVENT_TOPIC_FORCE_REFRESH_CHAT,
+	EVENT_TOPIC_CATCH_UP_CHAT,
 	EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST,
 	EVENT_TOPIC_MARKED_AS_RECEIVED,
 	EVENT_TOPIC_NEW_CHAT_MESSAGES,
@@ -49,7 +49,7 @@ import ChatTags from './ChatTags';
 import ChatTagsList from './ChatTagsList';
 import DownloadUnsupportedFile from '../DownloadUnsupportedFile';
 import moment from 'moment';
-import { clearUserSession, handleIfUnauthorized } from '@src/helpers/ApiHelper';
+import { clearUserSession } from '@src/helpers/ApiHelper';
 import { getErrorBody, getErrorReason } from '@src/helpers/ErrorHelper';
 import { logout } from '@src/api/authApi';
 import { getWebSocketURL } from '@src/helpers/URLHelper';
@@ -216,8 +216,13 @@ const Main: React.FC = () => {
 		[key: string]: string[];
 	}>({});
 
-	const { resolveContact, contactProvidersData, setContactProvidersData } =
-		useResolveContacts();
+	const {
+		resolveContact,
+		contactProvidersData,
+		setContactProvidersData,
+		isContactListLoaded,
+		setContactListLoaded,
+	} = useResolveContacts();
 
 	const searchMessagesTransition = useUnmountTransition(
 		isSearchMessagesVisible
@@ -314,6 +319,11 @@ const Main: React.FC = () => {
 		if (!axios.isCancel(error)) {
 			displayCustomError(getErrorReason(error) ?? 'An error has occurred.');
 		}
+	};
+
+	const loadMissedEvents = () => {
+		PubSub.publish(EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST, true);
+		PubSub.publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
 	};
 
 	const goToChatByWaId = (_waId: string) => {
@@ -434,6 +444,8 @@ const Main: React.FC = () => {
 				loadingProgress: 0,
 				loadingComponent: '',
 				isInitialResourceFailed: false,
+				// The focus of the login page was not tracked
+				isBlurred: false,
 			})
 		);
 
@@ -485,11 +497,7 @@ const Main: React.FC = () => {
 
 		const handleBrowserOnline = () => {
 			dispatch(setState({ isBrowserOffline: false }));
-
-			// Force refresh chat list
-			PubSub.publish(EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST, true);
-			// Force refresh chat
-			PubSub.publish(EVENT_TOPIC_FORCE_REFRESH_CHAT, true);
+			loadMissedEvents();
 		};
 
 		// A missed websocket event must not keep a stale access mode
@@ -603,6 +611,7 @@ const Main: React.FC = () => {
 				wsSpan?.setAttribute('connection_status', 'opened');
 				wsSpan?.setAttribute('connected_at', new Date().toISOString());
 
+				const isReconnected = hasConnectedOnce;
 				hasConnectedOnce = true;
 
 				// Update state
@@ -618,13 +627,17 @@ const Main: React.FC = () => {
 					const differenceInMinutes =
 						Math.abs(now.getTime() - socketClosedAt.getTime()) / 1000 / 60;
 
-					// If window was blurred for more than 5 minutes
+					// E.g. the computer was asleep: load the whole app again
 					if (differenceInMinutes >= 5) {
 						window.location.reload();
-					} else {
-						socketClosedAt = undefined;
+						return;
 					}
+
+					socketClosedAt = undefined;
 				}
+
+				// The events sent while it was closed are not sent again
+				if (isReconnected) loadMissedEvents();
 			});
 
 			ws.addEventListener('close', (event) => {
@@ -1189,6 +1202,7 @@ const Main: React.FC = () => {
 			// Only admins and users can access
 			if (role !== 'admin' && role !== 'user') {
 				clearUserSession('incorrectRole', location, navigate);
+				return;
 			}
 		} catch (error: any | AxiosError) {
 			console.error('Error retrieving current user', error);
@@ -1199,17 +1213,16 @@ const Main: React.FC = () => {
 			}
 
 			// Exceptional handling for invalid token
-			if (error?.response?.status === 403) {
+			if ([401, 403].includes(error?.response?.status)) {
 				clearUserSession('invalidToken', undefined, navigate);
-			} else {
-				handleIfUnauthorized(error, navigate);
+				return;
 			}
-		} finally {
-			setProgress(10);
-
-			// Trigger next request
-			await listUsers();
 		}
+
+		setProgress(10);
+
+		// Trigger next request
+		await listUsers();
 	};
 
 	// ** 6 **
@@ -1241,26 +1254,13 @@ const Main: React.FC = () => {
 			dispatch(setState({ isTemplatesFailed: false }));
 		} catch (error: any | AxiosError) {
 			if (!isRetry) {
-				if (error.response) {
-					const status = error.response.status;
-					// Status code >= 500 means template management is not available
-					if (status >= 500) {
-						const reason = error.response.data?.reason;
-						displayCustomError(reason);
-						completeCallback();
+				window.displayError(error);
 
-						// To trigger retrying periodically
-						dispatch(setState({ isTemplatesFailed: true }));
-					} else {
-						window.displayError(error);
-					}
-				} else {
-					// auto skip if no response
-					completeCallback();
-					window.displayError(error);
-				}
-
-				dispatch(setState({ isInitialResourceFailed: true }));
+				// Start without them, and retry periodically
+				completeCallback();
+				dispatch(
+					setState({ isTemplatesFailed: true, isInitialResourceFailed: true })
+				);
 			} else {
 				console.error(error);
 			}
@@ -1268,9 +1268,13 @@ const Main: React.FC = () => {
 	};
 
 	// ** 5 **
+	const loadSavedResponses = async () => {
+		dispatch(setSavedResponses(await fetchAllSavedResponses()));
+	};
+
 	const handleFetchSavedResponses = async () => {
 		try {
-			dispatch(setSavedResponses(await fetchAllSavedResponses()));
+			await loadSavedResponses();
 		} catch (error) {
 			console.error('Failed to fetch responses:', error);
 			dispatch(setState({ isInitialResourceFailed: true }));
@@ -1287,8 +1291,7 @@ const Main: React.FC = () => {
 			// Display a success message
 			displaySuccess('Saved as quick reply successfully!');
 
-			// Reload saved responses
-			await handleFetchSavedResponses();
+			await loadSavedResponses().catch(console.error);
 		} catch (error) {
 			console.error(error);
 			// E.g. a text with curly braces that are not closed
@@ -1304,7 +1307,7 @@ const Main: React.FC = () => {
 		setLoadingComponent('Contacts');
 
 		// Check if it needs to be loaded
-		if (Object.keys(contactProvidersData).length !== 0) {
+		if (isContactListLoaded) {
 			setProgress(35);
 			setLoadingComponent('Quick Replies');
 			await handleFetchSavedResponses();
@@ -1312,39 +1315,35 @@ const Main: React.FC = () => {
 		}
 
 		let mergedResults: any[] = [];
-		const completeCallback = () => {
-			const preparedData = prepareContactProvidersData(mergedResults);
-			setContactProvidersData(preparedData);
+		const makeRequest = async (pages?: string | undefined | null) => {
+			const data = await fetchContacts({
+				limit: CONTACTS_TEMP_LIMIT,
+				pages: pages,
+			});
 
+			mergedResults = mergedResults.concat(data.results);
+			if (data.next && mergedResults.length < data.count) {
+				const nextURL = new URL(data.next);
+				await makeRequest(nextURL.searchParams.get('pages'));
+			}
+		};
+
+		try {
+			await makeRequest();
+			setContactProvidersData(prepareContactProvidersData(mergedResults));
+			setContactListLoaded(true);
+		} catch (error: any | AxiosError) {
+			// Not with those loaded so far: they would be stored as all of them.
+			// The contact of each chat is looked up instead
+			console.error(error);
+			dispatch(setState({ isInitialResourceFailed: true }));
+		} finally {
 			setProgress(35);
 			setLoadingComponent('Quick Replies');
 
 			// Trigger next request
 			handleFetchSavedResponses();
-		};
-
-		const makeRequest = async (pages?: string | undefined | null) => {
-			try {
-				const data = await fetchContacts({
-					limit: CONTACTS_TEMP_LIMIT,
-					pages: pages,
-				});
-
-				mergedResults = mergedResults.concat(data.results);
-				if (data.next && mergedResults.length < data.count) {
-					const nextURL = new URL(data.next);
-					const pages = nextURL.searchParams.get('pages');
-					await makeRequest(pages);
-				} else {
-					completeCallback();
-				}
-			} catch (error: any | AxiosError) {
-				console.error(error);
-				dispatch(setState({ isInitialResourceFailed: true }));
-			}
-		};
-
-		await makeRequest();
+		}
 	};
 
 	// ** 7 **

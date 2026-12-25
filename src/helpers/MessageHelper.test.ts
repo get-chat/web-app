@@ -1,5 +1,7 @@
 import {
+	canRetry,
 	containsPreviewableURL,
+	generateResendPayload,
 	getEchoOriginLabel,
 	getSenderName,
 	getUniqueSender,
@@ -152,5 +154,37 @@ describe('isUnsupportedMessageType', () => {
 	it('flags unknown types but not missing ones', () => {
 		expect(isUnsupportedMessageType('some_future_type')).toBe(true);
 		expect(isUnsupportedMessageType(undefined)).toBe(false);
+	});
+});
+
+describe('Resending a failed message', () => {
+	const failed = (payload: object) =>
+		({
+			customer_wa_id: '49151',
+			from_us: true,
+			waba_payload: { errors: [{ code: 500 }], timestamp: '1', ...payload },
+		} as unknown as Message);
+
+	it('keeps what a Direct Send message was sent with', () => {
+		const directSend = {
+			type: 'text',
+			text: { body: 'Your parcel arrives within the hour' },
+			category: 'utility',
+			ttl_seconds: 3600,
+			direct_send_config: { template_name: 'parcel' },
+		};
+		expect(generateResendPayload(failed(directSend))).toEqual({
+			wa_id: '49151',
+			...directSend,
+		});
+	});
+
+	it.each([
+		['a photo with a link', { type: 'image', image: { link: 'x' } }, true],
+		['a photo with an id only', { type: 'image', image: { id: '1' } }, false],
+		['a type the API does not take', { type: 'voice', voice: {} }, false],
+		['a message without content', { type: 'text' }, false],
+	])('%s', (_, payload, expected) => {
+		expect(canRetry(failed(payload))).toBe(expected);
 	});
 });

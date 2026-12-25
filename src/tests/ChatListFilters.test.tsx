@@ -6,6 +6,7 @@ import {
 	screen,
 	waitFor,
 } from '@testing-library/react';
+import { setState } from '@src/store/reducers/UIReducer';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import PubSub from 'pubsub-js';
@@ -14,6 +15,7 @@ import Sidebar from '@src/components/Main/Sidebar/Sidebar';
 import { store } from '@src/store';
 import { setChats } from '@src/store/reducers/chatsReducer';
 import { setCurrentUser } from '@src/store/reducers/currentUserReducer';
+import { setNewMessages } from '@src/store/reducers/newMessagesReducer';
 import { setGroups } from '@src/store/reducers/groupsReducer';
 import { fetchChat, fetchChats } from '@src/api/chatsApi';
 import {
@@ -22,6 +24,8 @@ import {
 } from '@src/helpers/StorageHelper';
 import {
 	EVENT_TOPIC_CHAT_ASSIGNMENT,
+	EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST,
+	EVENT_TOPIC_NEW_CHAT_MESSAGES,
 	EVENT_TOPIC_WHATSAPP_GROUP_UPDATE,
 } from '@src/Constants';
 
@@ -120,6 +124,22 @@ describe('Sidebar: filtered chats', () => {
 		);
 		await waitFor(() => expect(fetchChats).toHaveBeenCalled());
 	};
+
+	it('tries again when the chats do not load at startup', async () => {
+		store.dispatch(setState({ loadingProgress: 70 }));
+		jest.spyOn(console, 'error').mockImplementation(() => undefined);
+		jest
+			.mocked(fetchChats)
+			.mockRejectedValueOnce({ response: { status: 502 } })
+			.mockResolvedValue({ count: 1, results: [buildChat('1', 'Ada')] } as any);
+		await renderSidebar();
+		expect(store.getState().UI.loadingProgress).toBe(70);
+
+		expect(
+			await screen.findByText('Ada', {}, { timeout: 7000 })
+		).toBeInTheDocument();
+		expect(store.getState().UI.loadingProgress).toBe(100);
+	}, 10000);
 
 	it('asks the API for waiting chats only while the chip is on', async () => {
 		await renderSidebar();
@@ -265,6 +285,181 @@ describe('Sidebar: filtered chats', () => {
 				expect.anything()
 			)
 		);
+	});
+
+	it('keeps the filters when it is refreshed', async () => {
+		await renderSidebar();
+		await user.click(screen.getByRole('button', { name: 'Waiting' }));
+		await waitFor(() =>
+			expect(jest.mocked(fetchChats).mock.lastCall?.[0].waiting).toBe(true)
+		);
+		jest.mocked(fetchChats).mockClear();
+
+		act(() => {
+			PubSub.publishSync(EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST, true);
+		});
+
+		await waitFor(() => expect(fetchChats).toHaveBeenCalledTimes(1));
+		expect(jest.mocked(fetchChats).mock.lastCall?.[0].waiting).toBe(true);
+	});
+
+	it('keeps the chats loaded by scrolling when it is refreshed', async () => {
+		await renderSidebar();
+		const chats = Array.from({ length: 70 }, (_, index) =>
+			buildChat(String(index), 'Chat ' + index)
+		);
+		act(() => {
+			store.dispatch(
+				setChats(
+					Object.fromEntries(
+						chats.map((chat) => ['chat_' + chat.wa_id, chat])
+					) as any
+				)
+			);
+		});
+		jest.mocked(fetchChats).mockClear();
+
+		act(() => {
+			PubSub.publishSync(EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST, true);
+		});
+
+		await waitFor(() => expect(fetchChats).toHaveBeenCalledTimes(1));
+		expect(jest.mocked(fetchChats).mock.lastCall?.[0].limit).toBe(70);
+	});
+
+	const buildMessage = (waId: string, id: string) => ({
+		id,
+		customer_wa_id: waId,
+		from_us: false,
+		waba_payload: { id, type: 'text', timestamp: '5', text: { body: id } },
+	});
+
+	it('keeps what changed in the list while a chat was loading', async () => {
+		const ada = buildChat('1', 'Ada');
+		jest
+			.mocked(fetchChats)
+			.mockResolvedValue({ count: 1, results: [ada] } as any);
+		await renderSidebar();
+		await screen.findByText('Ada');
+		// Two chats load at the same time, and the list changes meanwhile
+		const answers: { [waId: string]: (chat: any) => void } = {};
+		jest.mocked(fetchChat).mockImplementation(
+			(waId) =>
+				new Promise((resolve) => {
+					answers[waId] = resolve;
+				})
+		);
+		act(() => {
+			PubSub.publishSync(EVENT_TOPIC_WHATSAPP_GROUP_UPDATE, { wa_id: '2' });
+			PubSub.publishSync(EVENT_TOPIC_WHATSAPP_GROUP_UPDATE, { wa_id: '3' });
+			PubSub.publishSync(EVENT_TOPIC_NEW_CHAT_MESSAGES, {
+				m1: buildMessage('1', 'm1'),
+			});
+		});
+		await act(async () => {
+			answers['2'](buildChat('2', 'Bea'));
+			answers['3'](buildChat('3', 'Cleo'));
+		});
+
+		expect(screen.getByText('Bea')).toBeInTheDocument();
+		expect(screen.getByText('Cleo')).toBeInTheDocument();
+		expect(store.getState().chats.value.chat_1.last_message?.id).toBe('m1');
+	});
+
+	it('keeps a new chat whose message arrives while the list is refreshed', async () => {
+		store.dispatch(setNewMessages({}));
+		await renderSidebar();
+		let answer: (data: any) => void = () => undefined;
+		jest.mocked(fetchChats).mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					answer = resolve;
+				})
+		);
+		jest
+			.mocked(fetchChat)
+			.mockImplementation(
+				async (waId) => buildChat(waId, waId === '1' ? 'Ada' : 'Bea') as any
+			);
+
+		act(() => {
+			PubSub.publishSync(EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST, true);
+			PubSub.publishSync(EVENT_TOPIC_NEW_CHAT_MESSAGES, {
+				m1: buildMessage('1', 'm1'),
+				m2: buildMessage('2', 'm2'),
+			});
+		});
+		// From before the messages
+		await act(async () => {
+			answer({ count: 1, results: [buildChat('1', 'Ada')] });
+		});
+
+		expect(await screen.findByText('Bea')).toBeInTheDocument();
+		expect(store.getState().newMessages.value['1'].newMessages).toBe(1);
+	});
+
+	it('keeps a message that arrives while its chat is refreshed', async () => {
+		const receive = (id: string) =>
+			act(() => {
+				PubSub.publishSync(EVENT_TOPIC_NEW_CHAT_MESSAGES, {
+					[id]: buildMessage('1', id),
+				});
+			});
+		const ada = buildChat('1', 'Ada', {
+			last_message: buildMessage('1', 'm0'),
+		});
+		jest
+			.mocked(fetchChats)
+			.mockResolvedValue({ count: 1, results: [ada] } as any);
+		await renderSidebar();
+		await screen.findByText('Ada');
+
+		let answerList: (data: any) => void = () => undefined;
+		let answerChat: (data: any) => void = () => undefined;
+		jest
+			.mocked(fetchChats)
+			.mockImplementation(
+				() => new Promise((resolve) => (answerList = resolve))
+			);
+		jest
+			.mocked(fetchChat)
+			.mockImplementation(
+				() => new Promise((resolve) => (answerChat = resolve))
+			);
+		const chat = () => store.getState().chats.value.chat_1;
+
+		act(() => {
+			PubSub.publishSync(EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST, true);
+		});
+		receive('m1');
+		await act(async () => answerList({ count: 1, results: [ada] }));
+		expect(chat().last_message?.id).toBe('m1');
+		expect(chat().contact.last_message_timestamp).toBe(5);
+
+		// The chat itself is loaded too, as it has changed
+		receive('m2');
+		await act(async () =>
+			answerChat({ ...ada, last_message: buildMessage('1', 'm1') })
+		);
+		expect(chat().last_message?.id).toBe('m2');
+		expect(chat().contact.last_message_timestamp).toBe(5);
+	});
+
+	it('counts every new message of one event', async () => {
+		store.dispatch(setNewMessages({}));
+		await renderSidebar();
+
+		act(() => {
+			PubSub.publishSync(EVENT_TOPIC_NEW_CHAT_MESSAGES, {
+				m1: buildMessage('1', 'm1'),
+				m2: buildMessage('1', 'm2'),
+				m3: buildMessage('2', 'm3'),
+			});
+		});
+
+		const counts = store.getState().newMessages.value;
+		expect(counts['1'].newMessages).toBe(2);
+		expect(counts['2'].newMessages).toBe(1);
 	});
 
 	describe('a chat that an assignment event adds', () => {
