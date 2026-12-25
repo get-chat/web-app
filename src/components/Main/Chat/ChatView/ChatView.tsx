@@ -63,7 +63,7 @@ import {
 	sortMessagesAsc,
 	translateHTMLInputToText,
 } from '@src/helpers/Helpers';
-import PreviewSendMedia from '../PreviewSendMedia';
+import lazyComponent from '@src/lib/lazyComponent';
 import {
 	getDroppedFiles,
 	handleDragOver,
@@ -204,6 +204,8 @@ import { fetchChatAssignmentEvents } from '@src/api/chatAssignmentApi';
 import { createMedia } from '@src/api/mediaApi';
 import { setCurrentChatTags } from '@src/store/reducers/currentChatTagsReducer';
 import { setChatBlocked } from '@src/store/reducers/chatsReducer';
+
+const PreviewSendMedia = lazyComponent(() => import('../PreviewSendMedia'));
 
 // Small offset kept below the bottom edge when scrolling to the bottom
 const SCROLL_OFFSET = 15;
@@ -3199,6 +3201,7 @@ const ChatView: React.FC<Props> = (props) => {
 					setData={setPreviewSendMediaData}
 					setPreviewSendMediaVisible={setPreviewSendMediaVisible}
 					sendHandledChosenFiles={sendHandledChosenFilesFromComposer}
+					onLoadError={() => setPreviewSendMediaVisible(false)}
 				/>
 			)}
 		</div>

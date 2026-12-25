@@ -1,8 +1,5 @@
 import React from 'react';
-// @ts-ignore
-import { Emoji, NimblePicker } from 'emoji-mart';
-import { EMOJI_SET, EMOJI_SHEET_SIZE } from '@src/Constants';
-import data from 'emoji-mart/data/facebook.json';
+import EmojiPicker from '@src/components/EmojiPicker';
 import { Message } from '@src/types/messages';
 import {
 	Popover,
@@ -32,7 +29,7 @@ const ReactionsEmojiPicker: React.FC<Props> = ({
 		setAnchorElement(undefined);
 	};
 
-	const handleEmojiSelect = (emoji: Emoji | null) => {
+	const handleEmojiSelect = (emoji: any) => {
 		if (emoji && message?.waba_payload?.id) {
 			onReaction(message.waba_payload.id, emoji.native);
 		}
@@ -66,14 +63,7 @@ const ReactionsEmojiPicker: React.FC<Props> = ({
 				}}
 			>
 				<div className="relative">
-					<NimblePicker
-						set={EMOJI_SET}
-						sheetSize={EMOJI_SHEET_SIZE}
-						data={data}
-						showPreview={false}
-						emojiSize={32}
-						onSelect={handleEmojiSelect}
-					/>
+					<EmojiPicker onSelect={handleEmojiSelect} onLoadError={hide} />
 				</div>
 			</PopoverContent>
 		</Popover>

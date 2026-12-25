@@ -105,7 +105,7 @@ import GroupIcon from '@src/components/icons/Group';
 import GroupsIcon from '@src/components/icons/Groups';
 import FilterListIcon from '@src/components/icons/FilterList';
 import MarkChatUnreadIcon from '@src/components/icons/MarkChatUnread';
-import DateRangeDialog from '@src/components/DateRangeDialog';
+import lazyComponent from '@src/lib/lazyComponent';
 import {
 	convertDateToUnixTimestamp,
 	formatDateRangeFilters,
@@ -165,6 +165,10 @@ import InboxSwitcher from '@src/components/InboxSwitcher';
 import useLogout from '@src/hooks/useLogout';
 import UserAvailability from '@src/components/UserAvailability';
 import UserListView from '@src/components/UserListView';
+
+const DateRangeDialog = lazyComponent(
+	() => import('@src/components/DateRangeDialog')
+);
 
 const CHAT_LIST_SCROLL_OFFSET = 2000;
 const CHAT_LIST_RETRY_DELAY = 5000;
@@ -387,6 +391,9 @@ const Sidebar: React.FC<Props> = ({
 
 	const [isFiltersVisible, setFiltersVisible] = useState(true);
 	const [isDateRangeDialogVisible, setDateRangeDialogVisible] = useState(false);
+	// Not mounted before, as that would load it. It stays, to close smoothly
+	const wasDateRangeDialogOpened = useRef(false);
+	if (isDateRangeDialogVisible) wasDateRangeDialogOpened.current = true;
 
 	const [exportStartDate, setExportStartDate] = useState<Date | undefined>();
 	const [exportEndDate, setExportEndDate] = useState<Date | undefined>();
@@ -1649,33 +1656,39 @@ const Sidebar: React.FC<Props> = ({
 							</AnchoredDropdownMenu>
 
 							{/* Filter or export by date range */}
-							<DateRangeDialog
-								open={isDateRangeDialogVisible}
-								setOpen={setDateRangeDialogVisible}
-								onDone={(startDate, endDate) => {
-									if (isExportChat) {
-										setExportStartDate(startDate);
-										setExportEndDate(endDate);
+							{wasDateRangeDialogOpened.current && (
+								<DateRangeDialog
+									open={isDateRangeDialogVisible}
+									setOpen={setDateRangeDialogVisible}
+									onLoadError={() => {
+										wasDateRangeDialogOpened.current = false;
+										setDateRangeDialogVisible(false);
+									}}
+									onDone={(startDate, endDate) => {
+										if (isExportChat) {
+											setExportStartDate(startDate);
+											setExportEndDate(endDate);
 
-										// Close export chat UI
-										cancelSelection();
-										dispatch(setExportChat(false));
+											// Close export chat UI
+											cancelSelection();
+											dispatch(setExportChat(false));
 
-										// TODO: Export chats by date
-										setTimeout(
-											() =>
-												alert(
-													'TODO: Export chats for: ' +
-														formatDateRangeFilters(startDate, endDate)
-												),
-											1
-										);
-									} else {
-										setFilterStartDate(startDate);
-										setFilterEndDate(endDate);
-									}
-								}}
-							/>
+											// TODO: Export chats by date
+											setTimeout(
+												() =>
+													alert(
+														'TODO: Export chats for: ' +
+															formatDateRangeFilters(startDate, endDate)
+													),
+												1
+											);
+										} else {
+											setFilterStartDate(startDate);
+											setFilterEndDate(endDate);
+										}
+									}}
+								/>
+							)}
 						</div>
 					</ClickAwayListener>
 

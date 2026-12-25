@@ -6,11 +6,9 @@ import {
 	ATTACHMENT_TYPE_VIDEO,
 } from '../Constants';
 import { stringContainsAnyInArray } from './Helpers';
-import * as musicMetadata from 'music-metadata-browser';
 import { isSafari } from 'react-device-detect';
-import { Buffer } from 'buffer';
-import * as process from 'process';
 import { DragEvent } from 'react';
+import { addPreload } from '@src/lib/lazyComponent';
 
 export const prepareSelectedFiles = (selectedFiles: FileList) => {
 	const preparedFiles: { [key: string]: ChosenFileClass } = {};
@@ -44,6 +42,25 @@ export const getDroppedFiles = (event: DragEvent) => {
 	return { ...event.dataTransfer?.files };
 };
 
+// Large, so not part of the first load
+const loadMusicMetadata = addPreload(() =>
+	Promise.all([
+		import('buffer'),
+		import('process'),
+		import('music-metadata-browser'),
+	])
+);
+
+const parseAudioMetadata = async (file: File) => {
+	const [{ Buffer }, process, musicMetadata] = await loadMusicMetadata();
+
+	// Polyfills
+	window.Buffer = window.Buffer || Buffer;
+	window.process = window.process || process;
+
+	return musicMetadata.parseBlob(file);
+};
+
 export const getAttachmentTypeByFile = (
 	file: File,
 	callback?: (type: string) => void
@@ -64,24 +81,21 @@ export const getAttachmentTypeByFile = (
 		if (mimeType.includes('audio/ogg')) {
 			// This will be skipped for voice recording, we know what is type
 			if (callback !== undefined) {
-				// Polyfill Buffer
-				window.Buffer = window.Buffer || Buffer;
-
-				// Polyfill process
-				window.process = window.process || process;
-
 				// Get codec information async
-				musicMetadata.parseBlob(file).then((metadata) => {
-					const codec = metadata?.format?.codec;
-					console.log(codec);
-					// OGG files with Opus codec are supported
-					if (codec && codec.toLowerCase().includes('opus')) {
-						callback(ATTACHMENT_TYPE_AUDIO);
-					} else {
-						// Base OGG files are not supported
-						callback(ATTACHMENT_TYPE_DOCUMENT);
-					}
-				});
+				parseAudioMetadata(file)
+					.then((metadata) => {
+						const codec = metadata?.format?.codec;
+						console.log(codec);
+						// OGG files with Opus codec are supported
+						if (codec && codec.toLowerCase().includes('opus')) {
+							callback(ATTACHMENT_TYPE_AUDIO);
+						} else {
+							// Base OGG files are not supported
+							callback(ATTACHMENT_TYPE_DOCUMENT);
+						}
+					})
+					// It stays a document
+					.catch((error) => window.displayError(error));
 			}
 
 			return ATTACHMENT_TYPE_DOCUMENT;
