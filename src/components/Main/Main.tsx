@@ -140,6 +140,7 @@ import { setIsUserAvailabilityFeatureEnabled } from '@src/store/reducers/isUserA
 import { fetchUserAvailabilitySettings } from '@src/api/settingsApi';
 import { WabaWebhookWabaPayload } from '@src/types/webhook';
 import GroupInfo from '@src/components/WhatsAppGroups/GroupInfo';
+import { preloadLazyComponents } from '@src/lib/lazyComponent';
 
 // Loaded on first open: its charting library isn't needed for the inbox
 const Analytics = lazy(() => import('@src/components/Analytics'));
@@ -540,6 +541,10 @@ const Main: React.FC = () => {
 			checkUserAvailabilityFeature();
 		}
 	}, []);
+
+	useEffect(() => {
+		if (loadingProgress >= 100) preloadLazyComponents();
+	}, [loadingProgress]);
 
 	useEffect(() => {
 		const CODE_NORMAL = 1000;

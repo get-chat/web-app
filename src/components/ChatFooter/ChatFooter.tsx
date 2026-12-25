@@ -25,8 +25,7 @@ import {
 } from '@src/helpers/ChatNoteHelper';
 import { sendComposing } from '@src/lib/liveSocket';
 import { User } from '@src/types/users';
-// @ts-ignore
-import { Emoji, NimblePicker } from 'emoji-mart';
+import EmojiPicker from '@src/components/EmojiPicker';
 import 'emoji-mart/css/emoji-mart.css';
 import '../../styles/EmojiPicker.css';
 import PubSub from 'pubsub-js';
@@ -34,18 +33,15 @@ import FileInput from '../FileInput';
 import { translateHTMLInputToText } from '@src/helpers/Helpers';
 import VoiceRecord from '../VoiceRecord';
 import {
-	EMOJI_SET,
-	EMOJI_SHEET_SIZE,
 	EVENT_TOPIC_EMOJI_PICKER_VISIBILITY,
 	EVENT_TOPIC_FOCUS_MESSAGE_INPUT,
 	EVENT_TOPIC_INSERT_INTO_COMPOSER,
 	EVENT_TOPIC_REQUEST_MIC_PERMISSION,
 } from '@src/Constants';
-import { replaceEmojis } from '@src/helpers/EmojiHelper';
+import { emojiToHTML, replaceEmojis } from '@src/helpers/EmojiHelper';
 import { useTranslation } from 'react-i18next';
 import ContactsModal from '../ContactsModal';
 import LocationModal from '../LocationModal';
-import data from 'emoji-mart/data/facebook.json';
 import QuickActionsMenu from '@src/components/QuickActionsMenu';
 import KeyboardCommandKeyIcon from '@src/components/icons/KeyboardCommandKey';
 import useChatFooter from '@src/components/ChatFooter/useChatFooter';
@@ -519,15 +515,7 @@ const ChatFooter: React.FC<Props> = ({
 
 		if (editable.current) {
 			// TODO: Try to avoid creating an emoji object here, if possible
-			const emojiOutput = Emoji({
-				html: true,
-				emoji: emoji.colons,
-				size: 22,
-				set: EMOJI_SET,
-				sheetSize: EMOJI_SHEET_SIZE,
-			});
-
-			insertAtCursor(editable.current, emojiOutput);
+			insertAtCursor(editable.current, emojiToHTML(emoji.colons, 22));
 		}
 	};
 
@@ -602,14 +590,7 @@ const ChatFooter: React.FC<Props> = ({
 
 			{isEmojiPickerVisible && (
 				<div className="m-2.5 flex-1 rounded-[10px] bg-white">
-					<NimblePicker
-						set={EMOJI_SET}
-						sheetSize={EMOJI_SHEET_SIZE}
-						data={data}
-						showPreview={false}
-						emojiSize={32}
-						onSelect={handleEmojiSelect}
-					/>
+					<EmojiPicker onSelect={handleEmojiSelect} />
 				</div>
 			)}
 

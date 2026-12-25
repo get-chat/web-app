@@ -58,13 +58,19 @@ module.exports = (isDevelopment) => {
 					vendor: {
 						test: /[\\/]node_modules[\\/]/,
 						name: 'vendors',
-						chunks: 'all',
+						// Not 'all': libraries of lazy parts load with those parts
+						chunks: 'initial',
 					},
 				},
 			},
 		},
 		module: {
 			rules: [
+				{
+					// Leave out its components we don't use, and their emoji table
+					test: /[\\/]emoji-mart[\\/]dist-es[\\/]/,
+					sideEffects: false,
+				},
 				{
 					test: /\.tsx?$/,
 					// In development, babel additionally applies the React Fast
@@ -139,6 +145,11 @@ module.exports = (isDevelopment) => {
 				process: 'process/browser',
 			}),
 			new webpack.DefinePlugin(envKeys),
+			// Moment would bring all its 137 locales; src/i18n.ts imports ours
+			new webpack.IgnorePlugin({
+				resourceRegExp: /^\.\/locale$/,
+				contextRegExp: /moment$/,
+			}),
 			// In production, MiniCssExtractPlugin is added by webpack.prod.js
 			...(isDevelopment ? [new ReactRefreshWebpackPlugin()] : []),
 			new HtmlWebpackPlugin({
