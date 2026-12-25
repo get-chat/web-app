@@ -6,6 +6,7 @@ import {
 	screen,
 	waitFor,
 } from '@testing-library/react';
+import { setState } from '@src/store/reducers/UIReducer';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import PubSub from 'pubsub-js';
@@ -120,6 +121,22 @@ describe('Sidebar: filtered chats', () => {
 		);
 		await waitFor(() => expect(fetchChats).toHaveBeenCalled());
 	};
+
+	it('tries again when the chats do not load at startup', async () => {
+		store.dispatch(setState({ loadingProgress: 70 }));
+		jest.spyOn(console, 'error').mockImplementation(() => undefined);
+		jest
+			.mocked(fetchChats)
+			.mockRejectedValueOnce({ response: { status: 502 } })
+			.mockResolvedValue({ count: 1, results: [buildChat('1', 'Ada')] } as any);
+		await renderSidebar();
+		expect(store.getState().UI.loadingProgress).toBe(70);
+
+		expect(
+			await screen.findByText('Ada', {}, { timeout: 7000 })
+		).toBeInTheDocument();
+		expect(store.getState().UI.loadingProgress).toBe(100);
+	}, 10000);
 
 	it('asks the API for waiting chats only while the chip is on', async () => {
 		await renderSidebar();

@@ -166,6 +166,7 @@ import UserAvailability from '@src/components/UserAvailability';
 import UserListView from '@src/components/UserListView';
 
 const CHAT_LIST_SCROLL_OFFSET = 2000;
+const CHAT_LIST_RETRY_DELAY = 5000;
 
 /** Heading of a group in the results list (Tags, Chats, Contacts, Messages) */
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({
@@ -805,6 +806,8 @@ const Sidebar: React.FC<Props> = ({
 			? convertDateToUnixTimestamp(filterEndDate)
 			: undefined;
 
+		const signal = abortControllerRef.current?.signal;
+
 		try {
 			const data = await fetchChats(
 				{
@@ -821,7 +824,7 @@ const Sidebar: React.FC<Props> = ({
 					waiting: filterWaiting ? true : undefined,
 				},
 				dynamicFilters,
-				abortControllerRef.current?.signal
+				signal
 			);
 			processChatsData(data, isInitial, replaceAll);
 		} catch (error: any | AxiosError) {
@@ -830,6 +833,14 @@ const Sidebar: React.FC<Props> = ({
 			setLoadingChats(false);
 			if (isInitial) {
 				dispatch(setState({ isInitialResourceFailed: true }));
+
+				// The loading screen stays until the chats are loaded
+				if (!signal?.aborted && store.getState().UI.loadingProgress < 100) {
+					timer.current = setTimeout(
+						() => listChats(isInitial, offset, replaceAll),
+						CHAT_LIST_RETRY_DELAY
+					);
+				}
 			}
 		}
 	};
