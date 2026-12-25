@@ -5,6 +5,7 @@ import i18next from 'i18next';
 import ChatMessageList from '@src/interfaces/ChatMessageList';
 import {
 	ChatTagging,
+	CreateMessageRequest,
 	Message,
 	MessageEchoOrigin,
 	MessageStatus,
@@ -451,8 +452,47 @@ export const generateStickerLink = (message: Message) => {
 	);
 };
 
+const RESENDABLE_MEDIA_TYPES = [
+	MessageType.audio,
+	MessageType.document,
+	MessageType.image,
+	MessageType.video,
+] as const;
+
+const RESENDABLE_TYPES = [
+	MessageType.text,
+	MessageType.template,
+	MessageType.interactive,
+	...RESENDABLE_MEDIA_TYPES,
+] as const;
+
+// The request that sends the content of a failed message again
+export const generateResendPayload = (
+	message: Message
+): CreateMessageRequest | undefined => {
+	const payload = message.waba_payload;
+	const type = RESENDABLE_TYPES.find((item) => item === payload?.type);
+	if (!payload || !type || !payload[type]) return undefined;
+
+	// The API takes media by link only. One sent by other software may have none
+	const mediaType = RESENDABLE_MEDIA_TYPES.find((item) => item === type);
+	if (mediaType && !payload[mediaType]?.link) return undefined;
+
+	return {
+		wa_id: message.customer_wa_id,
+		type,
+		[type]: payload[type],
+		// Direct Send
+		category: payload.category,
+		ttl_seconds: payload.ttl_seconds,
+		direct_send_config: payload.direct_send_config,
+	};
+};
+
 export const canRetry = (message: Message) => {
 	let result = false;
+
+	if (!generateResendPayload(message)) return false;
 
 	if (
 		message.waba_payload?.errors &&

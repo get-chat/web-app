@@ -19,6 +19,9 @@ import {
 	EVENT_TOPIC_NEW_CHAT_MESSAGES,
 } from '@src/Constants';
 import api from '@src/api/axiosInstance';
+import { fetchChat } from '@src/api/chatsApi';
+import { fetchMBAStatus } from '@src/api/mbaApi';
+import { clearMBAStatusCache } from '@src/hooks/useMBAStatus';
 import rootReducer from '@src/store/reducers';
 import { retryFailedPendingMessages } from '@src/store/reducers/pendingMessagesReducer';
 import { initStorageType } from '@src/helpers/StorageHelper';
@@ -50,7 +53,7 @@ jest.mock('@src/api/chatNotesApi', () => ({
 	readMention: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('@src/api/mbaApi', () => ({
-	fetchMBAStatus: () => Promise.resolve({ live: false, state: 'off' }),
+	fetchMBAStatus: jest.fn(() => Promise.resolve({ live: false, state: 'off' })),
 }));
 jest.mock('@src/api/personsApi', () => ({
 	retrievePerson: jest.fn((waId: string) =>
@@ -85,15 +88,19 @@ jest.mock(
 	'@src/components/Main/Chat/ChatMessage/ChatMessageOptionsMenu',
 	() => () => null
 );
+// The Retry of a message that failed after the server took it
+let mockRetryMessage: any;
 jest.mock(
 	'@src/components/Main/Chat/ChatMessage/ChatMessage',
 	() =>
-		({ data }: any) =>
-			(
+		({ data, retryMessage }: any) => {
+			mockRetryMessage = retryMessage;
+			return (
 				<div data-testid="timeline" data-message={JSON.stringify(data)}>
 					{data.id}
 				</div>
-			)
+			);
+		}
 );
 jest.mock('@src/components/ScrollToBottomButton', () => () => null);
 
@@ -472,5 +479,142 @@ describe('Retrying a message', () => {
 		expect(queue()).toEqual([]);
 		expect(window.displayError).not.toHaveBeenCalled();
 		expect(window.displayCustomError).not.toHaveBeenCalled();
+	});
+
+	it('sends the content of a failed message again and keeps what is being written', async () => {
+		stored[A] = [refusedMessage];
+		await open(A);
+		act(() => mockFooter.setInput('Half a reply'));
+
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+
+		expect(sends).toHaveLength(1);
+		expect(sends[0].body).toMatchObject({
+			wa_id: A,
+			type: 'text',
+			text: { body: 'Hello' },
+		});
+		// None of the refused message's own fields
+		expect(sends[0].body).not.toHaveProperty('errors');
+		expect(sends[0].body).not.toHaveProperty('timestamp');
+		expect(mockFooter.input).toBe('Half a reply');
+	});
+
+	it('sends a failed message again only once', async () => {
+		stored[A] = [refusedMessage];
+		await open(A);
+		const [failedMessage] = shown();
+		const retryMessage = mockRetryMessage;
+
+		act(() => {
+			retryMessage(failedMessage);
+			retryMessage(failedMessage);
+		});
+		// Its button is gone
+		expect(mockRetryMessage).toBeUndefined();
+		await settle();
+		act(() => retryMessage(failedMessage));
+		await settle();
+
+		expect(sends).toHaveLength(1);
+	});
+
+	it('offers a failed message again when the server refuses it', async () => {
+		stored[A] = [refusedMessage];
+		failures = [400];
+		await open(A);
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+		expect(sends).toHaveLength(1);
+
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+		expect(sends).toHaveLength(2);
+	});
+
+	it('offers a failed message again when the take-over is cancelled', async () => {
+		(fetchMBAStatus as jest.Mock).mockResolvedValueOnce({ live: true });
+		clearMBAStatusCache();
+		(fetchChat as jest.Mock).mockResolvedValueOnce({
+			wa_id: A,
+			tags: [],
+			thread_controller: 'mba',
+		});
+		stored[A] = [refusedMessage];
+		await open(A);
+
+		act(() => mockRetryMessage(shown()[0]));
+		act(() => screen.getByText('Cancel').click());
+		await settle();
+		expect(sends).toHaveLength(0);
+
+		act(() => mockRetryMessage(shown()[0]));
+		act(() => screen.getByTestId('take-over-confirm').click());
+		await settle();
+		expect(sends).toHaveLength(1);
+		clearMBAStatusCache();
+	});
+
+	it('sends a failed photo again', async () => {
+		const image = { link: 'https://media/1', caption: 'Our shop' };
+		stored[A] = [
+			{
+				...refusedMessage,
+				waba_payload: { ...refusedMessage.waba_payload, type: 'image', image },
+			},
+		];
+		await open(A);
+
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+
+		expect(sends.map(({ body }) => body)).toEqual([
+			{ wa_id: A, type: 'image', image },
+		]);
+		expect(queue()).toEqual([]);
+	});
+
+	it('sends the same key when a failed photo gets no answer again', async () => {
+		const image = { link: 'https://media/1' };
+		stored[A] = [
+			{
+				...refusedMessage,
+				waba_payload: { ...refusedMessage.waba_payload, type: 'image', image },
+			},
+		];
+		failures = ['no answer'];
+		await open(A);
+
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+		expect(queue()).toMatchObject([{ isFailed: true }]);
+		await retry();
+
+		expect(sends).toHaveLength(2);
+		expect(sends[0].key).toEqual(expect.stringMatching(/.+/));
+		expect(sends[1]).toEqual(sends[0]);
+		expect(queue()).toEqual([]);
+	});
+
+	it('tells why a template was refused when it is sent again', async () => {
+		stored[A] = [
+			{
+				...refusedMessage,
+				waba_payload: {
+					...refusedMessage.waba_payload,
+					type: 'template',
+					template: { name: 'offer', language: { code: 'en' } },
+				},
+			},
+		];
+		failures = [400];
+		await open(A);
+
+		act(() => mockRetryMessage(shown()[0]));
+		await settle();
+
+		expect(sends).toHaveLength(1);
+		expect(window.displayError).toHaveBeenCalledTimes(1);
 	});
 });
