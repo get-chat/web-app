@@ -32,6 +32,9 @@ const ChatMessageVoice: React.FC<Props> = ({ data }) => {
 	const [currentDuration, setCurrentDuration] = useState('0:00');
 	const audio = useRef<HTMLAudioElement>(null);
 	const range = useRef(null);
+	// Where the slider was put, while the whole recording loads
+	const pendingValue = useRef<number>();
+	const objectURL = useRef<string>();
 
 	const onChatMessageEvent = function (msg: string, data: any) {
 		if (data === 'pause') {
@@ -55,6 +58,13 @@ const ChatMessageVoice: React.FC<Props> = ({ data }) => {
 			};
 		}
 	}, []);
+
+	useEffect(
+		() => () => {
+			if (objectURL.current) URL.revokeObjectURL(objectURL.current);
+		},
+		[]
+	);
 
 	const pauseVoice = () => {
 		if (audio.current && range.current && !audio.current.paused) {
@@ -88,6 +98,8 @@ const ChatMessageVoice: React.FC<Props> = ({ data }) => {
 			}
 
 			const interval = setInterval(function () {
+				if (pendingValue.current !== undefined) return;
+
 				if (audio.current && range.current) {
 					const duration = audio.current.duration;
 					const currentTime = audio.current.currentTime;
@@ -124,13 +136,57 @@ const ChatMessageVoice: React.FC<Props> = ({ data }) => {
 	};
 
 	const changeDuration = (value: number) => {
-		if (audio.current && range.current && audio.current.duration !== Infinity) {
-			setProgress(value);
+		const element = audio.current;
+		if (!element || !range.current) return;
+
+		setProgress(value);
+		if (pendingValue.current !== undefined) {
+			pendingValue.current = value;
+			return;
+		}
+
+		// Not loaded yet
+		if (isNaN(element.duration)) return;
+
+		if (objectURL.current || isSeekable(element)) {
 			// The slider goes from 0 to 100
-			const nextCurrentTime = (audio.current.duration * value) / 100;
-			if (!isNaN(nextCurrentTime)) {
-				audio.current.currentTime = nextCurrentTime;
-			}
+			element.currentTime = (element.duration * value) / 100;
+			return;
+		}
+
+		pendingValue.current = value;
+		loadWhole(element);
+	};
+
+	const isSeekable = ({ duration, seekable }: HTMLAudioElement) =>
+		duration !== Infinity &&
+		seekable.length > 0 &&
+		seekable.end(seekable.length - 1) > 0;
+
+	// The API does not send parts of a received recording, and without them the
+	// browser cannot jump in it until it has all of it
+	const loadWhole = async (element: HTMLAudioElement) => {
+		try {
+			const response = await fetch(element.currentSrc);
+			if (!response.ok) throw new Error(`Status ${response.status}`);
+			const blob = await response.blob();
+			// Closed in the meantime
+			if (audio.current !== element) return;
+
+			const wasPlaying = !element.paused;
+			objectURL.current = URL.createObjectURL(blob);
+			element.src = objectURL.current;
+			await new Promise((resolve, reject) => {
+				element.addEventListener('loadedmetadata', resolve, { once: true });
+				element.addEventListener('error', reject, { once: true });
+			});
+			element.currentTime =
+				(element.duration * (pendingValue.current ?? 0)) / 100;
+			if (wasPlaying) await element.play();
+		} catch (error) {
+			console.error('Failed to load the whole recording', error);
+		} finally {
+			pendingValue.current = undefined;
 		}
 	};
 
