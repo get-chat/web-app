@@ -474,10 +474,21 @@ const Sidebar: React.FC<Props> = ({
 		filterWaiting,
 	]);
 
+	// For events and timers set up in an earlier render: with the filters of now
+	const listChatsRef = useRef<typeof listChats>(null!);
+	const retrieveChatRef = useRef<typeof retrieveChat>(null!);
+	// The chats that got messages since the last load of the whole list began:
+	// its answer may not have them yet
+	const changedWaIdsRef = useRef(new Set<string>());
+	useLayoutEffect(() => {
+		listChatsRef.current = listChats;
+		retrieveChatRef.current = retrieveChat;
+	});
+
 	useEffect(() => {
 		const onForceRefreshChatList = function (msg: string, data: any) {
 			// Force refresh chat list
-			listChats(false, undefined, true);
+			listChatsRef.current(false, undefined, true);
 		};
 
 		const forceRefreshChatListEventToken = PubSub.subscribe(
@@ -488,7 +499,7 @@ const Sidebar: React.FC<Props> = ({
 		return () => {
 			PubSub.unsubscribe(forceRefreshChatListEventToken);
 		};
-	}, [waId]);
+	}, []);
 
 	useEffect(() => {
 		// New chatMessages
@@ -496,7 +507,8 @@ const Sidebar: React.FC<Props> = ({
 			// We don't need to update if chats are filtered
 			if (keyword.trim().length === 0) {
 				let newMissingChats: string[] = [];
-				const nextState = { ...chats };
+				// Not the rendered ones: another event may have changed them since
+				const nextState = { ...store.getState().chats.value };
 				let changedAny = false;
 
 				Object.entries(data).forEach((message) => {
@@ -505,6 +517,8 @@ const Sidebar: React.FC<Props> = ({
 					const chatMessageWaId = chatMessage.customer_wa_id;
 
 					const chatKey = CHAT_KEY_PREFIX + chatMessageWaId;
+
+					changedWaIdsRef.current.add(chatMessageWaId);
 
 					// New chat, incoming or outgoing message
 					// Check if chat with waId already exists
@@ -574,8 +588,14 @@ const Sidebar: React.FC<Props> = ({
 							document.visibilityState === 'hidden' ||
 							isBlurred)
 					) {
-						const preparedNewMessages = { ...newMessages };
-						if (chatMessageWaId && newMessages[chatMessageWaId] === undefined) {
+						// With the messages counted before it in this same event
+						const preparedNewMessages = {
+							...store.getState().newMessages.value,
+						};
+						if (
+							chatMessageWaId &&
+							preparedNewMessages[chatMessageWaId] === undefined
+						) {
 							preparedNewMessages[chatMessageWaId] = new NewMessageModel(
 								chatMessageWaId,
 								0
@@ -629,14 +649,14 @@ const Sidebar: React.FC<Props> = ({
 		return () => {
 			PubSub.unsubscribe(newChatMessagesEventToken);
 		};
-	}, [waId, isBlurred, chats, newMessages, missingChats, keyword]);
+	}, [waId, isBlurred, keyword]);
 
 	useEffect(() => {
 		const onChatAssignment = function (msg: string, data: any) {
 			// Handle event inside helper method
 			const result = handleChatAssignmentEvent(
 				currentUser,
-				{ ...chats },
+				{ ...store.getState().chats.value },
 				data,
 				filterWaiting
 			);
@@ -671,7 +691,7 @@ const Sidebar: React.FC<Props> = ({
 		return () => {
 			PubSub.unsubscribe(chatAssignmentEventToken);
 		};
-	}, [chats, missingChats, filterWaiting, keyword]);
+	}, [currentUser, filterWaiting, keyword]);
 
 	useEffect(() => {
 		let intervalId = setInterval(function () {
@@ -680,7 +700,7 @@ const Sidebar: React.FC<Props> = ({
 					console.log(
 						`A new message is received from ${chatMessageWaId} but this chat is not loaded yet. Retrieving chat via API.`
 					);
-					retrieveChat(chatMessageWaId);
+					retrieveChatRef.current(chatMessageWaId);
 				});
 			}
 		}, 2000);
@@ -698,7 +718,7 @@ const Sidebar: React.FC<Props> = ({
 			data: WhatsAppGroupUpdateEvent
 		) {
 			if (data.wa_id && keyword.trim().length === 0) {
-				retrieveChat(data.wa_id);
+				retrieveChatRef.current(data.wa_id);
 			}
 		};
 
@@ -710,14 +730,7 @@ const Sidebar: React.FC<Props> = ({
 		return () => {
 			PubSub.unsubscribe(token);
 		};
-	}, [
-		chats,
-		keyword,
-		filterAssignedToMe,
-		filterAssignedGroupId,
-		filterIsGroup,
-		filterWaiting,
-	]);
+	}, [keyword]);
 
 	useEffect(() => {
 		const chatsContainerCopy = chatListRef.current;
@@ -797,6 +810,8 @@ const Sidebar: React.FC<Props> = ({
 
 		setLoadingChats(true);
 
+		if (replaceAll) changedWaIdsRef.current.clear();
+
 		// Convert dates to Unix timestamps
 		const messagesSinceTime = filterStartDate
 			? convertDateToUnixTimestamp(filterStartDate)
@@ -849,6 +864,7 @@ const Sidebar: React.FC<Props> = ({
 		// Store
 		if (replaceAll) {
 			dispatch(setChats(chatList));
+			changedWaIdsRef.current.forEach((item) => retrieveChatRef.current(item));
 		} else {
 			dispatch(addChats(chatList));
 		}
@@ -862,7 +878,13 @@ const Sidebar: React.FC<Props> = ({
 		const preparedNewMessages: { [key: string]: NewMessageModel } = {};
 		data.results.forEach((newMessage: any) => {
 			const newWaId = newMessage.contact.waba_payload.wa_id;
-			const newAmount = newMessage.new_messages;
+			let newAmount = newMessage.new_messages;
+			if (replaceAll && changedWaIdsRef.current.has(newWaId)) {
+				newAmount = Math.max(
+					newAmount,
+					store.getState().newMessages.value[newWaId]?.newMessages ?? 0
+				);
+			}
 			const prepared = new NewMessageModel(newWaId, newAmount);
 			preparedNewMessages[prepared.waId] = prepared;
 		});
@@ -889,7 +911,7 @@ const Sidebar: React.FC<Props> = ({
 						hasAnyNewMessages = true;
 
 						// There can be multiple new chats, we take first one
-						if (chatMessageWaId === newMsgWaId) chatMessageWaId = newMsgWaId;
+						if (!chatMessageWaId) chatMessageWaId = newMsgWaId;
 					}
 				}
 			});
@@ -907,7 +929,7 @@ const Sidebar: React.FC<Props> = ({
 				);
 			}
 		} else {
-			dispatch(setNewMessages({ ...newMessages, ...preparedNewMessages }));
+			dispatch(mergeNewMessages(preparedNewMessages));
 		}
 
 		setLoadingMoreChats(false);
@@ -946,13 +968,20 @@ const Sidebar: React.FC<Props> = ({
 				}
 			}
 
-			const prevState: ChatList = { ...chats };
+			// The list of now: it may have changed while this chat was loading
+			const prevState: ChatList = { ...store.getState().chats.value };
 			prevState[CHAT_KEY_PREFIX + chatWaId] = data;
 			const sortedNextState = sortChats(prevState);
 
 			dispatch(setChats({ ...sortedNextState }));
-		} catch (error) {
+		} catch (error: any | AxiosError) {
 			console.error(error);
+			// Not for this user, or gone: asking again would not help
+			if ([403, 404].includes(error?.response?.status)) {
+				setMissingChats((prevState) =>
+					prevState.filter((item) => item !== chatWaId)
+				);
+			}
 		}
 	};
 

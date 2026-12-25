@@ -23,7 +23,7 @@ import {
 	EVENT_TOPIC_CHAT_MESSAGE_STATUS_CHANGE,
 	EVENT_TOPIC_CHAT_TAGGING,
 	EVENT_TOPIC_DISPLAY_ERROR,
-	EVENT_TOPIC_FORCE_REFRESH_CHAT,
+	EVENT_TOPIC_CATCH_UP_CHAT,
 	EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST,
 	EVENT_TOPIC_MARKED_AS_RECEIVED,
 	EVENT_TOPIC_NEW_CHAT_MESSAGES,
@@ -315,6 +315,11 @@ const Main: React.FC = () => {
 		}
 	};
 
+	const loadMissedEvents = () => {
+		PubSub.publish(EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST, true);
+		PubSub.publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+	};
+
 	const goToChatByWaId = (_waId: string) => {
 		navigate(`${getChatPath(_waId)}${location.search}`);
 	};
@@ -433,6 +438,8 @@ const Main: React.FC = () => {
 				loadingProgress: 0,
 				loadingComponent: '',
 				isInitialResourceFailed: false,
+				// The focus of the login page was not tracked
+				isBlurred: false,
 			})
 		);
 
@@ -484,11 +491,7 @@ const Main: React.FC = () => {
 
 		const handleBrowserOnline = () => {
 			dispatch(setState({ isBrowserOffline: false }));
-
-			// Force refresh chat list
-			PubSub.publish(EVENT_TOPIC_FORCE_REFRESH_CHAT_LIST, true);
-			// Force refresh chat
-			PubSub.publish(EVENT_TOPIC_FORCE_REFRESH_CHAT, true);
+			loadMissedEvents();
 		};
 
 		// A missed websocket event must not keep a stale access mode
@@ -598,6 +601,7 @@ const Main: React.FC = () => {
 				wsSpan?.setAttribute('connection_status', 'opened');
 				wsSpan?.setAttribute('connected_at', new Date().toISOString());
 
+				const isReconnected = hasConnectedOnce;
 				hasConnectedOnce = true;
 
 				// Update state
@@ -613,13 +617,17 @@ const Main: React.FC = () => {
 					const differenceInMinutes =
 						Math.abs(now.getTime() - socketClosedAt.getTime()) / 1000 / 60;
 
-					// If window was blurred for more than 5 minutes
+					// E.g. the computer was asleep: load the whole app again
 					if (differenceInMinutes >= 5) {
 						window.location.reload();
-					} else {
-						socketClosedAt = undefined;
+						return;
 					}
+
+					socketClosedAt = undefined;
 				}
+
+				// The events sent while it was closed are not sent again
+				if (isReconnected) loadMissedEvents();
 			});
 
 			ws.addEventListener('close', (event) => {

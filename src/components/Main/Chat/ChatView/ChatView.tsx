@@ -28,6 +28,7 @@ import {
 	EVENT_TOPIC_EMOJI_PICKER_VISIBILITY,
 	EVENT_TOPIC_FOCUS_MESSAGE_INPUT,
 	EVENT_TOPIC_INSERT_INTO_COMPOSER,
+	EVENT_TOPIC_CATCH_UP_CHAT,
 	EVENT_TOPIC_FORCE_REFRESH_CHAT,
 	EVENT_TOPIC_GO_TO_MSG_ID,
 	EVENT_TOPIC_MARKED_AS_RECEIVED,
@@ -234,6 +235,7 @@ const ChatView: React.FC<Props> = (props) => {
 		isSavedResponsesVisible,
 		isInteractiveMessagesVisible,
 		currentWhatsAppGroup,
+		isBlurred,
 	} = useAppSelector((state) => state.UI);
 	const isTenantReadOnly = useIsTenantReadOnly();
 	const isUserActionsRestricted = useIsUserActionsRestricted();
@@ -328,6 +330,9 @@ const ChatView: React.FC<Props> = (props) => {
 		isNoteMode,
 	});
 
+	const messagesRef = useRef(messages);
+	messagesRef.current = messages;
+
 	const [isLoadingMoreMessages, setLoadingMoreMessages] = useState(false);
 
 	// Owned by the load path: set inside the same flushSync that commits
@@ -351,6 +356,13 @@ const ChatView: React.FC<Props> = (props) => {
 	// The open chat and its composer, for a request that started before
 	const waIdRef = useRef(waId);
 	waIdRef.current = waId;
+
+	const isBlurredRef = useRef(isBlurred);
+	isBlurredRef.current = isBlurred;
+	const isWatched = () =>
+		document.visibilityState === 'visible' && !isBlurredRef.current;
+	// When the last message shown while nobody was looking was sent
+	const unwatchedTimestampRef = useRef<number>();
 	const composerRef = useRef({ input, isNoteMode });
 	composerRef.current = { input, isNoteMode };
 	// The chats a note is being saved in
@@ -377,6 +389,8 @@ const ChatView: React.FC<Props> = (props) => {
 	isAtBottomRef.current = isAtBottom;
 
 	const [lastMessageId, setLastMessageId] = useState<string>();
+	const lastMessageIdRef = useRef(lastMessageId);
+	lastMessageIdRef.current = lastMessageId;
 
 	const [chosenTemplate, setChosenTemplate] = useState<Template>();
 	const [isSendTemplateDialogVisible, setSendTemplateDialogVisible] =
@@ -646,6 +660,7 @@ const ChatView: React.FC<Props> = (props) => {
 	useEffect(() => {
 		setLoaded(false);
 		setInitialMessagesRendered(false);
+		unwatchedTimestampRef.current = undefined;
 
 		// Clear values for next route
 		setPerson(undefined);
@@ -692,6 +707,21 @@ const ChatView: React.FC<Props> = (props) => {
 			abortControllerRef.current = new AbortController();
 		};
 	}, [waId]);
+
+	useEffect(() => {
+		const markUnwatched = () => {
+			const timestamp = unwatchedTimestampRef.current;
+			if (timestamp === undefined || !isWatched()) return;
+			if (canSeeLastMessage(messagesContainer.current)) {
+				doMarkAsReceived(timestamp);
+			}
+		};
+
+		markUnwatched();
+		document.addEventListener('visibilitychange', markUnwatched);
+		return () =>
+			document.removeEventListener('visibilitychange', markUnwatched);
+	}, [waId, isBlurred]);
 
 	useEffect(() => {
 		dispatch(setState({ chosenContact: person }));
@@ -789,7 +819,10 @@ const ChatView: React.FC<Props> = (props) => {
 					} else if (isAtBottom) {
 						setScrollButtonVisible(false);
 
-						if (currentNewMessages > 0) {
+						if (
+							currentNewMessages > 0 ||
+							unwatchedTimestampRef.current !== undefined
+						) {
 							const lastMessage = getLastObject(messages);
 							if (lastMessage) {
 								doMarkAsReceived(getMessageTimestamp(lastMessage) ?? -1);
@@ -868,91 +901,88 @@ const ChatView: React.FC<Props> = (props) => {
 	useEffect(() => {
 		// New messages
 		const onNewMessages = function (msg: string, data: ChatMessageList) {
-			if (data && isLoaded) {
-				flushSync(() => {
-					let hasAnyIncomingMsg = false;
+			if (!data || !isLoaded) return;
 
-					setMessages((prevState) => {
-						let newState = { ...prevState };
-						const preparedMessages: ChatMessageList = {};
+			const preparedMessages: ChatMessageList = Object.fromEntries(
+				Object.entries(data).filter(
+					([, message]) => waId === message?.customer_wa_id
+				)
+			);
+			const lastMessage = getLastObject(preparedMessages) as
+				| Message
+				| undefined;
 
-						Object.entries(data).forEach((messageEntry) => {
-							const messageWabaId = messageEntry[0];
-							const message = messageEntry[1];
+			flushSync(() => {
+				if (lastMessage) showNewMessages(preparedMessages, lastMessage);
 
-							if (waId === message?.customer_wa_id) {
-								preparedMessages[messageWabaId] = message;
+				// Reactions
+				const preparedReactions = prepareReactions(data);
+				setReactions((prevState) =>
+					mergeReactionLists(prevState, preparedReactions)
+				);
+			});
+		};
 
-								if (!message.from_us) {
-									hasAnyIncomingMsg = true;
-								}
-							}
-						});
+		const showNewMessages = (
+			preparedMessages: ChatMessageList,
+			lastMessage: Message
+		) => {
+			const lastMessageTimestamp = getMessageTimestamp(lastMessage);
+			const hasAnyIncomingMsg = Object.values(preparedMessages).some(
+				(message) => !message.from_us
+			);
 
-						if (getObjLength(preparedMessages) > 0) {
-							const lastMessage = getLastObject(preparedMessages) as Message;
+			if (hasAnyIncomingMsg) {
+				setPerson(
+					(prevState) =>
+						mergeMessagingWindow(
+							{
+								...prevState,
+								last_message_timestamp: lastMessageTimestamp,
+							},
+							lastMessage.contact
+						) as Person
+				);
 
-							// Replace messages displayed with internal id
-							newState = {
-								...withoutQueuedVersions(prevState, preparedMessages),
-								...preparedMessages,
-							};
-
-							const lastMessageTimestamp = getMessageTimestamp(lastMessage);
-
-							if (hasAnyIncomingMsg) {
-								setPerson(
-									(prevState) =>
-										mergeMessagingWindow(
-											{
-												...prevState,
-												last_message_timestamp: lastMessageTimestamp,
-											},
-											lastMessage.contact
-										) as Person
-								);
-
-								// Chat is not expired anymore
-								setExpired(false);
-							}
-
-							if (isAtBottom) {
-								const prevScrollTop = messagesContainer.current?.scrollTop;
-								const prevScrollHeight =
-									messagesContainer.current?.scrollHeight;
-								const isCurrentlyLastMessageVisible = isLastMessageVisible();
-
-								if (!isCurrentlyLastMessageVisible) {
-									persistScrollStateFromBottom(prevScrollHeight, prevScrollTop);
-									displayScrollButton();
-								}
-
-								if (hasAnyIncomingMsg) {
-									// Mark new message as received if visible
-									if (canSeeLastMessage(messagesContainer.current)) {
-										doMarkAsReceived(lastMessageTimestamp ?? -1);
-									} else {
-										setCurrentNewMessages((prevState) => prevState + 1);
-									}
-								}
-							} else {
-								setCurrentNewMessages((prevState) => prevState + 1);
-							}
-
-							// Update last message id
-							setLastMessageId(lastMessage.waba_payload?.id ?? lastMessage.id);
-						}
-
-						return newState;
-					});
-
-					// Reactions
-					const preparedReactions = prepareReactions(data);
-					setReactions((prevState) =>
-						mergeReactionLists(prevState, preparedReactions)
-					);
-				});
+				// Chat is not expired anymore
+				setExpired(false);
 			}
+
+			// Without a last message the chat is still being opened: its latest
+			// messages are the ones shown
+			if (isAtBottom || lastMessageIdRef.current === undefined) {
+				// Replace messages displayed with internal id
+				setMessages((prevState) => ({
+					...withoutQueuedVersions(prevState, preparedMessages),
+					...preparedMessages,
+				}));
+
+				if (!isLastMessageVisible()) displayScrollButton();
+
+				if (hasAnyIncomingMsg) {
+					// Mark new message as received if visible
+					if (canSeeLastMessage(messagesContainer.current)) {
+						doMarkAsReceived(lastMessageTimestamp ?? -1);
+					} else {
+						setCurrentNewMessages((prevState) => prevState + 1);
+					}
+				}
+			} else if (
+				Object.values(preparedMessages).some(
+					({ id }) => generateMessageInternalId(id) in messagesRef.current
+				)
+			) {
+				// Sent from here, after older history: load what is in between
+				loadLatestMessages();
+			} else {
+				// After older history it would hide that messages in between are not
+				// loaded. It loads with them, on scrolling down.
+				setCurrentNewMessages((prevState) => prevState + 1);
+				displayScrollButton();
+			}
+
+			// Update last message id
+			setLastMessageId(lastMessage.waba_payload?.id ?? lastMessage.id);
 		};
 
 		const newChatMessagesEventToken = PubSub.subscribe(
@@ -1197,7 +1227,48 @@ const ChatView: React.FC<Props> = (props) => {
 			onForceRefreshChat
 		);
 
+		const onCatchUpChat = () => {
+			if (!waId || !isLoaded) return;
+
+			retrieveChat();
+			doRetrievePerson(false);
+
+			// Reading older messages: they stay, and the new ones load on
+			// scrolling down
+			if (!isAtBottom || !canSeeLastMessage(messagesContainer.current)) {
+				checkForNewerMessages();
+				return;
+			}
+
+			loadLatestMessages((latestMessages) => {
+				if (waIdRef.current !== waId) return;
+
+				// One that arrived while these were loading was replaced by them
+				const arrivedId = lastMessageIdRef.current;
+				if (
+					arrivedId !== lastMessageId &&
+					arrivedId !== undefined &&
+					!(arrivedId in latestMessages)
+				) {
+					PubSub.publish(EVENT_TOPIC_CATCH_UP_CHAT, true);
+					return;
+				}
+
+				storeLastMessageId(latestMessages);
+				const lastMessage = getLastObject(latestMessages);
+				if (lastMessage) {
+					doMarkAsReceived(getMessageTimestamp(lastMessage) ?? -1);
+				}
+			});
+		};
+
+		const catchUpChatEventToken = PubSub.subscribe(
+			EVENT_TOPIC_CATCH_UP_CHAT,
+			onCatchUpChat
+		);
+
 		return () => {
+			PubSub.unsubscribe(catchUpChatEventToken);
 			PubSub.unsubscribe(newChatMessagesEventToken);
 			PubSub.unsubscribe(chatMessageStatusChangeEventToken);
 			PubSub.unsubscribe(chatAssignmentEventToken);
@@ -1286,17 +1357,25 @@ const ChatView: React.FC<Props> = (props) => {
 		setScrollButtonVisible(true);
 	};
 
-	// Replaces the messages shown with the latest ones
-	const loadLatestMessages = () =>
-		listMessages(
-			false,
-			undefined,
-			undefined,
-			undefined,
-			undefined,
-			false,
-			true
+	const storeLastMessageId = (latestMessages: ChatMessageList) => {
+		// Not a note: once deleted, the latest messages would no longer count
+		// as loaded
+		const lastMessage = Object.values(latestMessages)
+			.filter((message) => !message.note)
+			.pop();
+		setLastMessageId(
+			lastMessage
+				? lastMessage.waba_payload?.id ??
+						generateMessageInternalId(lastMessage.id)
+				: NO_MESSAGES
 		);
+	};
+
+	// Replaces the messages shown with the latest ones
+	const loadLatestMessages = (
+		callback?: (preparedMessages: ChatMessageList) => void
+	) =>
+		listMessages(false, callback, undefined, undefined, undefined, false, true);
 
 	const handleScrollButtonClick = () => {
 		if (isAtBottom) {
@@ -1647,17 +1726,7 @@ const ChatView: React.FC<Props> = (props) => {
 				listMessages(true, function (preparedMessages: ChatMessageList) {
 					// Another chat was opened in the meantime
 					if (waIdRef.current !== waId) return;
-					// Not a note: once deleted, the latest messages would no
-					// longer count as loaded
-					const lastPreparedMessage = Object.values(preparedMessages)
-						.filter((message) => !message.note)
-						.pop();
-					setLastMessageId(
-						lastPreparedMessage
-							? lastPreparedMessage.waba_payload?.id ??
-									generateMessageInternalId(lastPreparedMessage.id)
-							: NO_MESSAGES
-					);
+					storeLastMessageId(preparedMessages);
 
 					// Scroll to message if goToMessageId is defined
 					const goToMessage = location.state?.goToMessage as
@@ -1849,6 +1918,24 @@ const ChatView: React.FC<Props> = (props) => {
 			if (isInitial && !axios.isCancel(error)) {
 				window.displayCustomError('Failed to load messages!');
 			}
+		}
+	};
+
+	// Whether messages came after the ones shown, without loading them
+	const checkForNewerMessages = async () => {
+		try {
+			const { results } = await fetchMessages(
+				{ wa_id: waId ?? '', limit: 1 },
+				abortControllerRef.current?.signal
+			);
+			if (waIdRef.current !== waId) return;
+			const latestMessage = prepareMessageList(results);
+			const [key] = Object.keys(latestMessage);
+			if (key === undefined) return;
+			storeLastMessageId(latestMessage);
+			if (!(key in messagesRef.current)) displayScrollButton();
+		} catch (error) {
+			console.error(error);
 		}
 	};
 
@@ -2519,6 +2606,14 @@ const ChatView: React.FC<Props> = (props) => {
 	};
 
 	const doMarkAsReceived = async (timestamp: number) => {
+		// It sends the customer a read receipt, so not while nobody is looking:
+		// it is marked once somebody is back
+		if (!isWatched()) {
+			unwatchedTimestampRef.current = timestamp;
+			return;
+		}
+		unwatchedTimestampRef.current = undefined;
+
 		try {
 			await markAsReceived(
 				{
