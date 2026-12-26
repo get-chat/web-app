@@ -7,9 +7,8 @@ import { statusIconClassName } from '@src/components/Main/Chat/ChatMessage/messa
 import Moment from 'react-moment';
 
 import ChatMessageTypeIcon from '../Main/Chat/ChatMessage/ChatMessageTypeIcon';
-import PrintMessage from '../PrintMessage';
+import SearchMessagePreview from '@src/components/SearchMessage/SearchMessagePreview';
 import {
-	getMessageCaption,
 	getMessageTimestamp,
 	getSenderName,
 	isDeliveredOrRead,
@@ -82,12 +81,7 @@ const SearchMessageResult: React.FC<Props> = ({
 							type={data.waba_payload?.type ?? MessageType.none}
 						/>
 					</span>
-					<PrintMessage
-						message={
-							data.waba_payload?.text?.body ?? getMessageCaption(data) ?? ''
-						}
-						highlightText={keyword}
-					/>
+					<SearchMessagePreview message={data} keyword={keyword} />
 				</div>
 			</div>
 		</div>

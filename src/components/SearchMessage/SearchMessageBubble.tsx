@@ -9,10 +9,9 @@ import {
 	statusIconClassName,
 } from '@src/components/Main/Chat/ChatMessage/messageBubble';
 import ChatMessageTypeIcon from '@src/components/Main/Chat/ChatMessage/ChatMessageTypeIcon';
-import PrintMessage from '@src/components/PrintMessage';
+import SearchMessagePreview from '@src/components/SearchMessage/SearchMessagePreview';
 import {
 	getEchoOriginLabel,
-	getMessageCaption,
 	getMessageTimestamp,
 	getSenderName,
 	isDeliveredOrRead,
@@ -42,7 +41,6 @@ const SearchMessageBubble: React.FC<Props> = ({
 	const { t } = useTranslation();
 
 	const type = message.waba_payload?.type ?? MessageType.none;
-	const text = message.waba_payload?.text?.body ?? getMessageCaption(message);
 	const echoOriginLabel = getEchoOriginLabel(message);
 
 	return (
@@ -90,13 +88,11 @@ const SearchMessageBubble: React.FC<Props> = ({
 				<span className="[&_.app-icon]:me-1 [&_.app-icon]:size-[0.9em]! [&_.app-icon]:align-[-0.1em] [&_.app-icon]:text-ink/45!">
 					<ChatMessageTypeIcon type={type} />
 				</span>
-				{text ? (
-					<PrintMessage
-						className="[word-break:break-word]"
-						message={text}
-						highlightText={keyword}
-					/>
-				) : null}
+				<SearchMessagePreview
+					className="[word-break:break-word]"
+					message={message}
+					keyword={keyword}
+				/>
 
 				{/* The time (and ticks for sent messages), as in the chat */}
 				<span className="float-end mt-1 ms-2.5 flex items-center text-[length:x-small] text-ink/60">
