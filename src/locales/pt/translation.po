@@ -2203,3 +2203,27 @@ msgstr "Este atalho já é usado por um comando."
 
 msgid "Another saved response already uses this shortcut."
 msgstr "Outra resposta rápida já usa este atalho."
+
+msgid "Draft reply"
+msgstr "Rascunho de resposta"
+
+msgid "Draft"
+msgstr "Rascunho"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Use"
+msgstr "Usar"
+
+msgid "The draft could not be discarded."
+msgstr "Não foi possível descartar o rascunho."
+
+msgid "There are newer messages than this draft."
+msgstr "Há mensagens mais recentes do que este rascunho."
+
+msgid "Leave the note to use this draft."
+msgstr "Saia da nota para usar este rascunho."
+
+msgid "The 24-hour window is closed, so this draft cannot be sent."
+msgstr "A janela de 24 horas está fechada, então este rascunho não pode ser enviado."

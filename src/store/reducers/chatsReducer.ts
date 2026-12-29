@@ -3,6 +3,8 @@ import { CHAT_KEY_PREFIX } from '@src/Constants';
 import { ChatList } from '@src/types/chats';
 import { ContactSavedName } from '@src/types/persons';
 import { ThreadController } from '@src/types/chatHandover';
+import { ChatDraftEvent } from '@src/types/chatDrafts';
+import { applyChatDraftEvent } from '@src/helpers/ChatDraftHelper';
 
 interface ChatsState {
 	value: ChatList;
@@ -109,6 +111,17 @@ const chatsSlice = createSlice({
 				state.value = { ...state.value };
 			}
 		},
+		setChatDraft: (state, action: PayloadAction<ChatDraftEvent>) => {
+			const existingChat = state.value[CHAT_KEY_PREFIX + action.payload.wa_id];
+			if (existingChat) {
+				existingChat.draft = applyChatDraftEvent(
+					existingChat.draft,
+					action.payload
+				);
+				// Trigger update
+				state.value = { ...state.value };
+			}
+		},
 		setChatSavedNames: (state, action: PayloadAction<ContactSavedName[]>) => {
 			let isChanged = false;
 			action.payload.forEach(({ wa_id, saved_name, initials }) => {
@@ -137,6 +150,7 @@ export const {
 	setChatResolved,
 	setChatBlocked,
 	setChatThreadController,
+	setChatDraft,
 	setChatSavedNames,
 } = chatsSlice.actions;
 

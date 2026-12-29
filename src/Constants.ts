@@ -27,6 +27,7 @@ export const EVENT_TOPIC_CHAT_ASSIGNMENT = 'chat_assignment';
 export const EVENT_TOPIC_CHAT_TAGGING = 'chat_tagging';
 export const EVENT_TOPIC_CHAT_HANDOVER = 'chat_handover';
 export const EVENT_TOPIC_CHAT_NOTE = 'chat_note';
+export const EVENT_TOPIC_CHAT_DRAFT = 'chat_draft';
 export const EVENT_TOPIC_MENTION = 'mention';
 export const EVENT_TOPIC_COMPOSING = 'composing';
 export const EVENT_TOPIC_UNSUPPORTED_FILE = 'unsupported_file';

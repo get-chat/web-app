@@ -2484,3 +2484,27 @@ msgstr "هذا الاختصار مستخدم بالفعل لأحد الأوام�
 
 msgid "Another saved response already uses this shortcut."
 msgstr "يستخدم رد سريع آخر هذا الاختصار بالفعل."
+
+msgid "Draft reply"
+msgstr "مسودة رد"
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Discard"
+msgstr "تجاهل"
+
+msgid "Use"
+msgstr "استخدام"
+
+msgid "The draft could not be discarded."
+msgstr "تعذّر تجاهل المسودة."
+
+msgid "There are newer messages than this draft."
+msgstr "توجد رسائل أحدث من هذه المسودة."
+
+msgid "Leave the note to use this draft."
+msgstr "اخرج من الملاحظة لاستخدام هذه المسودة."
+
+msgid "The 24-hour window is closed, so this draft cannot be sent."
+msgstr "نافذة الـ 24 ساعة مغلقة، لذا لا يمكن إرسال هذه المسودة."

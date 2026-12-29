@@ -2248,3 +2248,27 @@ msgstr "Tego skrótu używa już polecenie."
 
 msgid "Another saved response already uses this shortcut."
 msgstr "Tego skrótu używa już inna szybka odpowiedź."
+
+msgid "Draft reply"
+msgstr "Szkic odpowiedzi"
+
+msgid "Draft"
+msgstr "Szkic"
+
+msgid "Discard"
+msgstr "Odrzuć"
+
+msgid "Use"
+msgstr "Użyj"
+
+msgid "The draft could not be discarded."
+msgstr "Nie udało się odrzucić szkicu."
+
+msgid "There are newer messages than this draft."
+msgstr "Są wiadomości nowsze niż ten szkic."
+
+msgid "Leave the note to use this draft."
+msgstr "Wyjdź z notatki, aby użyć tego szkicu."
+
+msgid "The 24-hour window is closed, so this draft cannot be sent."
+msgstr "Okno 24-godzinne jest zamknięte, więc tego szkicu nie można wysłać."

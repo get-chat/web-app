@@ -6,6 +6,7 @@ export default {
 	subscribe: mockSubscribe,
 	unsubscribe: mockUnsubscribe,
 	publish: mockPublish,
+	publishSync: mockPublish,
 };
 
 export { mockSubscribe, mockUnsubscribe, mockPublish };

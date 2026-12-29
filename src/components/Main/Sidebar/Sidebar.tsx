@@ -81,6 +81,7 @@ import {
 } from '@src/helpers/SidebarHelper';
 import { useIsUserActionsRestricted } from '@src/hooks/useIsUserActionsRestricted';
 import { setFilterTagId } from '@src/store/reducers/filterTagIdReducer';
+import { collectChatDraftEvents } from '@src/helpers/ChatDraftHelper';
 import { setChatsCount } from '@src/store/reducers/chatsCountReducer';
 import { useAppDispatch, useAppSelector } from '@src/store/hooks';
 import SellIcon from '@src/components/icons/Sell';
@@ -833,6 +834,7 @@ const Sidebar: React.FC<Props> = ({
 			: undefined;
 
 		const signal = abortControllerRef.current?.signal;
+		const draftEvents = collectChatDraftEvents();
 
 		try {
 			const data = await fetchChats(
@@ -859,7 +861,11 @@ const Sidebar: React.FC<Props> = ({
 				dynamicFilters,
 				signal
 			);
-			processChatsData(data, isInitial, replaceAll);
+			processChatsData(
+				{ ...data, results: data.results.map(draftEvents.applyTo) },
+				isInitial,
+				replaceAll
+			);
 		} catch (error: any | AxiosError) {
 			console.error(error);
 			setLoadingMoreChats(false);
@@ -875,6 +881,8 @@ const Sidebar: React.FC<Props> = ({
 					);
 				}
 			}
+		} finally {
+			draftEvents.stop();
 		}
 	};
 
@@ -972,8 +980,9 @@ const Sidebar: React.FC<Props> = ({
 	const retrieveChat = async (chatWaId: string) => {
 		const chatKey = CHAT_KEY_PREFIX + chatWaId;
 		const previousChat = store.getState().chats.value[chatKey];
+		const draftEvents = collectChatDraftEvents();
 		try {
-			const data = await fetchChat(chatWaId);
+			const data = draftEvents.applyTo(await fetchChat(chatWaId));
 			// Remove this chat from missing chats list
 			setMissingChats((prevState) =>
 				prevState.filter((item) => item !== chatWaId)
@@ -1022,6 +1031,8 @@ const Sidebar: React.FC<Props> = ({
 					prevState.filter((item) => item !== chatWaId)
 				);
 			}
+		} finally {
+			draftEvents.stop();
 		}
 	};
 

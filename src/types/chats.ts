@@ -4,6 +4,7 @@ import { User } from '@src/types/users';
 import { Person } from '@src/types/persons';
 import { WhatsAppGroup } from '@src/types/whatsappGroups';
 import { ThreadController } from '@src/types/chatHandover';
+import { ChatDraft } from '@src/types/chatDrafts';
 
 export interface Chat {
 	contact: Person;
@@ -23,6 +24,8 @@ export interface Chat {
 	// Who answers the chat on a number with Meta Business Agent; null when
 	// the agent was never involved in it
 	thread_controller?: ThreadController | null;
+	// A prepared reply that waits for someone to send it (GC-125)
+	draft?: ChatDraft | null;
 }
 
 export interface FetchChatsParams {
