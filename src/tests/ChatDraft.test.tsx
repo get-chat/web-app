@@ -18,12 +18,18 @@ import { ChatDraft, ChatDraftEvent } from '@src/types/chatDrafts';
 import { Chat } from '@src/types/chats';
 import {
 	applyChatDraftEvent,
+	collectChatDraftEvents,
 	hasNewerMessages,
 } from '@src/helpers/ChatDraftHelper';
 import chatsReducer, {
 	setChatDraft,
 	setChats,
 } from '@src/store/reducers/chatsReducer';
+import {
+	getMessageDraft,
+	getUsedChatDraft,
+	initStorageType,
+} from '@src/helpers/StorageHelper';
 import { translateHTMLInputToText } from '@src/helpers/Helpers';
 
 jest.unmock('pubsub-js');
@@ -159,6 +165,9 @@ describe('The draft reply of a chat', () => {
 	let token: string;
 
 	beforeEach(() => {
+		window.localStorage.clear();
+		initStorageType();
+		(getMessageDraft as jest.Mock).mockReset();
 		mockDiscard.mockReset().mockResolvedValue(undefined);
 		window.displayCustomError = jest.fn();
 		published = [];
@@ -224,7 +233,73 @@ describe('The draft reply of a chat', () => {
 		expect(mockDiscard).not.toHaveBeenCalled();
 	});
 
-	it('is recognised by its text, e.g. after a reload', async () => {
+	it('is not offered again while its reply waits for a retry', async () => {
+		render(<Harness />);
+		use();
+		send();
+		act(() => sent!.onComplete(true));
+		expect(card()).toBeNull();
+		// The retry goes out
+		await act(async () => {
+			sent!.onSuccess();
+			sent!.onComplete();
+		});
+		expect(mockDiscard).toHaveBeenCalledWith(A, 'r1');
+		expect(card()).toBeNull();
+	});
+
+	it('is not offered again once sent, also when discarding it fails', async () => {
+		jest.spyOn(console, 'error').mockImplementation(() => undefined);
+		mockDiscard.mockRejectedValue(new Error('offline'));
+		render(<Harness />);
+		use();
+		send();
+		jest.useFakeTimers();
+		try {
+			await act(async () => {
+				sent!.onSuccess();
+				sent!.onComplete();
+			});
+			expect(mockDiscard).toHaveBeenCalledTimes(1);
+			expect(window.displayCustomError).not.toHaveBeenCalled();
+			await act(async () => {
+				await jest.advanceTimersByTimeAsync(20000);
+			});
+		} finally {
+			jest.useRealTimers();
+		}
+		expect(mockDiscard).toHaveBeenCalledTimes(3);
+		expect(window.displayCustomError).toHaveBeenCalledTimes(1);
+		expect(card()).toBeNull();
+	});
+
+	it('is still known after a reload, also edited', async () => {
+		const { unmount } = render(<Harness />);
+		use();
+		await type('Edited');
+		unmount();
+
+		(getMessageDraft as jest.Mock).mockReturnValue('Edited');
+		render(<Harness />);
+		expect(card()).toBeNull();
+		send();
+		expect(sent).toBeDefined();
+		expect(getUsedChatDraft(A)).toBeUndefined();
+	});
+
+	it('is offered again when only what was typed before is left', async () => {
+		render(<Harness />);
+		await type('One moment please');
+		use();
+		expect(card()).toBeNull();
+		await type('One moment please<br>');
+		expect(card()).not.toBeNull();
+		expect(getUsedChatDraft(A)).toBeUndefined();
+		send();
+		expect(sent).toBeUndefined();
+	});
+
+	it('is recognised by its text', async () => {
 		render(<Harness />);
 		await type('Your order &lt;ships&gt; today.<br>Bye &amp; thanks');
 		send();
@@ -282,6 +357,25 @@ describe('Draft events', () => {
 		).toBeNull();
 	});
 
+	it('that arrive while chats are loading are applied to the answer', () => {
+		const chat = (draft: ChatDraft | null, wa_id = A) =>
+			({ wa_id, draft } as Chat);
+		PubSub.publishSync(EVENT_TOPIC_CHAT_DRAFT, event('discarded', NEWER));
+		const events = collectChatDraftEvents();
+		expect(events.applyTo(chat(NEWER)).draft).toBe(NEWER);
+
+		PubSub.publishSync(EVENT_TOPIC_CHAT_DRAFT, event('discarded', DRAFT));
+		expect(events.applyTo(chat(DRAFT)).draft).toBeNull();
+		expect(events.applyTo(chat(DRAFT, 'other')).draft).toBe(DRAFT);
+
+		PubSub.publishSync(EVENT_TOPIC_CHAT_DRAFT, event('saved', NEWER));
+		expect(events.applyTo(chat(DRAFT)).draft).toBe(NEWER);
+
+		events.stop();
+		PubSub.publishSync(EVENT_TOPIC_CHAT_DRAFT, event('discarded', NEWER));
+		expect(events.applyTo(chat(NEWER)).draft).toBe(NEWER);
+	});
+
 	it('update the chat in the chat list', () => {
 		const chats = { ['chat_' + A]: { wa_id: A } as Chat };
 		const loaded = chatsReducer(undefined, setChats(chats));
@@ -295,8 +389,13 @@ describe('Draft events', () => {
 	it('tell whether something was said since, notes aside', () => {
 		const message = (type: string, timestamp: string) =>
 			({ waba_payload: { type, timestamp } } as any);
-		expect(hasNewerMessages({ a: message('text', '99') }, DRAFT)).toBe(false);
-		expect(hasNewerMessages({ a: message('none', '101') }, DRAFT)).toBe(false);
-		expect(hasNewerMessages({ a: message('text', '101') }, DRAFT)).toBe(true);
+		const isNewer = (loaded: any, last?: any) =>
+			hasNewerMessages({ a: loaded }, last, DRAFT);
+		expect(isNewer(message('text', '99'))).toBe(false);
+		expect(isNewer(message('none', '101'))).toBe(false);
+		expect(isNewer(message('text', '101'))).toBe(true);
+		// Older history is shown, without the last message
+		expect(isNewer(message('text', '50'), message('text', '101'))).toBe(true);
+		expect(isNewer(message('text', '50'), message('text', '99'))).toBe(false);
 	});
 });

@@ -161,13 +161,15 @@ describe('Message drafts', () => {
 		storage.storeCurrentTenantId(SALES.id);
 		storage.storeTenantToken('agent', SALES.id, 'b');
 		storage.storeMessageDraft('1', 'sales draft');
+		storage.storeUsedChatDraft('1', { revision: 'r', typedText: '' });
+		expect(storage.getUsedChatDraft('1')).toBeDefined();
 
 		storage.clearMessageDrafts();
 		storage.clearToken();
 
 		expect(
 			Object.keys(window.localStorage).filter((key) =>
-				key.startsWith('message_drafts')
+				/^(message|used_chat)_drafts/.test(key)
 			)
 		).toEqual([]);
 		expect(storage.getCurrentTenantId()).toBeUndefined();

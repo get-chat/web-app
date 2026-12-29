@@ -15,6 +15,7 @@ const STORAGE_TAG_CONTACT_PROVIDERS_DATA_TIME = 'contact_providers_data_time';
 const STORAGE_TAG_CURRENT_API_BASE_URL = 'current_api_base_url';
 const STORAGE_TAG_API_BASE_URLS = 'api_base_urls';
 const STORAGE_TAG_MESSAGE_DRAFTS = 'message_drafts';
+const STORAGE_TAG_USED_CHAT_DRAFTS = 'used_chat_drafts';
 const STORAGE_TAG_DIRECT_SEND_ACKNOWLEDGED = 'direct_send_acknowledged';
 // Multi-tenant inboxes (MT 3.6): the inbox the stored token belongs to, the
 // tokens of the account's inboxes this device has opened, and the inbox each
@@ -550,6 +551,48 @@ export const removeMessageDraft = (waId: string) => {
 	}
 };
 
+// The shared draft (GC-125) taken into a chat's composer, whose text is kept
+// above: edited, only this tells that it is that draft
+export interface UsedChatDraft {
+	revision: string;
+	// What was in the composer before
+	typedText: string;
+}
+
+const getUsedChatDraftsTag = (tenantId = getCurrentTenantId()) =>
+	tenantId
+		? `${STORAGE_TAG_USED_CHAT_DRAFTS}:${tenantId}`
+		: STORAGE_TAG_USED_CHAT_DRAFTS;
+
+const getUsedChatDrafts = (): { [waId: string]: UsedChatDraft } => {
+	try {
+		const data = getStorage()?.getItem(getUsedChatDraftsTag());
+		return data ? JSON.parse(data) : {};
+	} catch (e) {
+		console.warn(e);
+		return {};
+	}
+};
+
+export const getUsedChatDraft = (waId: string): UsedChatDraft | undefined =>
+	getUsedChatDrafts()[waId];
+
+// `undefined` once it was sent, or left the composer
+export const storeUsedChatDraft = (
+	waId: string,
+	used: UsedChatDraft | undefined
+) => {
+	try {
+		const { [waId]: _previous, ...others } = getUsedChatDrafts();
+		getStorage()?.setItem(
+			getUsedChatDraftsTag(),
+			JSON.stringify(used ? { ...others, [waId]: used } : others)
+		);
+	} catch (e) {
+		console.warn(e);
+	}
+};
+
 // The drafts of every inbox this device has opened
 export const clearMessageDrafts = () => {
 	const tenantIds = new Set([
@@ -557,10 +600,12 @@ export const clearMessageDrafts = () => {
 		getCurrentTenantId(),
 	]);
 	getStorage()?.removeItem(STORAGE_TAG_MESSAGE_DRAFTS);
-	tenantIds.forEach(
-		(tenantId) =>
-			tenantId && getStorage()?.removeItem(getMessageDraftsTag(tenantId))
-	);
+	getStorage()?.removeItem(STORAGE_TAG_USED_CHAT_DRAFTS);
+	tenantIds.forEach((tenantId) => {
+		if (!tenantId) return;
+		getStorage()?.removeItem(getMessageDraftsTag(tenantId));
+		getStorage()?.removeItem(getUsedChatDraftsTag(tenantId));
+	});
 };
 
 // What the link this tab was opened with asks of the login. sessionStorage, as

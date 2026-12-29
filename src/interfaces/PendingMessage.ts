@@ -5,7 +5,8 @@ interface PendingMessage {
 	requestBody: any;
 	successCallback?: () => void;
 	errorCallback?: () => void;
-	completeCallback?: () => void;
+	// Sent, refused, or kept in the queue for a retry (`willBeRetried`)
+	completeCallback?: (willBeRetried?: boolean) => void;
 	formData: any;
 	chosenFile?: ChosenFileClass | undefined;
 	isFailed: boolean;

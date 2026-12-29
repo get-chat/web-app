@@ -32,6 +32,7 @@ import {
 	addPendingMessage,
 	setPendingMessageFailed,
 } from '@src/store/reducers/pendingMessagesReducer';
+import PendingMessage from '@src/interfaces/PendingMessage';
 import { flushSync } from 'react-dom';
 import { getUnixTimestamp } from '@src/helpers/DateHelper';
 import { setState } from '@src/store/reducers/UIReducer';
@@ -149,7 +150,7 @@ const useChat = ({
 		e?: Event | React.KeyboardEvent | React.MouseEvent,
 		customPayload?: CreateMessageRequest,
 		successCallback?: () => void,
-		completeCallback?: () => void
+		completeCallback?: PendingMessage['completeCallback']
 	) => {
 		e?.preventDefault();
 
@@ -159,7 +160,7 @@ const useChat = ({
 			// One from the queue waits for a retry, and the next is tried
 			if (customPayload?.pending_message_unique_id && !willQueue) {
 				handleFailedMessage(customPayload);
-				completeCallback?.();
+				completeCallback?.(true);
 			}
 			return false;
 		}
@@ -249,6 +250,7 @@ const useChat = ({
 			return;
 		}
 
+		let willBeRetried = false;
 		try {
 			const response = await createMessage(requestBody);
 			// Message is stored and will be sent later
@@ -257,9 +259,10 @@ const useChat = ({
 			}
 			successCallback?.();
 		} catch (error: any | AxiosError) {
+			willBeRetried = isRetryable(error);
 			handleSendError(error, requestBody);
 		} finally {
-			completeCallback?.();
+			completeCallback?.(willBeRetried);
 		}
 
 		// Close emoji picker
@@ -436,7 +439,7 @@ const useChat = ({
 		requestBody: CreateMessageRequest,
 		successCallback?: () => void,
 		errorCallback?: () => void,
-		completeCallback?: () => void,
+		completeCallback?: PendingMessage['completeCallback'],
 		formData?: any,
 		chosenFile?: ChosenFileClass
 	) => {

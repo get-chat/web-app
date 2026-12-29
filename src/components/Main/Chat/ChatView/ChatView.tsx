@@ -203,6 +203,7 @@ import useChatDraft from './useChatDraft';
 import { ChatDraftEvent } from '@src/types/chatDrafts';
 import {
 	applyChatDraftEvent,
+	collectChatDraftEvents,
 	hasNewerMessages,
 } from '@src/helpers/ChatDraftHelper';
 import ComposingIndicator from '@src/components/ComposingIndicator';
@@ -625,9 +626,9 @@ const ChatView: React.FC<Props> = (props) => {
 			// const errorCallback = pendingMessageToSend.errorCallback;
 
 			// Prepare a custom callback to continue with queue after first one is sent
-			const completeCallback = () => {
+			const completeCallback = (willBeRetried?: boolean) => {
 				// Run original callback of sent message
-				pendingMessageToSend.completeCallback?.();
+				pendingMessageToSend.completeCallback?.(willBeRetried);
 
 				dispatch(completePendingMessage(pendingMessageToSend.id));
 				dispatch(setState({ isSendingPendingMessages: false }));
@@ -781,7 +782,9 @@ const ChatView: React.FC<Props> = (props) => {
 		if (group && !isSameGroup && isWhatsAppGroupReadable(group)) {
 			refreshWhatsAppGroup(group.id);
 		}
-	}, [chat]);
+		// Not on other changes of the chat, e.g. a new message: the group it was
+		// loaded with may be older than what was refreshed since
+	}, [chat?.whatsapp_group]);
 
 	useEffect(() => {
 		const onWhatsAppGroupUpdate = (
@@ -979,6 +982,11 @@ const ChatView: React.FC<Props> = (props) => {
 			preparedMessages: ChatMessageList,
 			lastMessage: Message
 		) => {
+			// The messages shown may be older history, without this one
+			setChat((prevState) =>
+				prevState ? { ...prevState, last_message: lastMessage } : prevState
+			);
+
 			const lastMessageTimestamp = getMessageTimestamp(lastMessage);
 			const hasAnyIncomingMsg = Object.values(preparedMessages).some(
 				(message) => !message.from_us
@@ -1812,14 +1820,17 @@ const ChatView: React.FC<Props> = (props) => {
 
 	const retrieveChat = async () => {
 		if (!waId) return;
+		const draftEvents = collectChatDraftEvents();
 		try {
 			const data = await fetchChat(waId);
 			// Another chat was opened in the meantime
 			if (waIdRef.current !== waId) return;
-			setChat(data);
+			setChat(draftEvents.applyTo(data));
 			dispatch(setCurrentChatTags(data.tags));
 		} catch (error) {
 			console.error(error);
+		} finally {
+			draftEvents.stop();
 		}
 	};
 
@@ -2609,9 +2620,9 @@ const ChatView: React.FC<Props> = (props) => {
 					sentDraft?.onSuccess();
 					successCallback?.();
 				},
-				() => {
-					sentDraft?.onComplete();
-					completeCallback?.();
+				(willBeRetried) => {
+					sentDraft?.onComplete(willBeRetried);
+					completeCallback?.(willBeRetried);
 				}
 			);
 			// Until the chat has loaded nothing is sent
@@ -3194,7 +3205,11 @@ const ChatView: React.FC<Props> = (props) => {
 				<ChatDraftCard
 					key={offeredDraft.revision}
 					draft={offeredDraft}
-					isOutdated={hasNewerMessages(messages, offeredDraft)}
+					isOutdated={hasNewerMessages(
+						messages,
+						chat.last_message,
+						offeredDraft
+					)}
 					blockedReason={draftBlockedReason}
 					onUse={
 						isReadOnly || isReplyBlocked

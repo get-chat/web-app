@@ -966,7 +966,8 @@ const Main: React.FC = () => {
 
 				if (chatDraft) {
 					dispatch(setChatDraft(chatDraft));
-					PubSub.publish(EVENT_TOPIC_CHAT_DRAFT, chatDraft);
+					// Now: whoever loads chats must know of it before the answer
+					PubSub.publishSync(EVENT_TOPIC_CHAT_DRAFT, chatDraft);
 				}
 
 				// User availability
