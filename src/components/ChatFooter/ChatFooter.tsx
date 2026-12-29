@@ -266,10 +266,13 @@ const ChatFooter: React.FC<Props> = ({
 	useEffect(() => {
 		const token = PubSub.subscribe(
 			EVENT_TOPIC_INSERT_INTO_COMPOSER,
-			(_topic: string, data: { waId?: string; text: string }) => {
+			(
+				_topic: string,
+				data: { waId?: string; text: string; isAppended?: boolean }
+			) => {
 				// Published just before another chat was opened, or a note begun
 				if (data.waId !== waId || isNoteMode || !editable.current) return;
-				insertText(editable.current, data.text);
+				insertText(editable.current, data.text, data.isAppended);
 				insertedInputRef.current = editable.current.innerHTML;
 			}
 		);

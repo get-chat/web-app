@@ -45,15 +45,19 @@ const useChatFooter = ({ setInput }: Props) => {
 		setInput(el.innerHTML);
 	}
 
-	// Plain text at the cursor, or at the end when the cursor is elsewhere
-	const insertText = (el: HTMLElement, text: string) => {
+	// Plain text at the cursor, or at the end when the cursor is elsewhere.
+	// Appended, it goes on a line of its own after everything typed
+	const insertText = (el: HTMLElement, text: string, isAppended = false) => {
+		if (isAppended && translateHTMLInputToText(el.innerHTML).trim()) {
+			text = '\n' + text;
+		}
 		// Asked before focusing, which puts the cursor at the start
 		const selection = window.getSelection();
 		const isCursorInside = Boolean(
 			selection?.anchorNode && el.contains(selection.anchorNode)
 		);
 		el.focus();
-		if (selection && !isCursorInside) {
+		if (selection && (isAppended || !isCursorInside)) {
 			const range = document.createRange();
 			range.selectNodeContents(el);
 			range.collapse(false);

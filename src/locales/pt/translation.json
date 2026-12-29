@@ -728,5 +728,13 @@
 	"Every {{ needs a closing }}, and every }} an opening {{.": "Cada {{ precisa de um }} de fechamento, e cada }} de um {{ de abertura.",
 	"Use 1 to 32 lowercase letters (a-z), digits, hyphens or underscores.": "Use de 1 a 32 letras minúsculas (a-z), dígitos, hifens ou sublinhados.",
 	"This shortcut is already used by a command.": "Este atalho já é usado por um comando.",
-	"Another saved response already uses this shortcut.": "Outra resposta rápida já usa este atalho."
+	"Another saved response already uses this shortcut.": "Outra resposta rápida já usa este atalho.",
+	"Draft reply": "Rascunho de resposta",
+	"Draft": "Rascunho",
+	"Discard": "Descartar",
+	"Use": "Usar",
+	"The draft could not be discarded.": "Não foi possível descartar o rascunho.",
+	"There are newer messages than this draft.": "Há mensagens mais recentes do que este rascunho.",
+	"Leave the note to use this draft.": "Saia da nota para usar este rascunho.",
+	"The 24-hour window is closed, so this draft cannot be sent.": "A janela de 24 horas está fechada, então este rascunho não pode ser enviado."
 }

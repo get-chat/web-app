@@ -816,5 +816,13 @@
 	"Every {{ needs a closing }}, and every }} an opening {{.": "",
 	"Use 1 to 32 lowercase letters (a-z), digits, hyphens or underscores.": "",
 	"This shortcut is already used by a command.": "",
-	"Another saved response already uses this shortcut.": ""
+	"Another saved response already uses this shortcut.": "",
+	"Draft reply": "",
+	"Draft": "",
+	"Discard": "",
+	"Use": "",
+	"The draft could not be discarded.": "",
+	"There are newer messages than this draft.": "",
+	"Leave the note to use this draft.": "",
+	"The 24-hour window is closed, so this draft cannot be sent.": ""
 }

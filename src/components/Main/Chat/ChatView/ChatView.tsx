@@ -20,6 +20,7 @@ import {
 	COMMAND_TEMPLATE_ALIAS,
 	EVENT_TOPIC_CHAT_ASSIGNMENT,
 	EVENT_TOPIC_CHAT_HANDOVER,
+	EVENT_TOPIC_CHAT_DRAFT,
 	EVENT_TOPIC_CHAT_NOTE,
 	EVENT_TOPIC_CHAT_MESSAGE_STATUS_CHANGE,
 	EVENT_TOPIC_CHAT_TAGGING,
@@ -197,6 +198,13 @@ import {
 } from '@src/helpers/ChatNoteHelper';
 import { getNoteRequestError } from '@src/helpers/ChatNoteErrors';
 import { ChatNoteEvent } from '@src/types/chatNotes';
+import ChatDraftCard from '@src/components/ChatDraftCard';
+import useChatDraft from './useChatDraft';
+import { ChatDraftEvent } from '@src/types/chatDrafts';
+import {
+	applyChatDraftEvent,
+	hasNewerMessages,
+} from '@src/helpers/ChatDraftHelper';
 import ComposingIndicator from '@src/components/ComposingIndicator';
 import useMarkMentionsRead from '@src/hooks/useMarkMentionsRead';
 import { NOTE_TEXT_MAX_LENGTH } from '@src/components/ChatNoteView/ChatNoteView';
@@ -370,6 +378,10 @@ const ChatView: React.FC<Props> = (props) => {
 	const unwatchedTimestampRef = useRef<number>();
 	const composerRef = useRef({ input, isNoteMode });
 	composerRef.current = { input, isNoteMode };
+	// The reply prepared for the chat (GC-125)
+	const { offeredDraft, insertDraft, discardDraft, getSentDraft } =
+		useChatDraft({ waId, chat, input, isNoteMode });
+
 	// The chats a note is being saved in
 	const savingNoteWaIdsRef = useRef(new Set<string>());
 
@@ -1259,6 +1271,23 @@ const ChatView: React.FC<Props> = (props) => {
 			onChatNote
 		);
 
+		// A draft reply saved or discarded, here or by the team
+		const onChatDraft = function (msg: string, event: ChatDraftEvent) {
+			setChat((prevState) =>
+				prevState?.wa_id === event.wa_id
+					? {
+							...prevState,
+							draft: applyChatDraftEvent(prevState.draft, event),
+					  }
+					: prevState
+			);
+		};
+
+		const chatDraftEventToken = PubSub.subscribe(
+			EVENT_TOPIC_CHAT_DRAFT,
+			onChatDraft
+		);
+
 		// Refresh chat/messages when displaying assignment and tagging history is toggled
 		const onForceRefreshChat = function (msg: string, data: any) {
 			if (waId) {
@@ -1316,6 +1345,7 @@ const ChatView: React.FC<Props> = (props) => {
 			PubSub.unsubscribe(chatTaggingEventToken);
 			PubSub.unsubscribe(chatHandoverEventToken);
 			PubSub.unsubscribe(chatNoteEventToken);
+			PubSub.unsubscribe(chatDraftEventToken);
 			PubSub.unsubscribe(forceRefreshChatEventToken);
 		};
 	}, [
@@ -2568,14 +2598,26 @@ const ChatView: React.FC<Props> = (props) => {
 		successCallback,
 		completeCallback
 	) => {
-		const send = () =>
-			sendMessage(
+		// Sending the chat's draft discards it, once the server took the message
+		const sentDraft = e ? getSentDraft() : undefined;
+		const send = async () => {
+			const result = await sendMessage(
 				willQueue,
 				e,
 				customPayload,
-				successCallback,
-				completeCallback
+				() => {
+					sentDraft?.onSuccess();
+					successCallback?.();
+				},
+				() => {
+					sentDraft?.onComplete();
+					completeCallback?.();
+				}
 			);
+			// Until the chat has loaded nothing is sent
+			if (isLoaded && result !== false) sentDraft?.onQueued();
+			return result;
+		};
 		if (!isTakeOverConfirmationNeeded) return send();
 		// Refused there: nothing to confirm
 		if (e && findVariables(translateHTMLInputToText(input)).length > 0) {
@@ -2801,6 +2843,15 @@ const ChatView: React.FC<Props> = (props) => {
 	useEffect(() => {
 		setNoteOnly(isReplyBlocked);
 	}, [isReplyBlocked]);
+
+	let draftBlockedReason: string | undefined;
+	if (isNoteMode) {
+		draftBlockedReason = t('Leave the note to use this draft.');
+	} else if (isExpired && !isDirectSendMode) {
+		draftBlockedReason = t(
+			'The 24-hour window is closed, so this draft cannot be sent.'
+		);
+	}
 
 	const { contactProvidersData, setMessageWithStatuses } = props;
 	// These read the chat's latest state, which the list below is not redrawn for
@@ -3138,6 +3189,25 @@ const ChatView: React.FC<Props> = (props) => {
 				chatWaId={chat?.wa_id}
 				currentUserId={currentUser?.id}
 			/>
+
+			{isLoaded && chat && offeredDraft && (
+				<ChatDraftCard
+					key={offeredDraft.revision}
+					draft={offeredDraft}
+					isOutdated={hasNewerMessages(messages, offeredDraft)}
+					blockedReason={draftBlockedReason}
+					onUse={
+						isReadOnly || isReplyBlocked
+							? undefined
+							: () => insertDraft(offeredDraft)
+					}
+					onDiscard={
+						isReadOnly || isTenantReadOnly
+							? undefined
+							: () => discardDraft(chat.wa_id, offeredDraft.revision)
+					}
+				/>
+			)}
 
 			{!isReadOnly && (
 				<ChatFooter

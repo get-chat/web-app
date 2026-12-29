@@ -2247,3 +2247,27 @@ msgstr "Bu kısayolu zaten bir komut kullanıyor."
 
 msgid "Another saved response already uses this shortcut."
 msgstr "Bu kısayolu zaten başka bir hızlı yanıt kullanıyor."
+
+msgid "Draft reply"
+msgstr "Taslak yanıt"
+
+msgid "Draft"
+msgstr "Taslak"
+
+msgid "Discard"
+msgstr "Sil"
+
+msgid "Use"
+msgstr "Kullan"
+
+msgid "The draft could not be discarded."
+msgstr "Taslak silinemedi."
+
+msgid "There are newer messages than this draft."
+msgstr "Bu taslaktan daha yeni mesajlar var."
+
+msgid "Leave the note to use this draft."
+msgstr "Bu taslağı kullanmak için nottan çık."
+
+msgid "The 24-hour window is closed, so this draft cannot be sent."
+msgstr "24 saatlik pencere kapalı, bu yüzden bu taslak gönderilemez."

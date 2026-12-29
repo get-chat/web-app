@@ -2480,3 +2480,27 @@ msgstr ""
 
 msgid "Another saved response already uses this shortcut."
 msgstr ""
+
+msgid "Draft reply"
+msgstr ""
+
+msgid "Draft"
+msgstr ""
+
+msgid "Discard"
+msgstr ""
+
+msgid "Use"
+msgstr ""
+
+msgid "The draft could not be discarded."
+msgstr ""
+
+msgid "There are newer messages than this draft."
+msgstr ""
+
+msgid "Leave the note to use this draft."
+msgstr ""
+
+msgid "The 24-hour window is closed, so this draft cannot be sent."
+msgstr ""

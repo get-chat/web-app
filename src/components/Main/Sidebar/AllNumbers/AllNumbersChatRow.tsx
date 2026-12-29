@@ -4,6 +4,7 @@ import Moment from 'react-moment';
 import BidiText from '@src/components/BidiText';
 import CustomAvatar from '@src/components/CustomAvatar';
 import GroupsIcon from '@src/components/icons/Groups';
+import ChatDraftLabel from '@src/components/ChatDraftLabel';
 import InboxAvatar from '@src/components/InboxSwitcher/InboxAvatar';
 import { getInboxTitle } from '@src/components/InboxSwitcher/InboxList';
 import ChatMessageShortContent from '@src/components/Main/Chat/ChatMessage/ChatMessageShortContent';
@@ -118,6 +119,7 @@ const AllNumbersChatRow: React.FC<Props> = ({
 					<span className="truncate" data-testid="all-numbers-chat-number">
 						<BidiText>{getInboxTitle(chat.tenant)}</BidiText>
 					</span>
+					{chat.draft && <ChatDraftLabel />}
 					{isReadOnly && (
 						<span className="shrink-0 rounded-full bg-ink/8 px-1.5 text-[11px] font-medium text-ink/70">
 							{t('Read-only')}

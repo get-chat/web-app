@@ -2247,3 +2247,27 @@ msgstr "Un comando ya usa este atajo."
 
 msgid "Another saved response already uses this shortcut."
 msgstr "Otra respuesta rápida ya usa este atajo."
+
+msgid "Draft reply"
+msgstr "Borrador de respuesta"
+
+msgid "Draft"
+msgstr "Borrador"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Use"
+msgstr "Usar"
+
+msgid "The draft could not be discarded."
+msgstr "No se pudo descartar el borrador."
+
+msgid "There are newer messages than this draft."
+msgstr "Hay mensajes más recientes que este borrador."
+
+msgid "Leave the note to use this draft."
+msgstr "Sal de la nota para usar este borrador."
+
+msgid "The 24-hour window is closed, so this draft cannot be sent."
+msgstr "La ventana de 24 horas está cerrada, así que este borrador no se puede enviar."

@@ -728,5 +728,13 @@
 	"Every {{ needs a closing }}, and every }} an opening {{.": "Her {{ için kapatan bir }}, her }} için açan bir {{ gerekir.",
 	"Use 1 to 32 lowercase letters (a-z), digits, hyphens or underscores.": "1 ile 32 arasında küçük harf (a-z), rakam, tire veya alt çizgi kullan.",
 	"This shortcut is already used by a command.": "Bu kısayolu zaten bir komut kullanıyor.",
-	"Another saved response already uses this shortcut.": "Bu kısayolu zaten başka bir hızlı yanıt kullanıyor."
+	"Another saved response already uses this shortcut.": "Bu kısayolu zaten başka bir hızlı yanıt kullanıyor.",
+	"Draft reply": "Taslak yanıt",
+	"Draft": "Taslak",
+	"Discard": "Sil",
+	"Use": "Kullan",
+	"The draft could not be discarded.": "Taslak silinemedi.",
+	"There are newer messages than this draft.": "Bu taslaktan daha yeni mesajlar var.",
+	"Leave the note to use this draft.": "Bu taslağı kullanmak için nottan çık.",
+	"The 24-hour window is closed, so this draft cannot be sent.": "24 saatlik pencere kapalı, bu yüzden bu taslak gönderilemez."
 }

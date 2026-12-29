@@ -18,6 +18,7 @@ import LoadingScreen from './LoadingScreen';
 import 'url-search-params-polyfill';
 import {
 	CONTACTS_TEMP_LIMIT,
+	EVENT_TOPIC_CHAT_DRAFT,
 	EVENT_TOPIC_CHAT_ASSIGNMENT,
 	EVENT_TOPIC_CHAT_HANDOVER,
 	EVENT_TOPIC_CHAT_MESSAGE_STATUS_CHANGE,
@@ -75,6 +76,7 @@ import {
 	setChatResolved,
 	setChatSavedNames,
 	setChatTagging,
+	setChatDraft,
 	setChatThreadController,
 } from '@src/store/reducers/chatsReducer';
 import { setGroups } from '@src/store/reducers/groupsReducer';
@@ -958,6 +960,14 @@ const Main: React.FC = () => {
 					currentUserId: currentUserRef.current?.id,
 					focusedWaIds: focusedWaIdsRef.current,
 				});
+
+				// A draft reply was saved or discarded (GC-125)
+				const chatDraft = wabaPayload?.chat_draft;
+
+				if (chatDraft) {
+					dispatch(setChatDraft(chatDraft));
+					PubSub.publish(EVENT_TOPIC_CHAT_DRAFT, chatDraft);
+				}
 
 				// User availability
 				const userAvailability = wabaPayload?.user_availability;

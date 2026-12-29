@@ -840,5 +840,13 @@
 	"Every {{ needs a closing }}, and every }} an opening {{.": "كل {{ تحتاج إلى }} للإغلاق، وكل }} تحتاج إلى {{ للفتح.",
 	"Use 1 to 32 lowercase letters (a-z), digits, hyphens or underscores.": "استخدم من 1 إلى 32 من الأحرف اللاتينية الصغيرة (a-z) أو الأرقام أو الشرطات أو الشرطات السفلية.",
 	"This shortcut is already used by a command.": "هذا الاختصار مستخدم بالفعل لأحد الأوامر.",
-	"Another saved response already uses this shortcut.": "يستخدم رد سريع آخر هذا الاختصار بالفعل."
+	"Another saved response already uses this shortcut.": "يستخدم رد سريع آخر هذا الاختصار بالفعل.",
+	"Draft reply": "مسودة رد",
+	"Draft": "مسودة",
+	"Discard": "تجاهل",
+	"Use": "استخدام",
+	"The draft could not be discarded.": "تعذّر تجاهل المسودة.",
+	"There are newer messages than this draft.": "توجد رسائل أحدث من هذه المسودة.",
+	"Leave the note to use this draft.": "اخرج من الملاحظة لاستخدام هذه المسودة.",
+	"The 24-hour window is closed, so this draft cannot be sent.": "نافذة الـ 24 ساعة مغلقة، لذا لا يمكن إرسال هذه المسودة."
 }

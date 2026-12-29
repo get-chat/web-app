@@ -13,6 +13,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import PrintMessage from '../PrintMessage';
 import CustomAvatar from '@src/components/CustomAvatar';
 import useChatListItem from '@src/components/ChatListItem/useChatListItem';
+import ChatDraftLabel from '@src/components/ChatDraftLabel';
 import AssigneeChip from '@src/components/AssigneeChip';
 import useChatAssignmentAPI from '@src/hooks/api/useChatAssignmentAPI';
 import { useAppSelector } from '@src/store/hooks';
@@ -353,6 +354,7 @@ const ChatListItem = (props: any) => {
 							</div>
 
 							<div className="flex items-baseline">
+								{data.draft && <ChatDraftLabel />}
 								{data.tags?.length > 0 && (
 									<div className="me-1.25 ms-1.75 flex w-max">
 										<SimpleTooltip

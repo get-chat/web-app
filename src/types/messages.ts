@@ -18,6 +18,7 @@ import {
 	ChatNoteEvent,
 	ComposingEvent,
 } from '@src/types/chatNotes';
+import { ChatDraftEvent } from '@src/types/chatDrafts';
 
 export interface FetchMessagesRequest {
 	wa_id?: string;
@@ -320,6 +321,8 @@ export interface LegacyWabaWebhookWabaPayload {
 	whatsapp_group_update?: WhatsAppGroupUpdateEvent;
 	// An internal note was written, edited or deleted in a chat the user reads
 	chat_note?: ChatNoteEvent;
+	// A draft reply was saved or discarded in a chat the user reads
+	chat_draft?: ChatDraftEvent;
 	// The user was mentioned in a note
 	mention?: ChatMention;
 	// Someone else is typing a reply in a chat the user reads
