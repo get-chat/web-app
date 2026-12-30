@@ -1685,6 +1685,36 @@ msgstr ""
 msgid "Time from open to resolved, per day"
 msgstr ""
 
+msgid "Every 15 minutes"
+msgstr ""
+
+msgid "Every 30 minutes"
+msgstr ""
+
+msgid "Hourly"
+msgstr ""
+
+msgid "Daily"
+msgstr ""
+
+msgid "Weekly"
+msgstr ""
+
+msgid "Monthly"
+msgstr ""
+
+msgid "Time from open to resolved, per 15 minutes"
+msgstr ""
+
+msgid "Time from open to resolved, per 30 minutes"
+msgstr ""
+
+msgid "Time from open to resolved, per week"
+msgstr ""
+
+msgid "Time from open to resolved, per month"
+msgstr ""
+
 msgid "Conversations per tag"
 msgstr ""
 

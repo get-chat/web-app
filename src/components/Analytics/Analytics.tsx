@@ -10,6 +10,8 @@ import BarChartIcon from '@src/components/icons/BarChart';
 import DownloadIcon from '@src/components/icons/Download';
 import { PanelTransitionProps } from '@src/styles/panelTransitions';
 import { cn } from '@src/lib/utils';
+import { getWeekStartsOn } from '@src/helpers/WeekStartHelper';
+import { useAppSelector } from '@src/store/hooks';
 import {
 	Analytics as AnalyticsData,
 	AnalyticsFilterId,
@@ -19,7 +21,10 @@ import {
 	clearFilters,
 	DEFAULT_FILTERS,
 	formatDateRange,
+	getInterval,
 	getPeriodRange,
+	getWeekStartParam,
+	isWithinDay,
 	MESSAGE_CATEGORIES,
 	toCsv,
 	toggleFilter,
@@ -42,8 +47,9 @@ interface Props extends PanelTransitionProps {
 /** One row per bucket, with times in seconds */
 const exportCsv = (data: AnalyticsData) => {
 	const { period, kpis, messages, resolution } = data;
-	const dateFormat =
-		period.granularity === 'hour' ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd';
+	const dateFormat = isWithinDay(period.granularity)
+		? 'yyyy-MM-dd HH:mm'
+		: 'yyyy-MM-dd';
 
 	const csv = toCsv([
 		[
@@ -82,10 +88,18 @@ const Analytics: React.FC<Props> = ({ onClose, isExiting, onAnimationEnd }) => {
 	const [filters, setFilters] = useState<AnalyticsFilters>(DEFAULT_FILTERS);
 	const [isInboxOnly, setInboxOnly] = useState(false);
 	const range = useMemo(() => getPeriodRange(filters), [filters]);
+	const interval = getInterval(filters.interval, range);
+	const currentUser = useAppSelector((state) => state.currentUser.value);
+	const [weekStartsOn, setWeekStartsOn] = useState(() =>
+		getWeekStartsOn(currentUser?.id, i18n.resolvedLanguage)
+	);
 
 	const { data, isLoading, error, reload } = useAnalytics({
 		start: toUnix(range.start),
 		end: toUnix(range.end),
+		interval,
+		tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+		week_start: getWeekStartParam(weekStartsOn),
 		user: filters.user,
 		group: filters.group,
 		tag: filters.tag,
@@ -172,7 +186,9 @@ const Analytics: React.FC<Props> = ({ onClose, isExiting, onAnimationEnd }) => {
 			<AnalyticsFilterBar
 				filters={filters}
 				range={range}
+				interval={interval}
 				onChange={setFilters}
+				onWeekStartChange={setWeekStartsOn}
 			/>
 
 			<div className="flex-1 overflow-y-auto">

@@ -1711,6 +1711,36 @@ msgstr "Açılıştan çözüme kadar geçen süre, saatlik"
 msgid "Time from open to resolved, per day"
 msgstr "Açılıştan çözüme kadar geçen süre, günlük"
 
+msgid "Every 15 minutes"
+msgstr "15 dakikada bir"
+
+msgid "Every 30 minutes"
+msgstr "30 dakikada bir"
+
+msgid "Hourly"
+msgstr "Saatlik"
+
+msgid "Daily"
+msgstr "Günlük"
+
+msgid "Weekly"
+msgstr "Haftalık"
+
+msgid "Monthly"
+msgstr "Aylık"
+
+msgid "Time from open to resolved, per 15 minutes"
+msgstr "Açılıştan çözüme kadar geçen süre, 15 dakikada bir"
+
+msgid "Time from open to resolved, per 30 minutes"
+msgstr "Açılıştan çözüme kadar geçen süre, 30 dakikada bir"
+
+msgid "Time from open to resolved, per week"
+msgstr "Açılıştan çözüme kadar geçen süre, haftalık"
+
+msgid "Time from open to resolved, per month"
+msgstr "Açılıştan çözüme kadar geçen süre, aylık"
+
 msgid "Conversations per tag"
 msgstr "Etikete göre görüşmeler"
 

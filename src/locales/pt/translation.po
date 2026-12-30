@@ -1667,6 +1667,36 @@ msgstr "Tempo da abertura à resolução, por hora"
 msgid "Time from open to resolved, per day"
 msgstr "Tempo da abertura à resolução, por dia"
 
+msgid "Every 15 minutes"
+msgstr "A cada 15 minutos"
+
+msgid "Every 30 minutes"
+msgstr "A cada 30 minutos"
+
+msgid "Hourly"
+msgstr "Por hora"
+
+msgid "Daily"
+msgstr "Por dia"
+
+msgid "Weekly"
+msgstr "Por semana"
+
+msgid "Monthly"
+msgstr "Por mês"
+
+msgid "Time from open to resolved, per 15 minutes"
+msgstr "Tempo da abertura à resolução, a cada 15 minutos"
+
+msgid "Time from open to resolved, per 30 minutes"
+msgstr "Tempo da abertura à resolução, a cada 30 minutos"
+
+msgid "Time from open to resolved, per week"
+msgstr "Tempo da abertura à resolução, por semana"
+
+msgid "Time from open to resolved, per month"
+msgstr "Tempo da abertura à resolução, por mês"
+
 msgid "Conversations per tag"
 msgstr "Conversas por marcação"
 

@@ -1678,6 +1678,36 @@ msgstr "الوقت من الفتح حتى الحل، لكل ساعة"
 msgid "Time from open to resolved, per day"
 msgstr "الوقت من الفتح حتى الحل، لكل يوم"
 
+msgid "Every 15 minutes"
+msgstr "كل 15 دقيقة"
+
+msgid "Every 30 minutes"
+msgstr "كل 30 دقيقة"
+
+msgid "Hourly"
+msgstr "كل ساعة"
+
+msgid "Daily"
+msgstr "يوميًا"
+
+msgid "Weekly"
+msgstr "أسبوعيًا"
+
+msgid "Monthly"
+msgstr "شهريًا"
+
+msgid "Time from open to resolved, per 15 minutes"
+msgstr "الوقت من الفتح حتى الحل، لكل 15 دقيقة"
+
+msgid "Time from open to resolved, per 30 minutes"
+msgstr "الوقت من الفتح حتى الحل، لكل 30 دقيقة"
+
+msgid "Time from open to resolved, per week"
+msgstr "الوقت من الفتح حتى الحل، لكل أسبوع"
+
+msgid "Time from open to resolved, per month"
+msgstr "الوقت من الفتح حتى الحل، لكل شهر"
+
 msgid "Conversations per tag"
 msgstr "المحادثات حسب الوسم"
 

@@ -24,12 +24,13 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from '@src/components/ui/chart';
-import { Analytics } from '@src/types/analytics';
+import { Analytics, AnalyticsInterval } from '@src/types/analytics';
 import {
 	formatBucketLabel,
 	formatDuration,
 	formatDurationShort,
 	getTimeAxisProps,
+	isDense,
 	SERIES_COLORS,
 	VALUE_AXIS_PROPS,
 } from './analyticsHelpers';
@@ -105,9 +106,17 @@ export const FirstResponseCard: React.FC<{ data: Analytics }> = ({ data }) => {
 	);
 };
 
-export const ResolutionCard: React.FC<{ data: Analytics }> = ({ data }) => {
+const ResolutionCardContent: React.FC<{ data: Analytics }> = ({ data }) => {
 	const { t, i18n } = useTranslation();
 	const { average, median, series } = data.resolution;
+	const descriptions: Record<AnalyticsInterval, string> = {
+		'15m': t('Time from open to resolved, per 15 minutes'),
+		'30m': t('Time from open to resolved, per 30 minutes'),
+		hour: t('Time from open to resolved, per hour'),
+		day: t('Time from open to resolved, per day'),
+		week: t('Time from open to resolved, per week'),
+		month: t('Time from open to resolved, per month'),
+	};
 	const config = {
 		average: { label: t('Average'), color: SERIES_COLORS[0] },
 		median: { label: t('Median'), color: SERIES_COLORS[1] },
@@ -122,9 +131,7 @@ export const ResolutionCard: React.FC<{ data: Analytics }> = ({ data }) => {
 			<CardHeader>
 				<CardTitle>{t('Resolution time')}</CardTitle>
 				<CardDescription>
-					{data.period.granularity === 'hour'
-						? t('Time from open to resolved, per hour')
-						: t('Time from open to resolved, per day')}
+					{descriptions[data.period.granularity]}
 				</CardDescription>
 				<Averages average={average} median={median} />
 			</CardHeader>
@@ -141,7 +148,7 @@ export const ResolutionCard: React.FC<{ data: Analytics }> = ({ data }) => {
 									labelFormatter={(_, payload) =>
 										formatBucketLabel(
 											payload[0]?.payload.bucket,
-											data.period.granularity,
+											data.period,
 											i18n.language
 										)
 									}
@@ -156,7 +163,11 @@ export const ResolutionCard: React.FC<{ data: Analytics }> = ({ data }) => {
 								type="monotone"
 								stroke={`var(--color-${key})`}
 								strokeWidth={2}
-								dot={{ r: 3, fill: `var(--color-${key})`, strokeWidth: 2 }}
+								dot={{
+									r: isDense(data.period) ? 1 : 3,
+									fill: `var(--color-${key})`,
+									strokeWidth: isDense(data.period) ? 0 : 2,
+								}}
 								activeDot={{ r: 4 }}
 								connectNulls
 								isAnimationActive={false}
@@ -168,3 +179,6 @@ export const ResolutionCard: React.FC<{ data: Analytics }> = ({ data }) => {
 		</Card>
 	);
 };
+
+// Its chart can have 1,000 buckets: not drawn again until the data changes
+export const ResolutionCard = React.memo(ResolutionCardContent);

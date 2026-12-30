@@ -22,6 +22,7 @@ import {
 	formatNumber,
 	formatPercent,
 	getTimeAxisProps,
+	isDense,
 	MESSAGE_CATEGORIES,
 	MESSAGE_CATEGORY_COLORS,
 	VALUE_AXIS_PROPS,
@@ -125,7 +126,7 @@ const MessagesCard: React.FC<Props> = ({
 									labelFormatter={(_, payload) =>
 										formatBucketLabel(
 											payload[0]?.payload.bucket,
-											data.period.granularity,
+											data.period,
 											i18n.language
 										)
 									}
@@ -139,7 +140,7 @@ const MessagesCard: React.FC<Props> = ({
 								stackId="messages"
 								fill={`var(--color-${category})`}
 								stroke="#fff"
-								strokeWidth={1}
+								strokeWidth={isDense(data.period) ? 0 : 1}
 								maxBarSize={24}
 								isAnimationActive={false}
 							/>
@@ -157,4 +158,5 @@ const MessagesCard: React.FC<Props> = ({
 	);
 };
 
-export default MessagesCard;
+// Its chart can have 1,000 buckets: not drawn again until the data changes
+export default React.memo(MessagesCard);
