@@ -2,10 +2,12 @@ import { isSameDay, startOfDay, startOfMonth, subDays } from 'date-fns';
 import {
 	Analytics,
 	AnalyticsFilterId,
+	AnalyticsInterval,
 	AnalyticsStatus,
 	MessageCategory,
 } from '@src/types/analytics';
 import { getIntlLocale } from '@src/helpers/LocaleHelper';
+import { WeekStartsOn } from '@src/interfaces/UserPreference';
 
 export type PeriodPreset =
 	| 'today'
@@ -23,6 +25,8 @@ export interface AnalyticsFilters {
 	period: PeriodPreset;
 	/** Only for the custom period */
 	customRange?: DateRange;
+	/** The interval picked, if any; see getInterval */
+	interval?: AnalyticsInterval;
 	user: AnalyticsFilterId[];
 	group: AnalyticsFilterId[];
 	tag: AnalyticsFilterId[];
@@ -37,11 +41,12 @@ export const DEFAULT_FILTERS: AnalyticsFilters = {
 	status: 'all',
 };
 
-/** Drops the agent, group, tag and status filters, keeping the period */
+/** Drops the agent, group, tag and status filters, keeping the period and interval */
 export const clearFilters = (filters: AnalyticsFilters): AnalyticsFilters => ({
 	...DEFAULT_FILTERS,
 	period: filters.period,
 	customRange: filters.customRange,
+	interval: filters.interval,
 });
 
 /** Adds the agent, group or tag to its filter, or removes it if it's there */
@@ -56,10 +61,7 @@ export const toggleFilter = (
 		: [...filters[dimension], id],
 });
 
-/**
- * Presets start at midnight, so the API's day buckets (counted from `start`)
- * line up with calendar days. They end now.
- */
+/** Presets start at midnight, so their first day is whole. They end now. */
 export const getPeriodRange = ({
 	period,
 	customRange,
@@ -80,6 +82,53 @@ export const getPeriodRange = ({
 };
 
 export const toUnix = (date: Date) => Math.floor(date.getTime() / 1000);
+
+/** The API refuses more */
+const MAX_BUCKETS = 1000;
+
+/** From finest to coarsest, with their shortest length in seconds */
+const INTERVAL_SECONDS: [AnalyticsInterval, number][] = [
+	['15m', 900],
+	['30m', 1800],
+	['hour', 3600],
+	['day', 23 * 3600],
+	['week', 7 * 86400 - 3600],
+	['month', 28 * 86400 - 3600],
+];
+
+/** The intervals that split the range into few enough buckets for the API */
+export const getAllowedIntervals = ({ start, end }: DateRange) => {
+	// The API moves both ends outwards to 15-minute marks
+	const seconds =
+		(Math.ceil(toUnix(end) / 900) - Math.floor(toUnix(start) / 900)) * 900;
+	return INTERVAL_SECONDS.filter(
+		([interval, length]) =>
+			// Longer intervals can be cut at both ends of the range
+			Math.ceil(seconds / length) + (interval === '15m' ? 0 : 1) <= MAX_BUCKETS
+	).map(([interval]) => interval);
+};
+
+/**
+ * The interval picked, or the finest one allowed if that is too fine for the
+ * range. Until one is picked: hours for a single day, else days.
+ */
+export const getInterval = (
+	picked: AnalyticsInterval | undefined,
+	range: DateRange
+): AnalyticsInterval => {
+	const allowed = getAllowedIntervals(range);
+	// A day is 25 hours long when daylight saving time ends
+	const isSingleDay = toUnix(range.end) - toUnix(range.start) <= 25 * 3600;
+	const interval = picked ?? (isSingleDay ? 'hour' : 'day');
+	return allowed.includes(interval) ? interval : allowed[0];
+};
+
+export const isWithinDay = (interval: AnalyticsInterval) =>
+	interval === '15m' || interval === '30m' || interval === 'hour';
+
+/** The API knows no weeks from Saturday: Sunday is the closest */
+export const getWeekStartParam = (weekStartsOn: WeekStartsOn) =>
+	weekStartsOn === 1 ? 'monday' : 'sunday';
 
 /** Categorical slots, in a fixed order that stays colour-blind safe */
 export const SERIES_COLORS = [
@@ -154,30 +203,76 @@ export const formatPercent = (share: number, lang: string) =>
 		maximumFractionDigits: 0,
 	}).format(share);
 
-export const formatBucket = (
+/** The days of a week's bucket, which the period may cut short */
+const formatWeek = (
 	timestamp: number,
-	granularity: Analytics['period']['granularity'],
+	{ buckets, end }: Analytics['period'],
 	lang: string
-) =>
-	new Intl.DateTimeFormat(
-		getIntlLocale(lang),
-		granularity === 'hour'
-			? { hour: 'numeric' }
-			: { month: 'short', day: 'numeric' }
-	).format(timestamp * 1000);
+) => {
+	const next = buckets[buckets.indexOf(timestamp) + 1] ?? end;
+	return formatDateRange(
+		{ start: new Date(timestamp * 1000), end: new Date(next * 1000) },
+		lang
+	);
+};
+
+/** Formats buckets with the options for days or for times within a day */
+const createBucketFormatter = (
+	period: Analytics['period'],
+	lang: string,
+	day: Intl.DateTimeFormatOptions,
+	time: Intl.DateTimeFormatOptions
+): ((timestamp: number) => string) => {
+	const { granularity } = period;
+	if (granularity === 'week') {
+		return (timestamp) => formatWeek(timestamp, period, lang);
+	}
+
+	let options = day;
+	if (granularity === 'month') options = { month: 'short', year: 'numeric' };
+	else if (isWithinDay(granularity)) options = time;
+
+	const format = new Intl.DateTimeFormat(getIntlLocale(lang), options);
+	return (timestamp) => format.format(timestamp * 1000);
+};
+
+/**
+ * For the time axis. Make one per axis, not per label: creating it is slow,
+ * and an axis formats hundreds of labels to find the ones that fit.
+ */
+export const getBucketFormatter = (
+	period: Analytics['period'],
+	lang: string
+) => {
+	const day = { month: 'short', day: 'numeric' } as const;
+	const time = { hour: 'numeric', minute: '2-digit' } as const;
+	// A time alone doesn't tell the days of a longer period apart
+	const isSingleDay = isSameDay(period.start * 1000, period.end * 1000 - 1);
+	return createBucketFormatter(
+		period,
+		lang,
+		day,
+		isSingleDay ? time : { ...day, ...time }
+	);
+};
 
 /** The full date of a bucket, for tooltips */
 export const formatBucketLabel = (
 	timestamp: number,
-	granularity: Analytics['period']['granularity'],
+	period: Analytics['period'],
 	lang: string
 ) =>
-	new Intl.DateTimeFormat(
-		getIntlLocale(lang),
-		granularity === 'hour'
-			? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }
-			: { weekday: 'short', month: 'short', day: 'numeric' }
-	).format(timestamp * 1000);
+	createBucketFormatter(
+		period,
+		lang,
+		{ weekday: 'short', month: 'short', day: 'numeric' },
+		{ month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }
+	)(timestamp);
+
+/** Too many buckets for outlined bars and full-size dots, which would cover
+ * the data */
+export const isDense = ({ buckets }: Analytics['period']) =>
+	buckets.length > 60;
 
 /** Shared look of the time axes: no lines, labels thinned out to fit */
 export const getTimeAxisProps = (
@@ -189,8 +284,7 @@ export const getTimeAxisProps = (
 	axisLine: false,
 	tickMargin: 8,
 	minTickGap: 16,
-	tickFormatter: (value: number) =>
-		formatBucket(value, period.granularity, lang),
+	tickFormatter: getBucketFormatter(period, lang),
 });
 
 export const VALUE_AXIS_PROPS = {

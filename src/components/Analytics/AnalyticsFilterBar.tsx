@@ -19,12 +19,19 @@ import GroupIcon from '@src/components/icons/Group';
 import KeyboardArrowDownIcon from '@src/components/icons/KeyboardArrowDown';
 import PersonIcon from '@src/components/icons/Person';
 import SellIcon from '@src/components/icons/Sell';
-import { AnalyticsFilterId, AnalyticsStatus } from '@src/types/analytics';
+import ScheduleIcon from '@src/components/icons/Schedule';
+import { WeekStartsOn } from '@src/interfaces/UserPreference';
+import {
+	AnalyticsFilterId,
+	AnalyticsInterval,
+	AnalyticsStatus,
+} from '@src/types/analytics';
 import {
 	AnalyticsFilters,
 	clearFilters,
 	DateRange,
 	formatDateRange,
+	getAllowedIntervals,
 	PeriodPreset,
 	toggleFilter,
 } from './analyticsHelpers';
@@ -36,7 +43,10 @@ import useDimensionOptions, {
 interface Props {
 	filters: AnalyticsFilters;
 	range: DateRange;
+	/** The interval shown, picked or not */
+	interval: AnalyticsInterval;
 	onChange: (filters: AnalyticsFilters) => void;
+	onWeekStartChange: (day: WeekStartsOn) => void;
 }
 
 const DIMENSION_ICONS: Record<Dimension, React.ReactElement> = {
@@ -65,7 +75,13 @@ const OptionIcon: React.FC<{
 		DIMENSION_ICONS[dimension]
 	);
 
-const AnalyticsFilterBar: React.FC<Props> = ({ filters, range, onChange }) => {
+const AnalyticsFilterBar: React.FC<Props> = ({
+	filters,
+	range,
+	interval,
+	onChange,
+	onWeekStartChange,
+}) => {
 	const { t, i18n } = useTranslation();
 	const { options, getOption } = useDimensionOptions();
 	const [isDateRangeOpen, setDateRangeOpen] = useState(false);
@@ -76,6 +92,15 @@ const AnalyticsFilterBar: React.FC<Props> = ({ filters, range, onChange }) => {
 		{ value: 'last30', label: t('Last 30 days') },
 		{ value: 'thisMonth', label: t('This month') },
 	];
+
+	const intervalLabels: Record<AnalyticsInterval, string> = {
+		'15m': t('Every 15 minutes'),
+		'30m': t('Every 30 minutes'),
+		hour: t('Hourly'),
+		day: t('Daily'),
+		week: t('Weekly'),
+		month: t('Monthly'),
+	};
 
 	const dimensions: {
 		dimension: Dimension;
@@ -177,6 +202,30 @@ const AnalyticsFilterBar: React.FC<Props> = ({ filters, range, onChange }) => {
 					</DropdownMenuContent>
 				</DropdownMenu>
 
+				<DropdownMenu>
+					<DropdownMenuTrigger asChild>
+						<FilterButton>
+							<ScheduleIcon />
+							{intervalLabels[interval]}
+							<KeyboardArrowDownIcon />
+						</FilterButton>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="start">
+						<DropdownMenuRadioGroup
+							value={interval}
+							onValueChange={(value) =>
+								onChange({ ...filters, interval: value as AnalyticsInterval })
+							}
+						>
+							{getAllowedIntervals(range).map((item) => (
+								<DropdownMenuRadioItem key={item} value={item}>
+									{intervalLabels[item]}
+								</DropdownMenuRadioItem>
+							))}
+						</DropdownMenuRadioGroup>
+					</DropdownMenuContent>
+				</DropdownMenu>
+
 				{dimensions.map(({ dimension, allLabel, countLabel }) => {
 					const selected = filters[dimension];
 					return (
@@ -268,6 +317,7 @@ const AnalyticsFilterBar: React.FC<Props> = ({ filters, range, onChange }) => {
 				open={isDateRangeOpen}
 				setOpen={setDateRangeOpen}
 				onDone={setCustomRange}
+				onWeekStartChange={onWeekStartChange}
 			/>
 		</div>
 	);

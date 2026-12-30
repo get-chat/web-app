@@ -24,18 +24,23 @@ import * as rdrLocales from 'react-date-range/dist/locale';
 import i18next from 'i18next';
 import useDateRanges from '@src/components/DateRangeDialog/useDateRanges';
 import { useAppSelector } from '@src/store/hooks';
-import {
-	getUserPreferences,
-	storeUserPreference,
-} from '@src/helpers/StorageHelper';
+import { storeUserPreference } from '@src/helpers/StorageHelper';
+import { getWeekStartsOn } from '@src/helpers/WeekStartHelper';
+import { WeekStartsOn } from '@src/interfaces/UserPreference';
 
 interface Props {
 	open: boolean;
 	setOpen: (isOpen: boolean) => void;
 	onDone: (startDate: Date | undefined, endDate: Date | undefined) => void;
+	onWeekStartChange?: (day: WeekStartsOn) => void;
 }
 
-const DateRangeDialog: React.FC<Props> = ({ open, setOpen, onDone }) => {
+const DateRangeDialog: React.FC<Props> = ({
+	open,
+	setOpen,
+	onDone,
+	onWeekStartChange,
+}) => {
 	const currentUser = useAppSelector((state) => state.currentUser.value);
 
 	const [startDate, setStartDate] = useState<Date | undefined>(new Date());
@@ -43,17 +48,14 @@ const DateRangeDialog: React.FC<Props> = ({ open, setOpen, onDone }) => {
 	const [minDate, setMinDate] = useState<Date | undefined>();
 	const [maxDate, setMaxDate] = useState<Date | undefined>();
 
-	const getWeekStartsOnFromPreferences = () =>
-		getUserPreferences()?.[currentUser?.id ?? 0]?.weekStartsOn ?? 1;
+	const readWeekStartsOn = () =>
+		getWeekStartsOn(currentUser?.id, i18next.resolvedLanguage);
 
-	const [weekStartsOn, setWeekStartsOn] = useState(
-		getWeekStartsOnFromPreferences()
-	);
+	const [weekStartsOn, setWeekStartsOn] = useState(readWeekStartsOn);
 
 	const { t } = useTranslation();
 
-	// @ts-ignore
-	const { customStaticRanges } = useDateRanges({ weekStartsOn: weekStartsOn });
+	const { customStaticRanges } = useDateRanges({ weekStartsOn });
 
 	useEffect(() => {
 		if (open) {
@@ -62,6 +64,8 @@ const DateRangeDialog: React.FC<Props> = ({ open, setOpen, onDone }) => {
 			setEndDate(now);
 			setMinDate(new Date(2021, 0, 1));
 			setMaxDate(now);
+			// It may have changed in the other place that has this dialog
+			setWeekStartsOn(readWeekStartsOn());
 		}
 	}, [open]);
 
@@ -107,14 +111,13 @@ const DateRangeDialog: React.FC<Props> = ({ open, setOpen, onDone }) => {
 	};
 
 	const handleWeekStartDayChange = (value: string) => {
-		const day = parseInt(value ?? '1');
+		const day = parseInt(value) as WeekStartsOn;
 		if (currentUser) {
-			const currentPreferences = getUserPreferences()?.[currentUser.id];
-			currentPreferences.weekStartsOn = day;
-			storeUserPreference(currentUser.id, currentPreferences);
+			storeUserPreference(currentUser.id, { weekStartsOn: day });
 		}
 
 		setWeekStartsOn(day);
+		onWeekStartChange?.(day);
 	};
 
 	return (

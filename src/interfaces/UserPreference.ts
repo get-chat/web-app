@@ -1,3 +1,6 @@
+/** As date-fns counts weekdays; the days offered as "Start week on" */
+export type WeekStartsOn = 0 | 1 | 6;
+
 export interface UserPreference {
 	filters?: {
 		filterTagId?: number;
@@ -10,6 +13,6 @@ export interface UserPreference {
 		filterWaiting?: boolean;
 	};
 	dynamicFilters?: { [key: string]: any };
-	weekStartsOn?: number;
+	weekStartsOn?: WeekStartsOn;
 	updatedAt?: number;
 }

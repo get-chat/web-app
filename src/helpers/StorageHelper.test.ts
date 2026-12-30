@@ -3,10 +3,12 @@ import {
 	getApiBaseURLs,
 	getCurrentApiBaseURL,
 	getHubLink,
+	getUserPreferences,
 	initStorageType,
 	storeApiBaseURLs,
 	storeCurrentApiBaseURL,
 	storeHubLink,
+	storeUserPreference,
 } from './StorageHelper';
 
 describe('Hub link', () => {
@@ -57,5 +59,47 @@ describe('Stored API base URLs', () => {
 		expect(getCurrentApiBaseURL()).toBeUndefined();
 		storeCurrentApiBaseURL(INBOX);
 		expect(getCurrentApiBaseURL()).toBe(INBOX);
+	});
+});
+
+describe('user preferences', () => {
+	beforeEach(() => {
+		localStorage.clear();
+		initStorageType();
+	});
+	afterEach(() => localStorage.clear());
+
+	it('keep the ones that are not changed, per user', () => {
+		storeUserPreference(1, { weekStartsOn: 0 });
+		storeUserPreference(2, { weekStartsOn: 6 });
+		storeUserPreference(1, { filters: { filterUnread: true } });
+		// A changed one is replaced as a whole
+		storeUserPreference(1, { filters: { filterWaiting: true } });
+
+		expect(getUserPreferences()).toEqual({
+			1: {
+				weekStartsOn: 0,
+				filters: { filterWaiting: true },
+				updatedAt: expect.any(Number),
+			},
+			2: { weekStartsOn: 6, updatedAt: expect.any(Number) },
+		});
+	});
+
+	it('are kept for a user whose entry is the oldest of too many', () => {
+		const now = jest.spyOn(Date.prototype, 'getTime');
+		for (let id = 1; id <= 20; id++) {
+			now.mockReturnValue(id);
+			storeUserPreference(id, { weekStartsOn: 0 });
+		}
+		now.mockReturnValue(21);
+		storeUserPreference(1, { filters: {} });
+		now.mockRestore();
+
+		expect(getUserPreferences()[1]).toEqual({
+			weekStartsOn: 0,
+			filters: {},
+			updatedAt: 21,
+		});
 	});
 });

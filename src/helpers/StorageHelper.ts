@@ -378,15 +378,18 @@ export const getUserPreferences = (): UserPreferences => {
 	}
 };
 
+/** Updates the given preferences of the user and keeps their others */
 export const storeUserPreference = (
 	userId: number | undefined,
-	userPreference: UserPreference
+	changes: UserPreference
 ) => {
 	console.log('Storing user preferences...');
 
 	if (!userId) return false;
 
 	let userPreferences = getUserPreferences();
+	// Read first, as this user's may be the ones deleted below
+	const current = userPreferences[userId];
 
 	// Prevent overgrowing
 	try {
@@ -401,11 +404,11 @@ export const storeUserPreference = (
 		userPreferences = {};
 	}
 
-	// Add update date
-	userPreference.updatedAt = new Date().getTime();
-
-	// Add current user preferences
-	userPreferences[userId] = userPreference;
+	userPreferences[userId] = {
+		...current,
+		...changes,
+		updatedAt: new Date().getTime(),
+	};
 	return getStorage()?.setItem(
 		STORAGE_TAG_USER_PREFERENCES,
 		JSON.stringify(userPreferences)
@@ -426,8 +429,8 @@ export const setDisplayAssignmentAndTaggingHistory = (willDisplay: boolean) => {
 	);
 };
 
-// Whether the utility message guidelines were confirmed on this device. Kept
-// out of the user preferences, which the chat filters overwrite as a whole.
+// Whether the utility message guidelines were confirmed on this device, so not
+// one of the preferences, which are kept per user
 export const isDirectSendAcknowledged = () =>
 	getStorage().getItem(STORAGE_TAG_DIRECT_SEND_ACKNOWLEDGED) === 'true';
 

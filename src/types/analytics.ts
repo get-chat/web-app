@@ -3,10 +3,25 @@ export type AnalyticsFilterId = number | 'none';
 
 export type AnalyticsStatus = 'all' | 'open' | 'resolved';
 
+/** Bucket lengths, from finest to coarsest */
+export type AnalyticsInterval =
+	| '15m'
+	| '30m'
+	| 'hour'
+	| 'day'
+	| 'week'
+	| 'month';
+
 export interface AnalyticsParams {
 	/** Unix timestamps in seconds; `end` is exclusive */
 	start: number;
 	end: number;
+	/** Buckets follow the local clock in `tz`; the first and last are cut at
+	 * the period */
+	interval: AnalyticsInterval;
+	/** IANA time zone */
+	tz: string;
+	week_start: 'monday' | 'sunday';
 	user?: AnalyticsFilterId[];
 	group?: AnalyticsFilterId[];
 	tag?: AnalyticsFilterId[];
@@ -44,7 +59,8 @@ export interface Analytics {
 		start: number;
 		end: number;
 		previous_start: number;
-		granularity: 'hour' | 'day';
+		granularity: AnalyticsInterval;
+		/** The start of each bucket */
 		buckets: number[];
 	};
 	kpis: {

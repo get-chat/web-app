@@ -39,6 +39,7 @@ import {
 	formatNumber,
 	formatPercent,
 	getTimeAxisProps,
+	isDense,
 	OTHER_COLOR,
 	SERIES_COLORS,
 	VALUE_AXIS_PROPS,
@@ -103,6 +104,12 @@ const ConversationsCard: React.FC<Props> = ({
 		return { config, chartData };
 	}, [rows, data, dimension, getOption, t]);
 
+	// The axis is only drawn again when these change
+	const timeAxisProps = useMemo(
+		() => getTimeAxisProps(data.period, i18n.language),
+		[data, i18n.language]
+	);
+
 	return (
 		<Card>
 			<CardHeader>
@@ -131,7 +138,7 @@ const ConversationsCard: React.FC<Props> = ({
 				<ChartContainer config={config} className="aspect-auto h-64 w-full">
 					<BarChart data={chartData} margin={{ left: -12, right: 4 }}>
 						<CartesianGrid vertical={false} />
-						<XAxis {...getTimeAxisProps(data.period, i18n.language)} />
+						<XAxis {...timeAxisProps} />
 						<YAxis {...VALUE_AXIS_PROPS} allowDecimals={false} />
 						<ChartTooltip
 							content={
@@ -139,7 +146,7 @@ const ConversationsCard: React.FC<Props> = ({
 									labelFormatter={(_, payload) =>
 										formatBucketLabel(
 											payload[0]?.payload.bucket,
-											data.period.granularity,
+											data.period,
 											i18n.language
 										)
 									}
@@ -154,7 +161,7 @@ const ConversationsCard: React.FC<Props> = ({
 								stackId="conversations"
 								fill={`var(--color-${key})`}
 								stroke="#fff"
-								strokeWidth={1}
+								strokeWidth={isDense(data.period) ? 0 : 1}
 								maxBarSize={24}
 								isAnimationActive={false}
 							/>
